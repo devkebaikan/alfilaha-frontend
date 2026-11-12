@@ -55,14 +55,8 @@ const DynamicServiceDetails = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={service.title}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Layanan Kami"}
-        breadCrumbIcon2={<FaArrowRightLong />}
-        breadCrumbContent={service.title}
-      />
-      <section className="py-[120px] bg-card">
+      <div className="page-top-spacing">
+      <section className="pb-[120px] bg-card">
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-[70px]">
             <div className="lg:col-span-2">
@@ -125,7 +119,8 @@ const DynamicServiceDetails = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

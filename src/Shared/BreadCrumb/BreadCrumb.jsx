@@ -43,16 +43,20 @@ const BreadCrumb = ({
               </Link>
             </li>
           </div>
-          <li className="hidden md:block">
-            <div className="text-white hidden sm:block">{breadCrumbIcon2}</div>
-          </li>
-          <li>
-            <Link to={url}>
-              <button className="font-AlbertSans capitalize text-white opacity-70">
-                {breadCrumbContent}
-              </button>
-            </Link>
-          </li>
+          {breadCrumbContent && (
+            <>
+              <li className="hidden md:block">
+                <div className="text-white hidden sm:block">{breadCrumbIcon2}</div>
+              </li>
+              <li>
+                <Link to={url}>
+                  <button className="font-AlbertSans capitalize text-white opacity-70">
+                    {breadCrumbContent}
+                  </button>
+                </Link>
+              </li>
+            </>
+          )}
         </ul>
       </div>
     </div>

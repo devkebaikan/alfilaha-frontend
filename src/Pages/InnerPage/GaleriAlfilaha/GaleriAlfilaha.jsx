@@ -139,9 +139,6 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
           </div>
         ) : (
           <div className="text-center max-w-3xl mx-auto mb-10 px-3 sm:px-6">
-            <span className="text-green-600 font-bold tracking-wider uppercase text-sm mb-3 block">
-              KOLEKSI VISUAL
-            </span>
             <motion.h2
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}

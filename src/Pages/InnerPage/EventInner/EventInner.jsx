@@ -29,26 +29,13 @@ const EventInner = () => {
   }, []);
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Event & Kegiatan"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Event & Kegiatan"}
-        bgImage={"/images/services-plant-1.jpg"}
-        overlayClass={"bg-black/70"}
-      />
-      <section className="pt-28 pb-[120px]">
+      
+      
+      <div className="page-top-spacing">
+        <section className="pb-[120px]">
         <div className="Container">
           <div className="text-center mb-12">
-            <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center justify-center gap-2">
-              <img decoding="async"
-                loading="lazy"
-                src={subTitleShape}
-                draggable="false"
-                alt=""
-              />
-              EVENT & KEGIATAN
-            </h5>
-            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mt-5">
+            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0">
               Kegiatan & Acara <br className="hidden sm:block" />
               Pesantren Alfilaha
             </h1>
@@ -88,7 +75,8 @@ const EventInner = () => {
           )}
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

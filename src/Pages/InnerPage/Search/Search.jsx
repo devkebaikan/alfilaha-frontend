@@ -127,16 +127,16 @@ const Search = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={`Pencarian`}
-        breadCrumbIcon={<FaArrowRightLong />}
+      
+      <div className="page-top-spacing">
+        }
         breadCrumbLink={"Beranda"}
         breadCrumbIcon2={<FaArrowRightLong />}
         breadCrumbContent={"Hasil Pencarian"}
         bgImage={"/images/blog-new-1.jpg"}
       />
 
-      <section className="pt-20 pb-28 min-h-[50vh] bg-surface">
+      <section className="page-top-spacing pb-28 min-h-[50vh] bg-surface">
         <div className="Container">
           <div className="mb-14 border-b border-line pb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -270,7 +270,8 @@ const Search = () => {
           )}
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

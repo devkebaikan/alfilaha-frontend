@@ -316,23 +316,14 @@ const PesanTempat = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Form Pesan Tempat"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Form Pesan Tempat"}
-        bgImage={"/images/pesan-tempat-bg.jpg"}
-      />
-      <section className="py-16 md:py-28 bg-gradient-to-b from-surface2 to-card relative overflow-hidden">
+      <div className="page-top-spacing">
+        <section className="pb-16 md:pb-28 bg-gradient-to-b from-surface2 to-card relative overflow-hidden">
         {/* Dekorasi lembut */}
         <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-PrimaryColor-0/10 blur-3xl"></div>
         <div className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-PrimaryColor-0/10 blur-3xl"></div>
 
         <div className="Container relative">
           <div className="text-center mb-12 md:mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-PrimaryColor-0/10 text-PrimaryColor-0 text-xs font-bold uppercase tracking-[0.2em] mb-5">
-              <FiCalendar className="text-sm" />
-              Reservasi
-            </span>
             <h1 className="font-AlbertSans font-bold text-[22px] leading-8 sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] text-HeadingColor-0 mb-4">
               Reservasi Tempat
             </h1>
@@ -762,7 +753,8 @@ const PesanTempat = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

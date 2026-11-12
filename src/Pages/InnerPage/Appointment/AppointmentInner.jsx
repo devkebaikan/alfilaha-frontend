@@ -6,13 +6,12 @@ import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
 const AppointmentInner = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Book Appointment"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Book Appiontment"}
-      />
-      <Appointment />
+      
+      <div className="page-top-spacing">
+        <Appointment />
       <Process />
+    </div>
+
     </>
   );
 };

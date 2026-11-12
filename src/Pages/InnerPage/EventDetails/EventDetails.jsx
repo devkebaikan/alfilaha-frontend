@@ -43,16 +43,16 @@ const EventDetails = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Detail Event"}
-        breadCrumbIcon={<FaArrowRightLong />}
+      
+      <div className="page-top-spacing">
+        }
         url={"/event"}
         breadCrumbLink={"Event"}
         breadCrumbIcon2={<FaArrowRightLong />}
         breadCrumbContent={eventData.title}
         bgImage={"/images/services-plant-1.jpg"}
       />
-      <section className="py-20 lg:py-28 bg-surface2">
+      <section className="page-top-spacing pb-20 lg:py-28 bg-surface2">
         <div className="Container">
           <div className="max-w-5xl mx-auto bg-card rounded-3xl shadow-xl overflow-hidden border border-line">
             {/* Foto menjadi lebih besar */}
@@ -106,7 +106,8 @@ const EventDetails = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

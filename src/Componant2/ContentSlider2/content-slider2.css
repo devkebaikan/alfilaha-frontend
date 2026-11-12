@@ -1,100 +1,149 @@
+/* ═══════════════════════════════════════════════════════════
+   CONTENT SLIDER 2 - Marquee Banner Hijau
+   Banner dengan teks "ALFILAHA" dan logo yang berjalan
+   
+   Struktur: Wrapper → Track (berisi 2x konten identik)
+   Animasi: translateX(0) → translateX(-50%) untuk seamless infinite loop
+   Durasi: 25s (desktop) / 15s (mobile) untuk kecepatan optimal
+═══════════════════════════════════════════════════════════ */
+
 .content-slider-section2 {
-  padding: 70px 0;
+  padding: 32px 0;
+  margin: 24px 0;
   background: #79b900;
-  background-size: cover;
   position: relative;
   z-index: 1;
-  --duration: 30s;
-  --gap: 0px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
   overflow: hidden;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  gap: 50px;
+  width: 100%;
 }
 
-.content-slider2 {
-  text-align: center;
-  -ms-flex-negative: 0;
-  flex-shrink: 0;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
+.content-slider-wrapper2 {
+  display: inline-flex;
+  width: max-content;
+  flex-wrap: nowrap;
   align-items: center;
-  -ms-flex-pack: distribute;
-  justify-content: space-around;
-  gap: 50px;
-  min-width: 100%;
-  -webkit-animation: scroll 50s linear infinite;
-  animation: scroll 50s linear infinite;
+  will-change: transform;
 }
 
-.content-slider-content2 {
-  position: relative;
-  --duration: 50s;
-  --gap: 0px;
-  display: -webkit-box;
-  display: -ms-flexbox;
+.content-slider-track2 {
   display: flex;
-  overflow: hidden;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  gap: 0px;
+  align-items: center;
+  gap: 60px;
+  flex-shrink: 0;
+  animation: scroll-marquee 25s linear infinite;
 }
 
-.content-slider-content2 h1 {
+.content-slider-item2 {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content-slider-item2 h1 {
   font-size: 100px;
   font-weight: 600;
   text-transform: uppercase;
-  font-family: "Albert Sans", "sans-serif";
+  font-family: "Albert Sans", sans-serif;
   color: transparent;
-  -webkit-text-stroke: 0.8px #fff;
-  -webkit-text-stroke-width: 2px;
+  -webkit-text-stroke: 2px #fff;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
-@-webkit-keyframes scroll {
-  0% {
-    -webkit-transform: translateX(0);
+.content-slider-item2 img {
+  height: 60px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+@keyframes scroll-marquee {
+  from {
     transform: translateX(0);
   }
-  100% {
-    -webkit-transform: translateX(calc(-100% - var(--gap)));
-    transform: translateX(calc(-100% - var(--gap)));
-  }
-}
-@keyframes scroll {
-  0% {
-    -webkit-transform: translateX(0);
-    transform: translateX(0);
-  }
-  100% {
-    -webkit-transform: translateX(calc(-100% - var(--gap)));
-    transform: translateX(calc(-100% - var(--gap)));
+  to {
+    transform: translateX(-50%);
   }
 }
 
-@media (min-width: 320px) and (max-width: 767px) {
-  .content-slider2 {
-    gap: 20px;
+/* ═══════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE (max-width: 768px)
+   Durasi dipercepat: 25s → 15s untuk mobile
+   Gap dan font size disesuaikan agar tidak overlap
+═══════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .content-slider-section2 {
+    padding: 24px 0;
+    margin: 20px 0;
   }
 
-  .content-slider-content2 h1 {
-    font-size: 30px;
-    font-weight: 500;
-    -webkit-text-stroke: 0.5px #fff;
-    -webkit-text-stroke-width: 1px;
+  .content-slider-track2 {
+    animation-duration: 15s;
+    gap: 48px;
+  }
+
+  .content-slider-item2 h1 {
+    font-size: 44px;
+    -webkit-text-stroke: 1.5px #fff;
+    letter-spacing: 0.01em;
+  }
+
+  .content-slider-item2 img {
+    height: 32px;
+    min-width: 32px;
   }
 }
 
-/* Mode gelap: turunkan intensitas hijau agar tidak menyilaukan */
+/* Extra small mobile (≤414px) */
+@media (max-width: 414px) {
+  .content-slider-track2 {
+    gap: 40px;
+  }
+
+  .content-slider-item2 h1 {
+    font-size: 40px;
+  }
+
+  .content-slider-item2 img {
+    height: 28px;
+    min-width: 28px;
+  }
+}
+
+/* Very small mobile (≤360px) */
+@media (max-width: 360px) {
+  .content-slider-track2 {
+    gap: 36px;
+  }
+
+  .content-slider-item2 h1 {
+    font-size: 36px;
+  }
+
+  .content-slider-item2 img {
+    height: 24px;
+    min-width: 24px;
+  }
+}
+
+/* Accessibility: Matikan animasi untuk pengguna yang preferensinya reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .content-slider-track2 {
+    animation: none;
+  }
+  
+  .content-slider-wrapper2 {
+    justify-content: center;
+  }
+}
+
+/* Mode gelap */
 [data-theme="dark"] .content-slider-section2 {
   background: #4a7a00;
 }

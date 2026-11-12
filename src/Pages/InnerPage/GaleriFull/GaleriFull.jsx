@@ -5,16 +5,14 @@ import GaleriAlfilaha from "../GaleriAlfilaha/GaleriAlfilaha";
 const GaleriFull = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Galeri"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Galeri"}
-        bgImage={"/images/IMG_0615.JPG"}
-      />
-      <div className="bg-surface">
+      
+      
+      <div className="page-top-spacing">
+        <div className="bg-surface">
         <GaleriAlfilaha isHome={false} />
       </div>
-    </>
+      </div>
+      </>
   );
 };
 

@@ -6,14 +6,14 @@ import { FaArrowRightLong, FaCircleCheck } from "react-icons/fa6";
 const ProjectDetails = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Project Details"}
-        breadCrumbIcon={<FaArrowRightLong />}
+      
+      <div className="page-top-spacing">
+        }
         breadCrumbLink={"Project"}
         breadCrumbIcon2={<FaArrowRightLong />}
         breadCrumbContent={"Echology Energy"}
       />
-      <section className="py-16 sm:py-20 lg:py-[120px]">
+      <section className="page-top-spacing pb-16 sm:py-20 lg:py-[120px]">
         <div className="Container">
           <img decoding="async"
             loading="lazy"
@@ -156,7 +156,8 @@ const ProjectDetails = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

@@ -132,8 +132,8 @@ const SidebarItem = ({
   const iconClass = bottom
     ? "text-current"
     : active
-      ? "bg-green-500 text-white shadow-md"
-      : "bg-white/5 dark:bg-white/[0.06] text-green-200/70 group-hover:bg-white/10 dark:group-hover:bg-white/[0.12] group-hover:text-white";
+      ? "bg-teal-500 text-white shadow-md"
+      : "bg-white/5 dark:bg-white/[0.06] text-teal-200/70 group-hover:bg-white/10 dark:group-hover:bg-white/[0.12] group-hover:text-white";
 
   return (
     <>
@@ -146,7 +146,7 @@ const SidebarItem = ({
         onFocus={showTip}
         onBlur={hideTip}
         aria-current={active ? "page" : undefined}
-        className={`${baseClass} ${colorClass} group focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400/70 transition-colors duration-300`}
+        className={`${baseClass} ${colorClass} group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/70 transition-colors duration-300`}
       >
         <span
           className={`admin-menu-icon rounded-xl transition-colors duration-300 ${iconClass}`}
@@ -242,7 +242,7 @@ const AdminSidebar = memo(function AdminSidebar({
     <>
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-green-950/80 z-40 lg:hidden backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-teal-950/80 z-40 lg:hidden backdrop-blur-sm transition-opacity"
           onClick={onMobileClose}
         ></div>
       )}
@@ -287,7 +287,7 @@ const AdminSidebar = memo(function AdminSidebar({
             title={isSidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
             aria-expanded={!isSidebarCollapsed}
             aria-controls="admin-sidebar-nav"
-            className="admin-toggle-btn hidden lg:grid place-items-center absolute top-1/2 -translate-y-1/2 -right-3 z-[60] w-7 h-7 rounded-full bg-emerald-950 text-green-100 border border-white/20 shadow-lg hover:bg-green-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
+            className="admin-toggle-btn hidden lg:grid place-items-center absolute top-1/2 -translate-y-1/2 -right-3 z-[60] w-7 h-7 rounded-full bg-teal-950 text-teal-100 border border-white/20 shadow-lg hover:bg-teal-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
           >
             <FiChevronLeft className="admin-toggle-arrow w-4 h-4" />
           </button>
@@ -447,8 +447,8 @@ const AdminSidebar = memo(function AdminSidebar({
                       onClick={() => onTabChange(slug)}
                       className={`block w-full text-left py-2.5 px-4 rounded-xl text-sm transition-colors truncate ${
                         activeTab === slug
-                          ? "bg-green-500/20 text-green-300 font-bold"
-                          : "text-green-100/60 hover:bg-white/5 dark:bg-white/[0.06] hover:text-white"
+                          ? "bg-teal-500/20 text-teal-300 font-bold"
+                          : "text-teal-100/60 hover:bg-white/5 dark:bg-white/[0.06] hover:text-white"
                       }`}
                     >
                       {cat}
@@ -461,7 +461,7 @@ const AdminSidebar = memo(function AdminSidebar({
         </nav>
 
         {/* TOMBOL BAWAH */}
-        <div className="admin-bottom-nav shrink-0 border-t border-white/10 space-y-2 bg-green-950/30">
+        <div className="admin-bottom-nav shrink-0 border-t border-white/10 space-y-2 bg-teal-950/30">
           <SidebarItem
             bottom
             collapsed={isSidebarCollapsed}
@@ -1107,10 +1107,10 @@ const AlfilahaAdmin = () => {
   // ==========================================
   if (!isLoggedIn) {
     return (
-      <div className="admin-shell min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-900">
+      <div className="admin-shell min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-teal-950 via-teal-900 to-cyan-900">
         {/* Subtle animated background shapes */}
-        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-green-500/20 rounded-full blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-emerald-500/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-teal-500/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none"></div>
 
         <div className="max-w-md w-full relative z-10">
           <div className="bg-white/10 dark:bg-white/[0.06] backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] overflow-hidden">
@@ -1194,7 +1194,7 @@ const AlfilahaAdmin = () => {
                     className={`relative w-full overflow-hidden rounded-xl text-green-950 font-bold text-lg py-3.5 shadow-lg transition-all flex items-center justify-center space-x-2 group ${
                       loginLoading
                         ? "bg-white/50 dark:bg-white/[0.06] cursor-wait"
-                        : "bg-white hover:bg-green-50 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)]"
+                        : "bg-white hover:bg-teal-50 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)]"
                     }`}
                   >
                     <div className="relative flex items-center justify-center space-x-2">
@@ -1236,7 +1236,7 @@ const AlfilahaAdmin = () => {
               <div className="mt-8 text-center pt-6 border-t border-white/10">
                 <button
                   onClick={() => navigate("/")}
-                  className="inline-flex justify-center items-center space-x-2 text-sm font-medium text-green-100/60 hover:text-white transition-colors group"
+                  className="inline-flex justify-center items-center space-x-2 text-sm font-medium text-teal-100/60 hover:text-white transition-colors group"
                 >
                   <FiArrowLeft className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" />
                   <span>Kembali ke Website Utama</span>
@@ -1256,7 +1256,7 @@ const AlfilahaAdmin = () => {
   // RENDER DASHBOARD SCREEN
   // ==========================================
   return (
-    <div className="admin-shell min-h-screen bg-surface2 flex font-sans text-ink selection:bg-green-200">
+    <div className="admin-shell min-h-screen bg-surface2 flex font-sans text-ink selection:bg-teal-200">
       {/* SIDEBAR & MOBILE OVERLAY */}
       <AdminSidebar
         activeTab={activeTab}
@@ -1275,7 +1275,7 @@ const AlfilahaAdmin = () => {
           <div className="flex items-center">
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="lg:hidden p-2 text-muted hover:bg-green-50 dark:hover:bg-green-500/15 hover:text-green-600 dark:text-green-300 rounded-xl mr-3 transition-colors"
+              className="lg:hidden p-2 text-muted hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-teal-600 dark:text-teal-300 rounded-xl mr-3 transition-colors"
             > 
               <FiMenu className="w-6 h-6" />
             </button>
@@ -1321,7 +1321,7 @@ const AlfilahaAdmin = () => {
               }
               aria-pressed={isDark}
               title={isDark ? "Mode terang" : "Mode gelap"}
-              className="group flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-green-50 dark:hover:bg-green-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/50 shrink-0"
+              className="group flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 shrink-0"
             >
               {isDark ? (
                 <FiSun className="w-5 h-5 transition-transform duration-300 group-hover:rotate-45" />
@@ -1337,7 +1337,7 @@ const AlfilahaAdmin = () => {
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Pusat notifikasi"
                 aria-expanded={notifOpen}
-                className={`relative flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-green-50 dark:hover:bg-green-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/50 ${notifOpen ? "text-green-600 dark:text-green-300 bg-green-50 dark:bg-green-500/15" : ""}`}
+                className={`relative flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${notifOpen ? "text-teal-600 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15" : ""}`}
               >
                 <FiBell className="w-5 h-5" />
                 {notif.belumDibaca > 0 && (
@@ -1371,7 +1371,7 @@ const AlfilahaAdmin = () => {
                           <button
                             type="button"
                             onClick={notif.bacaSemua}
-                            className="text-[11px] font-bold text-green-600 dark:text-green-300 hover:text-green-700 px-2 py-1 rounded-lg hover:bg-green-50 dark:hover:bg-green-500/10 transition"
+                            className="text-[11px] font-bold text-green-600 dark:text-green-300 hover:text-green-700 px-2 py-1 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-500/10 transition"
                           >
                             Tandai dibaca
                           </button>

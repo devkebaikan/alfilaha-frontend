@@ -11,20 +11,17 @@ import ContentSlider2 from "../../../Componant2/ContentSlider2/ContentSlider2";
 const AboutInner = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Tentang Kami"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Tentang Kami"}
-        bgImage={"/images/about-banner.jpg"}
-      />
-      <About />
+      
+      <div className="page-top-spacing">
+        <About />
       <Counter />
       <Process />
       <Brand />
       {/* <TeamMember /> */}
       <ContentSlider2 />
       <Testimonial />
-    </>
+      </div>
+      </>
   );
 };
 

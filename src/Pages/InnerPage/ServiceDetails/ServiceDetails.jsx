@@ -9,14 +9,8 @@ import { FaArrowRightLong, FaRegFolderOpen } from "react-icons/fa6";
 const ServiceDetails = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Pembersihan Laut"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Layanan Kami"}
-        breadCrumbIcon2={<FaArrowRightLong />}
-        breadCrumbContent={"Pembersihan Laut"}
-      />
-      <section className="py-[120px] bg-card">
+      <div className="page-top-spacing">
+      <section className="pb-[120px] bg-card">
         <div className="Container">
           <div className="grid grid-cols-3 gap-[70px]">
             <div className="col-span-3 lg:col-span-2">
@@ -256,7 +250,8 @@ const ServiceDetails = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

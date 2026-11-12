@@ -38,7 +38,7 @@ const KoleksiKelas = () => {
         breadCrumbIcon={<FaArrowRightLong />}
         breadCrumbLink={"Daftar Kelas"}
       />
-      <section className="py-16 sm:py-20 lg:py-28 bg-surface2">
+      <section className="page-top-spacing pb-16 sm:py-20 lg:py-28 bg-surface2">
         <div className="Container">
           {loading ? (
             <div className="flex justify-center items-center py-20">

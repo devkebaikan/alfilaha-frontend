@@ -47,26 +47,27 @@ const KoleksiTernak = () => {
     <>
       <BreadCrumb
         breadCrumbTitle={
-          <div className="flex flex-col items-center">
-            <h5 className="font-AlbertSans font-medium text-white flex items-center justify-center gap-2 mb-3 text-xs sm:text-sm tracking-[0.2em] uppercase">
+          <div className="flex flex-col items-center gap-2 sm:gap-3">
+            <h5 className="font-AlbertSans font-medium text-white flex items-center justify-center gap-2 text-[10px] sm:text-xs tracking-[0.2em] uppercase">
               <img
                 decoding="async"
                 loading="lazy"
                 src={subTitleShape}
                 draggable="false"
                 alt="Shape"
+                className="w-4 h-4 sm:w-5 sm:h-5"
               />
               EKOSISTEM PETERNAKAN
             </h5>
-            <div className="font-AlbertSans font-extrabold text-[26px] sm:text-4xl lg:text-[46px] text-white leading-[1.25] max-w-3xl mx-auto px-1 sm:px-2">
-              Kelola & Awasi <br /> Ternak di Alfilaha
+            <div className="font-AlbertSans font-extrabold text-[22px] sm:text-3xl lg:text-[40px] text-white leading-tight px-2">
+              Koleksi Ternak Alfilaha
             </div>
           </div>
         }
         breadCrumbIcon={<FaArrowRightLong />}
         breadCrumbLink={"Koleksi Ternak"}
       />
-      <section className="py-16 sm:py-20 lg:py-28 bg-surface2">
+      <section className="page-top-spacing pb-16 sm:py-20 lg:py-28 bg-surface2">
         <div className="Container">
           {loading ? (
             <div className="flex justify-center items-center py-20">

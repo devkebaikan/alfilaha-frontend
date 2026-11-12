@@ -6,15 +6,14 @@ import Pricing from "../../../Componant3/Pricing/Pricing";
 const PricingInner = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Affordable Price"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Pricing"}
-      />
-      <Pricing />
+      
+      <div className="page-top-spacing">
+        <Pricing />
       <div>
         <PricingFaq />
       </div>
+    </div>
+
     </>
   );
 };

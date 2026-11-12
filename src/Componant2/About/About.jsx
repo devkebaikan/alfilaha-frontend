@@ -7,7 +7,7 @@ import aboutShape from "/images/about2-shape.png";
 import aboutShape2 from "/images/testi-shape-3.png";
 const About = () => {
   return (
-    <section className="py-12 sm:py-16 lg:py-[120px] bg-surface bg-[url('/images/about-bg.jpg')] dark:bg-none bg-cover bg-center bg-no-repeat relative overflow-hidden">
+    <section className="page-top-spacing pb-12 sm:pb-16 lg:pb-[120px] bg-surface bg-[url('/images/about-bg.jpg')] dark:bg-none bg-cover bg-center bg-no-repeat relative overflow-hidden">
       <img
         decoding="async"
         loading="lazy"

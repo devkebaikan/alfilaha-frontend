@@ -48,6 +48,26 @@
   color-scheme: dark;
 }
 
+/* ── Page Top Spacing (untuk halaman tanpa BreadCrumb) ────────────
+   Tambahan padding top agar konten tidak mepet dengan navbar 
+   Nilai disesuaikan: navbar height + spacing pas untuk semua device */
+.page-top-spacing {
+  padding-top: 5rem; /* 80px - Mobile */
+}
+
+@media (min-width: 640px) {
+  .page-top-spacing {
+    padding-top: 6rem; /* 96px - Tablet */
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-top-spacing {
+    padding-top: 7rem; /* 112px - Desktop */
+  }
+}
+
+
 /* Mode gelap: seluruh border di halaman /admin disembunyikan.
    Cakupan dibatasi lewat penanda .admin-shell di root AlfilahaAdmin
    (layar login & layout utama), jadi halaman lain tidak terpengaruh. */
@@ -96,7 +116,7 @@ body {
 /*Common Tailwind CSS Start Here*/
 
 .Container {
-  @apply w-full sm:w-[540px] md:w-[720px] lg:w-[960px] xl:w-[1140px] 2xl:w-[1320px] px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 mx-auto;
+  @apply w-full sm:w-[540px] md:w-[720px] lg:w-[960px] xl:w-[1140px] 2xl:w-[1320px] px-5 sm:px-5 md:px-6 lg:px-8 xl:px-10 mx-auto;
 }
 
 .header-btn {
@@ -177,6 +197,11 @@ body {
   left: 50% !important;
   flex-direction: row !important;
   justify-content: center;
+}
+
+/* Sembunyikan dot pagination pada testimonial */
+.testimonial .swiper-pagination {
+  display: none !important;
 }
 
 /* Faq */
@@ -661,5 +686,26 @@ body {
   }
   .admin-tooltip {
     animation: none !important;
+  }
+}
+
+
+/* Mobile spacing improvements - minimal changes */
+@media (max-width: 640px) {
+  /* Pastikan gambar tidak overflow */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  
+  /* Prevent horizontal scroll */
+  * {
+    max-width: 100%;
+  }
+  
+  /* Responsive table */
+  table {
+    display: block;
+    overflow-x: auto;
   }
 }

@@ -109,10 +109,9 @@ const blogListData = [
 const BlogList = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Blog With Sidebar"}
-        url={"/blog_grid"}
-        breadCrumbIcon={<FaArrowRightLong />}
+      
+      <div className="page-top-spacing">
+        }
         breadCrumbIcon2={<FaArrowRightLong />}
         breadCrumbLink={"Blog"}
         breadCrumbContent={"Blog With Sidebar"}
@@ -378,7 +377,8 @@ const BlogList = () => {
           </li>
         </ul>
       </div>
-    </>
+      </div>
+      </>
   );
 };
 

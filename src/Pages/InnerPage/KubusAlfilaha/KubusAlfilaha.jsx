@@ -55,25 +55,11 @@ const KubusAlfilaha = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Kubus Alfilaha"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Kubus Alfilaha"}
-        bgImage={"/images/kubus-bg.jpg"}
-      />
-      <section className="py-16 sm:py-20 lg:py-28">
+      <div className="page-top-spacing">
+        <section className="pb-16 sm:pb-20 lg:pb-28">
         <div className="Container">
           <div className="text-center mb-10 sm:mb-16">
-            <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center justify-center gap-2">
-              <img decoding="async"
-                loading="lazy"
-                src={subTitleShape}
-                draggable="false"
-                alt="Shape"
-              />
-              KUBUS ALFILAHA
-            </h5>
-            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mt-5">
+            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0">
               Menghidupkan Sunnah <br className="hidden sm:block" />
               di Atas Tanah
             </h1>
@@ -158,7 +144,8 @@ const KubusAlfilaha = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

@@ -42,23 +42,17 @@ const FaqInner = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"FAQ"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"FAQ"}
-      />
-      <section
+      
+      
+      <div className="page-top-spacing">
+        <section
         className="relative overflow-hidden py-28 bg-[url('/images/faq-bg.jpg')] bg-cover bg-no-repeat
      bg-center"
       >
         <div className="Container">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 items-center">
             <div className="relative">
-              <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center gap-2">
-                <img decoding="async" loading="lazy" src={subTitleShape} draggable="false" />
-                FAQ
-              </h5>
-              <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mt-5 mb-6">
+              <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mb-6">
                 Freequently Asked <br />
                 Questions
               </h1>
@@ -82,7 +76,8 @@ const FaqInner = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

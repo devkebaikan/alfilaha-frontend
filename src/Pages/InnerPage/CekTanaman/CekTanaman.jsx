@@ -63,24 +63,11 @@ const CekTanaman = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Cek Tanaman + History"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Cek Tanaman + History"}
-      />
-      <section className="py-28">
+      <div className="page-top-spacing">
+        <section className="pb-28">
         <div className="Container">
           <div className="text-center mb-12">
-            <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center justify-center gap-2">
-              <img decoding="async"
-                loading="lazy"
-                src={subTitleShape}
-                draggable="false"
-                alt="Shape"
-              />
-              CEK TANAMAN
-            </h5>
-            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mt-5">
+            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0">
               Lacak Tanaman Anda
             </h1>
             <p className="font-AlbertSans text-TextColor-0 text-[16px] sm:text-[17px] mt-5 sm:mt-6 leading-[1.8] max-w-2xl mx-auto px-1 sm:px-2">
@@ -248,6 +235,7 @@ const CekTanaman = () => {
           )}
         </div>
       </section>
+      </div>
     </>
   );
 };

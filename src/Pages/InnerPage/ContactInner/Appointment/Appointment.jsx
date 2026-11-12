@@ -114,7 +114,7 @@ const Appointment = () => {
           </div>
         )}
       </AnimatePresence>
-      <section className="py-[102px] pl-7 lg:pl-0">
+      <section className="page-top-spacing pb-[102px] pl-7 lg:pl-0">
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             <div className="relative">
@@ -129,11 +129,7 @@ const Appointment = () => {
               ></iframe>
             </div>
             <div className="mr-4">
-              <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center gap-2">
-                <img decoding="async" loading="lazy" src={subTitleShape} draggable="false" />
-                GET IN TOUCH
-              </h5>
-              <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mt-5 mb-10">
+              <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.35] sm:text-[38px] sm:leading-[48px] md:text-[44px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] px-1 sm:px-2 text-HeadingColor-0 mb-10">
                 Write Us Something
               </h1>
               <form onSubmit={handleSubmit} className="flex flex-col gap-7">

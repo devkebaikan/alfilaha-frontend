@@ -71,16 +71,16 @@ const BlogDetails = () => {
 
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Blog Details"}
-        breadCrumbIcon={<FaArrowRightLong />}
+      
+      <div className="page-top-spacing">
+        }
         url={"/blog_grid"}
         breadCrumbLink={"Blog"}
         breadCrumbIcon2={<FaArrowRightLong />}
         breadCrumbContent={blog.title}
         bgImage={"/images/blog-new-1.jpg"}
       />
-      <section className="py-28">
+      <section className="page-top-spacing pb-28">
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
             <div className="lg:col-span-2">
@@ -394,7 +394,8 @@ const BlogDetails = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 

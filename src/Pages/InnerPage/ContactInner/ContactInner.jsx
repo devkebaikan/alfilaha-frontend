@@ -6,14 +6,10 @@ import ContactBox from "./ContactBox";
 const ContactInner = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Contact Us"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Contact Us"}
-        bgImage={"/images/pesan-tempat-bg.jpg"}
-      />
-      <ContactBox />
-      <Appointment />
+      <div className="page-top-spacing">
+        <ContactBox />
+        <Appointment />
+      </div>
     </>
   );
 };

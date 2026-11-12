@@ -82,19 +82,13 @@ const ProjectData = [
 const ProjectInner = () => {
   return (
     <>
-      <BreadCrumb
-        breadCrumbTitle={"Projects"}
-        breadCrumbIcon={<FaArrowRightLong />}
-        breadCrumbLink={"Projects"}
-      />
-      <section className="py-16 sm:py-20 lg:py-28 bg-surface2">
+      
+      
+      <div className="page-top-spacing">
+        <section className="pb-16 sm:pb-20 lg:pb-28 bg-surface2">
         <div className="Container">
           <div className="text-center">
-            <h5 className="font-AlbertSans font-medium text-PrimaryColor-0 flex items-center justify-center gap-2">
-              <img decoding="async" loading="lazy" src={subTitleShape} draggable="false" />
-              LAYANAN KAMI
-            </h5>
-            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.3] sm:text-[38px] sm:leading-[48px] md:text-[40px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] text-HeadingColor-0 mt-5 px-1 sm:px-2">
+            <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.3] sm:text-[38px] sm:leading-[48px] md:text-[40px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] text-HeadingColor-0 px-1 sm:px-2">
               Echofy Provide Environment <br />
               Best Leading Services
             </h1>
@@ -131,7 +125,8 @@ const ProjectInner = () => {
           </div>
         </div>
       </section>
-    </>
+      </div>
+      </>
   );
 };
 
