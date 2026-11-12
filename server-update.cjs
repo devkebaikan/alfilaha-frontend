@@ -969,6 +969,436 @@ app.delete('/api/galeri/:id', authenticateAdminToken, (req, res) => {
   });
 });
 
+// ==========================================
+// API DONASI
+// ==========================================
+
+// GET donasi - publik (hanya aktif) atau admin (semua)
+app.get('/api/donasi', (req, res) => {
+  const status = req.query.status;
+  const token = req.headers['authorization']?.slice(7);
+  const isAdmin = token && jwt.verify(token, JWT_SECRET, (err) => !err);
+  
+  let sql = "SELECT * FROM donasi";
+  const params = [];
+  
+  if (!isAdmin) {
+    sql += " WHERE status = 'aktif'";
+  } else if (status && ['aktif', 'nonaktif'].includes(status)) {
+    sql += " WHERE status = ?";
+    params.push(status);
+  }
+  
+  sql += " ORDER BY created_at DESC";
+  
+  db.query(sql, params, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+});
+
+// GET single donasi
+app.get('/api/donasi/:id', (req, res) => {
+  db.query("SELECT * FROM donasi WHERE id = ?", [req.params.id], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!results || results.length === 0) {
+      return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+    }
+    res.json(results[0]);
+  });
+});
+
+// POST donasi (admin only)
+app.post('/api/donasi', authenticateAdminToken, upload.fields([
+  { name: 'gambar', maxCount: 1 },
+  { name: 'mitra_logo', maxCount: 1 }
+]), (req, res) => {
+  const { judul, deskripsi, mitra_nama, terkumpul, target, mata_uang, link_donasi, status } = req.body;
+  
+  if (!judul || !String(judul).trim()) {
+    return res.status(400).json({ error: 'Judul wajib diisi' });
+  }
+  if (!target || parseFloat(target) <= 0) {
+    return res.status(400).json({ error: 'Target harus lebih dari 0' });
+  }
+  if (!link_donasi || !String(link_donasi).trim()) {
+    return res.status(400).json({ error: 'Link donasi wajib diisi' });
+  }
+  
+  const gambarUrl = req.files?.gambar?.[0]?.filename || null;
+  const mitraLogoUrl = req.files?.mitra_logo?.[0]?.filename || null;
+  
+  if (!gambarUrl) {
+    return res.status(400).json({ error: 'Gambar utama wajib diunggah' });
+  }
+  
+  const terkumpulValue = terkumpul ? parseFloat(terkumpul) : 0;
+  const mataUang = mata_uang || 'IDR';
+  const statusValue = status || 'aktif';
+  
+  db.query(
+    "INSERT INTO donasi (judul, deskripsi, gambar_url, mitra_nama, mitra_logo_url, terkumpul, target, mata_uang, link_donasi, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [judul, deskripsi, gambarUrl, mitra_nama, mitraLogoUrl, terkumpulValue, target, mataUang, link_donasi, statusValue],
+    (err, results) => {
+      if (err) {
+        // Cleanup uploaded files on error
+        if (gambarUrl) removeUpload(gambarUrl);
+        if (mitraLogoUrl) removeUpload(mitraLogoUrl);
+        return res.status(500).json({ error: err.message });
+      }
+      res.status(201).json({ message: 'Donasi berhasil ditambahkan', id: results?.insertId });
+    }
+  );
+});
+
+// PUT donasi (admin only)
+app.put('/api/donasi/:id', authenticateAdminToken, upload.fields([
+  { name: 'gambar', maxCount: 1 },
+  { name: 'mitra_logo', maxCount: 1 }
+]), (req, res) => {
+  const { judul, deskripsi, mitra_nama, terkumpul, target, mata_uang, link_donasi, status } = req.body;
+  
+  if (!judul || !String(judul).trim()) {
+    return res.status(400).json({ error: 'Judul wajib diisi' });
+  }
+  if (!target || parseFloat(target) <= 0) {
+    return res.status(400).json({ error: 'Target harus lebih dari 0' });
+  }
+  if (!link_donasi || !String(link_donasi).trim()) {
+    return res.status(400).json({ error: 'Link donasi wajib diisi' });
+  }
+  
+  // Get old images for cleanup
+  db.query('SELECT gambar_url, mitra_logo_url FROM donasi WHERE id = ?', [req.params.id], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+    }
+    
+    const oldGambar = rows[0].gambar_url;
+    const oldLogo = rows[0].mitra_logo_url;
+    
+    const newGambar = req.files?.gambar?.[0]?.filename;
+    const newLogo = req.files?.mitra_logo?.[0]?.filename;
+    
+    const gambarUrl = newGambar || oldGambar;
+    const mitraLogoUrl = newLogo || oldLogo;
+    
+    const terkumpulValue = terkumpul ? parseFloat(terkumpul) : 0;
+    const mataUang = mata_uang || 'IDR';
+    const statusValue = status || 'aktif';
+    
+    db.query(
+      "UPDATE donasi SET judul = ?, deskripsi = ?, gambar_url = ?, mitra_nama = ?, mitra_logo_url = ?, terkumpul = ?, target = ?, mata_uang = ?, link_donasi = ?, status = ? WHERE id = ?",
+      [judul, deskripsi, gambarUrl, mitra_nama, mitraLogoUrl, terkumpulValue, target, mataUang, link_donasi, statusValue, req.params.id],
+      (err) => {
+        if (err) {
+          // Cleanup new uploaded files on error
+          if (newGambar) removeUpload(newGambar);
+          if (newLogo) removeUpload(newLogo);
+          return res.status(500).json({ error: err.message });
+        }
+        
+        // Cleanup old files if new ones were uploaded
+        if (newGambar && oldGambar) removeUpload(oldGambar);
+        if (newLogo && oldLogo) removeUpload(oldLogo);
+        
+        res.json({ message: 'Donasi berhasil diperbarui' });
+      }
+    );
+  });
+});
+
+// DELETE donasi (admin only)
+app.delete('/api/donasi/:id', authenticateAdminToken, (req, res) => {
+  db.query('SELECT gambar_url, mitra_logo_url FROM donasi WHERE id = ?', [req.params.id], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+    }
+    
+    const gambarUrl = rows[0].gambar_url;
+    const mitraLogoUrl = rows[0].mitra_logo_url;
+    
+    db.query('DELETE FROM donasi WHERE id = ?', [req.params.id], (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      
+      // Cleanup files
+      if (gambarUrl) removeUpload(gambarUrl);
+      if (mitraLogoUrl) removeUpload(mitraLogoUrl);
+      
+      res.json({ message: 'Donasi berhasil dihapus' });
+    });
+  });
+});
+
+// ==========================================
+// API INVENTARIS (Admin Only)
+// ==========================================
+
+// GET all inventaris
+app.get('/api/inventaris', authenticateAdminToken, (req, res) => {
+  const { kondisi, lokasi } = req.query;
+  let sql = "SELECT * FROM inventaris WHERE 1=1";
+  const params = [];
+  
+  if (kondisi && ['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'].includes(kondisi)) {
+    sql += " AND kondisi = ?";
+    params.push(kondisi);
+  }
+  
+  if (lokasi) {
+    sql += " AND lokasi_simpan LIKE ?";
+    params.push(`%${lokasi}%`);
+  }
+  
+  sql += " ORDER BY tanggal_pengadaan DESC";
+  
+  db.query(sql, params, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+});
+
+// GET single inventaris
+app.get('/api/inventaris/:id', authenticateAdminToken, (req, res) => {
+  db.query("SELECT * FROM inventaris WHERE id = ?", [req.params.id], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!results || results.length === 0) {
+      return res.status(404).json({ error: 'Barang tidak ditemukan' });
+    }
+    res.json(results[0]);
+  });
+});
+
+// POST inventaris
+app.post('/api/inventaris', authenticateAdminToken, (req, res) => {
+  const { nama_barang, tanggal_pengadaan, lokasi_simpan, kondisi, keterangan } = req.body;
+  
+  if (!nama_barang || !String(nama_barang).trim()) {
+    return res.status(400).json({ error: 'Nama barang wajib diisi' });
+  }
+  if (!tanggal_pengadaan) {
+    return res.status(400).json({ error: 'Tanggal pengadaan wajib diisi' });
+  }
+  if (!lokasi_simpan || !String(lokasi_simpan).trim()) {
+    return res.status(400).json({ error: 'Lokasi simpan wajib diisi' });
+  }
+  
+  const kondisiValue = kondisi || 'Baik';
+  
+  db.query(
+    "INSERT INTO inventaris (nama_barang, tanggal_pengadaan, lokasi_simpan, kondisi, keterangan) VALUES (?, ?, ?, ?, ?)",
+    [nama_barang, tanggal_pengadaan, lokasi_simpan, kondisiValue, keterangan],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.status(201).json({ message: 'Barang berhasil ditambahkan', id: results?.insertId });
+    }
+  );
+});
+
+// PUT inventaris
+app.put('/api/inventaris/:id', authenticateAdminToken, (req, res) => {
+  const { nama_barang, tanggal_pengadaan, lokasi_simpan, kondisi, keterangan } = req.body;
+  
+  if (!nama_barang || !String(nama_barang).trim()) {
+    return res.status(400).json({ error: 'Nama barang wajib diisi' });
+  }
+  if (!tanggal_pengadaan) {
+    return res.status(400).json({ error: 'Tanggal pengadaan wajib diisi' });
+  }
+  if (!lokasi_simpan || !String(lokasi_simpan).trim()) {
+    return res.status(400).json({ error: 'Lokasi simpan wajib diisi' });
+  }
+  
+  const kondisiValue = kondisi || 'Baik';
+  
+  db.query(
+    "UPDATE inventaris SET nama_barang = ?, tanggal_pengadaan = ?, lokasi_simpan = ?, kondisi = ?, keterangan = ? WHERE id = ?",
+    [nama_barang, tanggal_pengadaan, lokasi_simpan, kondisiValue, keterangan, req.params.id],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ message: 'Barang berhasil diperbarui' });
+    }
+  );
+});
+
+// DELETE inventaris
+app.delete('/api/inventaris/:id', authenticateAdminToken, (req, res) => {
+  db.query('DELETE FROM inventaris WHERE id = ?', [req.params.id], (err) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ message: 'Barang berhasil dihapus' });
+  });
+});
+
+// ==========================================
+// API LAYANAN & USAHA (Admin Only)
+// ==========================================
+
+// GET all layanan_usaha dengan filter
+app.get('/api/layanan-usaha', authenticateAdminToken, (req, res) => {
+  const { kategori, status, tanggal_dari, tanggal_sampai } = req.query;
+  let sql = "SELECT * FROM layanan_usaha WHERE 1=1";
+  const params = [];
+  
+  if (kategori) {
+    sql += " AND kategori = ?";
+    params.push(kategori);
+  }
+  
+  if (status) {
+    sql += " AND status = ?";
+    params.push(status);
+  }
+  
+  if (tanggal_dari) {
+    sql += " AND tanggal_kunjungan >= ?";
+    params.push(tanggal_dari);
+  }
+  
+  if (tanggal_sampai) {
+    sql += " AND tanggal_kunjungan <= ?";
+    params.push(tanggal_sampai);
+  }
+  
+  sql += " ORDER BY tanggal_kunjungan DESC, created_at DESC";
+  
+  db.query(sql, params, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    // Parse JSON paket_kegiatan
+    const formatted = results.map(row => ({
+      ...row,
+      paket_kegiatan: row.paket_kegiatan ? JSON.parse(row.paket_kegiatan) : []
+    }));
+    res.json(formatted);
+  });
+});
+
+// GET single layanan_usaha
+app.get('/api/layanan-usaha/:id', authenticateAdminToken, (req, res) => {
+  db.query("SELECT * FROM layanan_usaha WHERE id = ?", [req.params.id], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!results || results.length === 0) {
+      return res.status(404).json({ error: 'Kunjungan tidak ditemukan' });
+    }
+    const row = results[0];
+    res.json({
+      ...row,
+      paket_kegiatan: row.paket_kegiatan ? JSON.parse(row.paket_kegiatan) : []
+    });
+  });
+});
+
+// POST layanan_usaha
+app.post('/api/layanan-usaha', authenticateAdminToken, (req, res) => {
+  const {
+    kategori, nama_rombongan, jenis_rombongan, nama_pic, no_whatsapp,
+    jumlah_peserta, jumlah_pendamping, tanggal_kunjungan, jam_mulai, jam_selesai,
+    lokasi, pemandu, paket_kegiatan, catat_biaya, total_biaya, dp, status_bayar,
+    catatan_internal, status
+  } = req.body;
+  
+  // Validasi wajib
+  if (!kategori) return res.status(400).json({ error: 'Kategori wajib dipilih' });
+  if (!nama_rombongan || !String(nama_rombongan).trim()) {
+    return res.status(400).json({ error: 'Nama rombongan/instansi wajib diisi' });
+  }
+  if (!jenis_rombongan) return res.status(400).json({ error: 'Jenis rombongan wajib dipilih' });
+  if (!nama_pic || !String(nama_pic).trim()) {
+    return res.status(400).json({ error: 'Nama PIC wajib diisi' });
+  }
+  if (!no_whatsapp || !String(no_whatsapp).trim()) {
+    return res.status(400).json({ error: 'No. WhatsApp PIC wajib diisi' });
+  }
+  if (!jumlah_peserta || jumlah_peserta <= 0) {
+    return res.status(400).json({ error: 'Jumlah siswa/peserta wajib diisi dan harus lebih dari 0' });
+  }
+  if (!tanggal_kunjungan) {
+    return res.status(400).json({ error: 'Tanggal kunjungan wajib diisi' });
+  }
+  
+  const paketJSON = JSON.stringify(paket_kegiatan || []);
+  const statusValue = status || 'Baru';
+  
+  db.query(
+    `INSERT INTO layanan_usaha (
+      kategori, nama_rombongan, jenis_rombongan, nama_pic, no_whatsapp,
+      jumlah_peserta, jumlah_pendamping, tanggal_kunjungan, jam_mulai, jam_selesai,
+      lokasi, pemandu, paket_kegiatan, catat_biaya, total_biaya, dp, status_bayar,
+      catatan_internal, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      kategori, nama_rombongan, jenis_rombongan, nama_pic, no_whatsapp,
+      jumlah_peserta, jumlah_pendamping || 0, tanggal_kunjungan, jam_mulai, jam_selesai,
+      lokasi, pemandu, paketJSON, catat_biaya || false, total_biaya || 0, dp || 0, status_bayar || 'Belum Bayar',
+      catatan_internal, statusValue
+    ],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.status(201).json({ message: 'Kunjungan berhasil ditambahkan', id: results?.insertId });
+    }
+  );
+});
+
+// PUT layanan_usaha
+app.put('/api/layanan-usaha/:id', authenticateAdminToken, (req, res) => {
+  const {
+    kategori, nama_rombongan, jenis_rombongan, nama_pic, no_whatsapp,
+    jumlah_peserta, jumlah_pendamping, tanggal_kunjungan, jam_mulai, jam_selesai,
+    lokasi, pemandu, paket_kegiatan, catat_biaya, total_biaya, dp, status_bayar,
+    catatan_internal, status
+  } = req.body;
+  
+  // Validasi wajib
+  if (!kategori) return res.status(400).json({ error: 'Kategori wajib dipilih' });
+  if (!nama_rombongan || !String(nama_rombongan).trim()) {
+    return res.status(400).json({ error: 'Nama rombongan/instansi wajib diisi' });
+  }
+  if (!jenis_rombongan) return res.status(400).json({ error: 'Jenis rombongan wajib dipilih' });
+  if (!nama_pic || !String(nama_pic).trim()) {
+    return res.status(400).json({ error: 'Nama PIC wajib diisi' });
+  }
+  if (!no_whatsapp || !String(no_whatsapp).trim()) {
+    return res.status(400).json({ error: 'No. WhatsApp PIC wajib diisi' });
+  }
+  if (!jumlah_peserta || jumlah_peserta <= 0) {
+    return res.status(400).json({ error: 'Jumlah siswa/peserta wajib diisi dan harus lebih dari 0' });
+  }
+  if (!tanggal_kunjungan) {
+    return res.status(400).json({ error: 'Tanggal kunjungan wajib diisi' });
+  }
+  
+  const paketJSON = JSON.stringify(paket_kegiatan || []);
+  const statusValue = status || 'Baru';
+  
+  db.query(
+    `UPDATE layanan_usaha SET
+      kategori = ?, nama_rombongan = ?, jenis_rombongan = ?, nama_pic = ?, no_whatsapp = ?,
+      jumlah_peserta = ?, jumlah_pendamping = ?, tanggal_kunjungan = ?, jam_mulai = ?, jam_selesai = ?,
+      lokasi = ?, pemandu = ?, paket_kegiatan = ?, catat_biaya = ?, total_biaya = ?, dp = ?, status_bayar = ?,
+      catatan_internal = ?, status = ?
+    WHERE id = ?`,
+    [
+      kategori, nama_rombongan, jenis_rombongan, nama_pic, no_whatsapp,
+      jumlah_peserta, jumlah_pendamping || 0, tanggal_kunjungan, jam_mulai, jam_selesai,
+      lokasi, pemandu, paketJSON, catat_biaya || false, total_biaya || 0, dp || 0, status_bayar || 'Belum Bayar',
+      catatan_internal, statusValue, req.params.id
+    ],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ message: 'Kunjungan berhasil diperbarui' });
+    }
+  );
+});
+
+// DELETE layanan_usaha
+app.delete('/api/layanan-usaha/:id', authenticateAdminToken, (req, res) => {
+  db.query('DELETE FROM layanan_usaha WHERE id = ?', [req.params.id], (err) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ message: 'Kunjungan berhasil dihapus' });
+  });
+});
+
 // RESERVASI
 app.get('/api/reservasi', authenticateAdminToken, (req, res) => {
   db.query("SELECT * FROM reservasi ORDER BY id DESC", (err, results) => {

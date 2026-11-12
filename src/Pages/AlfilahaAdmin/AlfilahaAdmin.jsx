@@ -26,6 +26,9 @@ import {
   FiBookOpen,
   FiSun,
   FiMoon,
+  FiHeart,
+  FiPackage,
+  FiBriefcase,
 } from "react-icons/fi";
 import { useTheme } from "../../Context/ThemeContext.jsx";
 import { useNotifikasi } from "../../Context/NotifikasiContext.jsx";
@@ -62,27 +65,99 @@ const TahunAjaranManager = lazy(
 const UserManager = lazy(() => import("./Tabs/UserManager/UserManager"));
 const JadwalManager = lazy(() => import("./Tabs/JadwalManager/JadwalManager"));
 const LokasiManager = lazy(() => import("./Tabs/LokasiManager/LokasiManager"));
+// const LayananUsahaManager = lazy(() => import("./Tabs/LayananUsaha/LayananUsahaManager"));
+const DonasiManager = lazy(() => import("./Tabs/Donasi/DonasiManager"));
+const InventarisManager = lazy(() => import("./Tabs/Inventaris/InventarisManager"));
+const LayananUsahaManager = lazy(() => import("./Tabs/LayananUsaha/LayananUsahaManager"));
+const LayananUsahaSemua = lazy(() => import("./Tabs/LayananUsaha/LayananUsahaSemua"));
+const LayananUsahaJenis = lazy(() => import("./Tabs/LayananUsaha/LayananUsahaJenis"));
 
-const NAMA_TAB = {
-  beranda: "Dashboard",
-  wisata: "Eduwisata",
-  "wisata-form": "Eduwisata",
-  layanan: "Layanan",
-  "layanan-form": "Layanan",
-  reservasi: "Reservasi",
-  appointment: "Pesan & Pertanyaan",
-  "blog-grid": "Artikel",
-  "blog-form": "Artikel",
-  event: "Event",
-  "event-form": "Event",
-  pendaftaran: "Pendaftaran Santri",
-  tanaman: "Tanaman",
-  peternakan: "Peternakan",
-  kelas: "Kelas",
-  jadwal: "Jadwal",
-  lokasi: "Lokasi",
-  users: "Akun Internal",
+// ── Pemetaan Menu Admin ke Halaman Web Utama ──────────────────────────────────
+// Setiap menu admin dipetakan ke halaman web utama (sesuai navbar publik).
+// halamanWeb: nama section di website utama (Beranda, Tentang, Layanan, dst)
+// order: urutan tampil di sidebar (mengikuti urutan navbar web utama)
+const MENU_CONFIG = [
+  // BERANDA - Dashboard internal
+  { menu: "beranda", label: "Beranda", icon: "FiHome", halamanWeb: "Beranda", order: 1, route: "/admin/beranda", isPublic: false },
+  
+  // TENTANG - Informasi profil
+  // (Tidak ada menu admin khusus untuk halaman Tentang saat ini)
+  
+  // LAYANAN - Paket wisata, layanan pesantren, event
+  { menu: "wisata", label: "Eduwisata", icon: "FiMap", halamanWeb: "Layanan", order: 2, route: "/admin/wisata", isPublic: true },
+  { menu: "wisata-form", label: "Form Eduwisata", icon: "FiMap", halamanWeb: "Layanan", order: 2, route: "/admin/wisata-form", isPublic: true, hidden: true },
+  { menu: "layanan", label: "Layanan Kami", icon: "FiCheckCircle", halamanWeb: "Layanan", order: 2, route: "/admin/layanan", isPublic: true },
+  { menu: "layanan-form", label: "Form Layanan", icon: "FiCheckCircle", halamanWeb: "Layanan", order: 2, route: "/admin/layanan-form", isPublic: true, hidden: true },
+  { menu: "event", label: "Event", icon: "FiCalendar", halamanWeb: "Layanan", order: 2, route: "/admin/event", isPublic: true },
+  { menu: "event-form", label: "Form Event", icon: "FiCalendar", halamanWeb: "Layanan", order: 2, route: "/admin/event-form", isPublic: true, hidden: true },
+  { menu: "reservasi", label: "Reservasi", icon: "FiBell", halamanWeb: "Layanan", order: 2, route: "/admin/reservasi", isPublic: false },
+  
+  // EKOSISTEM - Pertanian, Peternakan, Pendidikan
+  { menu: "tanaman", label: "Manajemen Object", icon: "FiMap", halamanWeb: "Ekosistem", order: 3, route: "/admin/tanaman", isPublic: false },
+  { menu: "peternakan", label: "Manajemen Peternakan", icon: "FiCheckCircle", halamanWeb: "Ekosistem", order: 3, route: "/admin/peternakan", isPublic: false },
+  { menu: "kelas", label: "Manajemen Kelas", icon: "FiBookOpen", halamanWeb: "Ekosistem", order: 3, route: "/admin/kelas", isPublic: false },
+  { menu: "tahun-ajaran", label: "Jadwal Pelajaran", icon: "FiCalendar", halamanWeb: "Ekosistem", order: 3, route: "/admin/tahun-ajaran", isPublic: false },
+  { menu: "jadwal", label: "Jadwal Aktivitas", icon: "FiCalendar", halamanWeb: "Ekosistem", order: 3, route: "/admin/jadwal", isPublic: false },
+  { menu: "lokasi", label: "Lokasi & Area", icon: "FiMap", halamanWeb: "Ekosistem", order: 3, route: "/admin/lokasi", isPublic: false },
+  
+  // BLOG / ARTIKEL
+  { menu: "blog-grid", label: "Artikel", icon: "FiFileText", halamanWeb: "Blog", order: 4, route: "/admin/blog-grid", isPublic: true },
+  { menu: "blog-form", label: "Form Artikel", icon: "FiFileText", halamanWeb: "Blog", order: 4, route: "/admin/blog-form", isPublic: true, hidden: true },
+  
+  // GALERI
+  { menu: "galeri-semua", label: "Galeri - Semua", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-semua", isPublic: true },
+  { menu: "galeri-lahan-pertanian", label: "Galeri - Lahan Pertanian", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-lahan-pertanian", isPublic: true, hidden: true },
+  { menu: "galeri-kegiatan-santri", label: "Galeri - Kegiatan Santri", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-kegiatan-santri", isPublic: true, hidden: true },
+  { menu: "galeri-edukasi", label: "Galeri - Edukasi", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-edukasi", isPublic: true, hidden: true },
+  { menu: "galeri-panen", label: "Galeri - Panen", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-panen", isPublic: true, hidden: true },
+  { menu: "galeri-camping", label: "Galeri - Camping", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-camping", isPublic: true, hidden: true },
+  { menu: "galeri-kegiatan-masyarakat", label: "Galeri - Kegiatan Masyarakat", icon: "FiGrid", halamanWeb: "Galeri", order: 5, route: "/admin/galeri-kegiatan-masyarakat", isPublic: true, hidden: true },
+  
+  // KONTAK / KOMUNIKASI
+  { menu: "appointment", label: "Pesan Masuk", icon: "FiMessageSquare", halamanWeb: "Kontak", order: 6, route: "/admin/appointment", isPublic: false },
+  
+  // DONASI - Halaman donasi di web utama
+  { menu: "donasi", label: "Donasi", icon: "FiHeart", halamanWeb: "Donasi", order: 7, route: "/admin/donasi", isPublic: true },
+  
+  // INTERNAL - Menu khusus admin (tidak ada di navbar web utama)
+  { menu: "pendaftaran", label: "Pendaftaran", icon: "FiUsers", halamanWeb: "Internal", order: 8, route: "/admin/pendaftaran", isPublic: false },
+  { menu: "users", label: "Manajemen Akun", icon: "FiUsers", halamanWeb: "Internal", order: 8, route: "/admin/users", isPublic: false },
+  { menu: "inventaris", label: "Inventaris", icon: "FiPackage", halamanWeb: "Internal", order: 8, route: "/admin/inventaris", isPublic: false },
+  
+  // Layanan & Usaha - submenu dropdown
+  { menu: "layanan-usaha-semua", label: "Layanan & Usaha - Semua", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha", isPublic: false },
+  { menu: "layanan-usaha-eduwisata", label: "Eduwisata", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha/eduwisata", isPublic: false, hidden: true },
+  { menu: "layanan-usaha-kamping", label: "Kamping", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha/kamping", isPublic: false, hidden: true },
+  { menu: "layanan-usaha-studi-banding", label: "Studi Banding", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha/studi-banding", isPublic: false, hidden: true },
+  { menu: "layanan-usaha-olahraga", label: "Olahraga", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha/olahraga", isPublic: false, hidden: true },
+  { menu: "layanan-usaha-resto", label: "Resto", icon: "FiBriefcase", halamanWeb: "Internal", order: 8, route: "/admin/layanan-usaha/resto", isPublic: false, hidden: true },
+];
+
+// Helper: dapatkan komponen ikon berdasarkan nama string
+const getIconComponent = (iconName) => {
+  const icons = {
+    FiHome, FiMap, FiCheckCircle, FiBookOpen, FiCalendar, FiBell, 
+    FiMessageSquare, FiFileText, FiUsers, FiHeart, FiPackage, FiGrid, FiBriefcase
+  };
+  return icons[iconName] || FiHome;
 };
+
+// Helper: kelompokkan menu berdasarkan halamanWeb
+const groupMenusByPage = (menus) => {
+  const groups = {};
+  menus.forEach(m => {
+    if (!groups[m.halamanWeb]) {
+      groups[m.halamanWeb] = { page: m.halamanWeb, order: m.order, menus: [] };
+    }
+    groups[m.halamanWeb].menus.push(m);
+  });
+  return Object.values(groups).sort((a, b) => a.order - b.order);
+};
+
+const NAMA_TAB = Object.fromEntries(
+  MENU_CONFIG.map(m => [m.menu, m.label])
+);
+
 const namaTab = (tab) =>
   NAMA_TAB[tab] || (tab && tab.startsWith("galeri-") ? "Galeri" : tab || "Admin");
 
@@ -94,6 +169,29 @@ const WAKTU_PESAN = {
 };
 
 const SIDEBAR_LG = 992; // breakpoint `lg` (lihat tailwind.config.js)
+
+/**
+ * Label grup halaman web - ditampilkan di atas setiap kelompok menu.
+ * Mode collapsed: label disembunyikan, diganti garis pemisah tipis.
+ */
+const GroupLabel = ({ label, collapsed = false }) => {
+  if (collapsed) {
+    return (
+      <div className="my-3 px-3">
+        <div className="h-[1px] bg-white/10"></div>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="flex items-center gap-3 px-5 py-3 mt-[18px] mb-2 first:mt-0">
+      <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-green-300 whitespace-nowrap">
+        {label}
+      </span>
+      <div className="flex-1 h-[1px] bg-gradient-to-r from-green-700/50 to-transparent"></div>
+    </div>
+  );
+};
 
 /**
  * Satu baris menu sidebar admin. Saat sidebar dalam mode ikon (collapsed),
@@ -210,6 +308,17 @@ const AdminSidebar = memo(function AdminSidebar({
     }
   });
   const [isGaleriOpen, setIsGaleriOpen] = useState(false); // Submenu Galeri
+  const [isLayananUsahaOpen, setIsLayananUsahaOpen] = useState(false); // Submenu Layanan & Usaha
+
+  // Auto-open dropdowns when route is active
+  useEffect(() => {
+    if (activeTab.startsWith("galeri-")) {
+      setIsGaleriOpen(true);
+    }
+    if (activeTab.startsWith("layanan-usaha")) {
+      setIsLayananUsahaOpen(true);
+    }
+  }, [activeTab]);
 
   const simpanPreferensiSidebar = (value) => {
     try {
@@ -235,6 +344,17 @@ const AdminSidebar = memo(function AdminSidebar({
       setIsGaleriOpen(true);
     } else {
       setIsGaleriOpen((v) => !v);
+    }
+  };
+
+  // Submenu Layanan & Usaha
+  const bukaLayananUsaha = () => {
+    if (isSidebarCollapsed) {
+      setIsSidebarCollapsed(false);
+      simpanPreferensiSidebar(false);
+      setIsLayananUsahaOpen(true);
+    } else {
+      setIsLayananUsahaOpen((v) => !v);
     }
   };
 
@@ -293,171 +413,146 @@ const AdminSidebar = memo(function AdminSidebar({
           </button>
         </div>
 
-        {/* DAFTAR MENU */}
+        {/* DAFTAR MENU - DIKELOMPOKKAN BERDASARKAN HALAMAN WEB */}
         <nav
           id="admin-sidebar-nav"
-          className="admin-nav sidebar-scroll-hidden flex-1 space-y-2 overflow-y-auto overflow-x-hidden"
+          className="admin-nav sidebar-scroll-hidden flex-1 overflow-y-auto overflow-x-hidden pb-4"
         >
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiHome}
-            label="Beranda"
-            active={activeTab === "beranda"}
-            onClick={() => onTabChange("beranda")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiMap}
-            label="Eduwisata"
-            active={activeTab === "wisata"}
-            onClick={() => onTabChange("wisata")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiCheckCircle}
-            label="Layanan Kami"
-            active={activeTab === "layanan"}
-            onClick={() => onTabChange("layanan")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiMap}
-            label="Manajemen Object"
-            active={activeTab === "tanaman"}
-            onClick={() => onTabChange("tanaman")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiCheckCircle}
-            label="Manajemen Peternakan"
-            active={activeTab === "peternakan"}
-            onClick={() => onTabChange("peternakan")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiBookOpen}
-            label="Manajemen Kelas"
-            active={activeTab === "kelas"}
-            onClick={() => onTabChange("kelas")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiCalendar}
-            label="Jadwal Pelajaran"
-            active={activeTab === "tahun-ajaran"}
-            onClick={() => onTabChange("tahun-ajaran")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiCalendar}
-            label="Jadwal Aktivitas"
-            active={activeTab === "jadwal"}
-            onClick={() => onTabChange("jadwal")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiMap}
-            label="Lokasi & Area"
-            active={activeTab === "lokasi"}
-            onClick={() => onTabChange("lokasi")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiUsers}
-            label="Manajemen Akun"
-            active={activeTab === "users"}
-            onClick={() => onTabChange("users")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiBell}
-            label="Reservasi"
-            active={activeTab === "reservasi"}
-            onClick={() => onTabChange("reservasi")}
-            badge={reservasiBadge}
-            badgeClass="bg-orange-500"
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiMessageSquare}
-            label="Pesan Masuk"
-            active={activeTab === "appointment"}
-            onClick={() => onTabChange("appointment")}
-            badge={appointmentBadge}
-            badgeClass="bg-rose-500"
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiFileText}
-            label="Artikel"
-            active={activeTab === "blog-grid" || activeTab === "blog-form"}
-            onClick={() => onTabChange("blog-grid")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiCalendar}
-            label="Event"
-            active={activeTab === "event"}
-            onClick={() => onTabChange("event")}
-          />
-          <SidebarItem
-            collapsed={isSidebarCollapsed}
-            Icon={FiUsers}
-            label="Pendaftaran"
-            active={activeTab === "pendaftaran"}
-            onClick={() => onTabChange("pendaftaran")}
-          />
-
-          <div className="pt-3 mt-3 border-t border-white/10">
-            <SidebarItem
-              collapsed={isSidebarCollapsed}
-              Icon={FiGrid}
-              label="Galeri"
-              active={activeTab.startsWith("galeri-")}
-              onClick={bukaGaleri}
-              trailing={
-                <span
-                  className={`admin-submenu-arrow text-green-200/60 ${
-                    isGaleriOpen ? "rotate-180 text-white" : ""
-                  }`}
-                >
-                  ▼
-                </span>
-              }
-            />
-            {isGaleriOpen && !isSidebarCollapsed && (
-              <div className="mt-2 pl-16 space-y-1">
-                {[
-                  "Semua",
-                  "Lahan Pertanian",
-                  "Kegiatan Santri",
-                  "Edukasi",
-                  "Panen",
-                  "Camping",
-                  "Kegiatan Masyarakat",
-                ].map((cat) => {
-                  const slug =
-                    cat === "Semua"
-                      ? "galeri-semua"
-                      : `galeri-${cat.toLowerCase().replace(/ /g, "-")}`;
+          {groupMenusByPage(MENU_CONFIG.filter(m => !m.hidden)).map((group) => (
+            <div key={group.page}>
+              <GroupLabel label={group.page} collapsed={isSidebarCollapsed} />
+              <div className="space-y-1 px-3">
+                {group.menus.map((menuItem) => {
+                  const IconComp = getIconComponent(menuItem.icon);
+                  const isActive = activeTab === menuItem.menu || 
+                    (menuItem.menu.startsWith("galeri-") && activeTab.startsWith("galeri-"));
+                  
+                  // Handle Galeri submenu khusus
+                  if (menuItem.menu === "galeri-semua") {
+                    return (
+                      <div key={menuItem.menu}>
+                        <SidebarItem
+                          collapsed={isSidebarCollapsed}
+                          Icon={IconComp}
+                          label="Galeri"
+                          active={isActive}
+                          onClick={bukaGaleri}
+                          trailing={
+                            <span
+                              className={`admin-submenu-arrow text-green-200/60 ${
+                                isGaleriOpen ? "rotate-180 text-white" : ""
+                              }`}
+                            >
+                              ▼
+                            </span>
+                          }
+                        />
+                        {isGaleriOpen && !isSidebarCollapsed && (
+                          <div className="mt-2 pl-12 space-y-1">
+                            {[
+                              { title: "Semua", slug: "galeri-semua" },
+                              { title: "Lahan Pertanian", slug: "galeri-lahan-pertanian" },
+                              { title: "Kegiatan Santri", slug: "galeri-kegiatan-santri" },
+                              { title: "Edukasi", slug: "galeri-edukasi" },
+                              { title: "Panen", slug: "galeri-panen" },
+                              { title: "Camping", slug: "galeri-camping" },
+                              { title: "Kegiatan Masyarakat", slug: "galeri-kegiatan-masyarakat" },
+                            ].map((cat) => (
+                              <button
+                                key={cat.slug}
+                                type="button"
+                                onClick={() => onTabChange(cat.slug)}
+                                className={`block w-full text-left py-2.5 px-4 rounded-xl text-sm transition-colors truncate ${
+                                  activeTab === cat.slug
+                                    ? "bg-teal-500/20 text-teal-300 font-bold"
+                                    : "text-teal-100/60 hover:bg-white/5 dark:bg-white/[0.06] hover:text-white"
+                                }`}
+                              >
+                                {cat.title}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                  
+                  // Handle Layanan & Usaha submenu khusus
+                  if (menuItem.menu === "layanan-usaha-semua") {
+                    return (
+                      <div key={menuItem.menu}>
+                        <SidebarItem
+                          collapsed={isSidebarCollapsed}
+                          Icon={IconComp}
+                          label="Layanan & Usaha"
+                          active={activeTab.startsWith("layanan-usaha")}
+                          onClick={bukaLayananUsaha}
+                          trailing={
+                            <span
+                              className={`admin-submenu-arrow text-green-200/60 ${
+                                isLayananUsahaOpen ? "rotate-180 text-white" : ""
+                              }`}
+                            >
+                              ▼
+                            </span>
+                          }
+                        />
+                        {isLayananUsahaOpen && !isSidebarCollapsed && (
+                          <div className="mt-2 pl-12 space-y-1">
+                            {[
+                              { title: "Semua", slug: "layanan-usaha-semua" },
+                              { title: "Eduwisata", slug: "layanan-usaha-eduwisata" },
+                              { title: "Kamping", slug: "layanan-usaha-kamping" },
+                              { title: "Studi Banding", slug: "layanan-usaha-studi-banding" },
+                              { title: "Olahraga", slug: "layanan-usaha-olahraga" },
+                              { title: "Resto", slug: "layanan-usaha-resto" },
+                            ].map((cat) => (
+                              <button
+                                key={cat.slug}
+                                type="button"
+                                onClick={() => onTabChange(cat.slug)}
+                                className={`block w-full text-left py-2.5 px-4 rounded-xl text-sm transition-colors truncate ${
+                                  activeTab === cat.slug
+                                    ? "bg-teal-500/20 text-teal-300 font-bold"
+                                    : "text-teal-100/60 hover:bg-white/5 dark:bg-white/[0.06] hover:text-white"
+                                }`}
+                              >
+                                {cat.title}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                  
+                  // Menu biasa dengan badge notifikasi jika ada
+                  let badge = null;
+                  let badgeClass = "";
+                  if (menuItem.menu === "reservasi") {
+                    badge = reservasiBadge;
+                    badgeClass = "bg-orange-500";
+                  } else if (menuItem.menu === "appointment") {
+                    badge = appointmentBadge;
+                    badgeClass = "bg-rose-500";
+                  }
+                  
                   return (
-                    <button
-                      key={slug}
-                      type="button"
-                      onClick={() => onTabChange(slug)}
-                      className={`block w-full text-left py-2.5 px-4 rounded-xl text-sm transition-colors truncate ${
-                        activeTab === slug
-                          ? "bg-teal-500/20 text-teal-300 font-bold"
-                          : "text-teal-100/60 hover:bg-white/5 dark:bg-white/[0.06] hover:text-white"
-                      }`}
-                    >
-                      {cat}
-                    </button>
+                    <SidebarItem
+                      key={menuItem.menu}
+                      collapsed={isSidebarCollapsed}
+                      Icon={IconComp}
+                      label={menuItem.label}
+                      active={isActive}
+                      onClick={() => onTabChange(menuItem.menu)}
+                      badge={badge}
+                      badgeClass={badgeClass}
+                    />
                   );
                 })}
               </div>
-            )}
-          </div>
+            </div>
+          ))}
         </nav>
 
         {/* TOMBOL BAWAH */}
@@ -1291,6 +1386,7 @@ const AlfilahaAdmin = () => {
                   "Manajemen Artikel"}
                 {activeTab === "event" && "Manajemen Event"}
                 {activeTab === "pendaftaran" && "Pendaftaran Santri"}
+                {activeTab === "donasi" && "Manajemen Donasi"}
                 {activeTab === "tanaman" && "Manajemen Object"}
                 {activeTab === "peternakan" && "Manajemen Peternakan"}
                 {activeTab === "kelas" && "Manajemen Kelas"}
@@ -1557,6 +1653,14 @@ const AlfilahaAdmin = () => {
               />
             )}
             {activeTab === "pendaftaran" && <PendaftaranManager />}
+            {activeTab === "donasi" && <DonasiManager />}
+            {activeTab === "inventaris" && <InventarisManager />}
+            {activeTab === "layanan-usaha-semua" && <LayananUsahaSemua />}
+            {activeTab === "layanan-usaha-eduwisata" && <LayananUsahaJenis jenis="eduwisata" />}
+            {activeTab === "layanan-usaha-kamping" && <LayananUsahaJenis jenis="kamping" />}
+            {activeTab === "layanan-usaha-studi-banding" && <LayananUsahaJenis jenis="studi-banding" />}
+            {activeTab === "layanan-usaha-olahraga" && <LayananUsahaJenis jenis="olahraga" />}
+            {activeTab === "layanan-usaha-resto" && <LayananUsahaJenis jenis="resto" />}
 
             {activeTab.startsWith("galeri-") && (
               <GaleriManager

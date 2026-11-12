@@ -1,350 +1,386 @@
 import { useState, useEffect } from "react";
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
-import { adminFetch } from "../../../../adminAuth";
-import { useNotifikasi } from "../../../../Context/NotifikasiContext";
-import { optimizeImage } from "../../../../utils/cloudinary";
-import { formatCurrency, calculatePercent } from "../../../../utils/currency";
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle } from "react-icons/fi";
 import DonasiForm from "./DonasiForm";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
-
-const BADGE_STATUS = {
-  aktif: {
-    label: "Aktif",
-    cls: "bg-PrimaryColor-0/10 dark:bg-PrimaryColor-0/20 text-PrimaryColor-0",
-  },
-  nonaktif: {
-    label: "Nonaktif",
-    cls: "bg-gray-100 dark:bg-gray-500/20 text-gray-700 dark:text-gray-300",
-  },
-};
-
 const DonasiManager = () => {
-  const notif = useNotifikasi();
-  const [donasiList, setDonasiList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [donasi, setDonasi] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState("semua");
+  const [filterStatus, setFilterStatus] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
-  const [editData, setEditData] = useState(null);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ show: false, id: null, judul: "" });
+  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+
+  const showToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+    setTimeout(() => setToast({ show: false, message: "", type: "success" }), 3000);
+  };
+
+  const fetchDonasi = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const token = localStorage.getItem("alfilaha_admin_token");
+      const response = await fetch(
+        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Gagal mengambil data donasi");
+      }
+      const data = await response.json();
+      setDonasi(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Error fetching donasi:", err);
+      setError(err.message);
+      showToast(err.message, "error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchDonasi();
   }, []);
 
-  const fetchDonasi = async () => {
-    setIsLoading(true);
-    setError(null);
+  const handleCreate = () => {
+    setEditingItem(null);
+    setShowForm(true);
+  };
+
+  const handleEdit = (item) => {
+    setEditingItem(item);
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id) => {
     try {
-      const res = await adminFetch(`${API}/api/donasi`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setDonasiList(Array.isArray(data) ? data : []);
-      } else {
-        if (res.status === 401 || res.status === 403) {
-          localStorage.removeItem("alfilaha_admin_token");
-          window.location.replace("/admin");
-          return;
+      const token = localStorage.getItem("alfilaha_admin_token");
+      const response = await fetch(
+        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
-        setError(`Gagal memuat data (${res.status})`);
+      );
+      if (!response.ok) {
+        throw new Error("Gagal menghapus donasi");
       }
+      showToast("Donasi berhasil dihapus!");
+      fetchDonasi();
     } catch (err) {
-      console.error("Fetch donasi gagal:", err);
-      setError("Tidak bisa terhubung ke server.");
-    } finally {
-      setIsLoading(false);
+      console.error("Error deleting donasi:", err);
+      showToast(err.message, "error");
     }
+    setDeleteModal({ show: false, id: null, judul: "" });
   };
 
-  const handleRetry = () => {
-    fetchDonasi();
-  };
-
-  const handleAdd = () => {
-    setEditData(null);
-    setShowForm(true);
-  };
-
-  const handleEdit = (donasi) => {
-    setEditData(donasi);
-    setShowForm(true);
-  };
-
-  const handleDelete = async (donasi) => {
-    const confirmed = window.confirm(
-      `Hapus donasi "${donasi.judul}"?\n\nGambar dan logo akan dihapus dari penyimpanan server. Tindakan ini tidak dapat dibatalkan.`
-    );
-    if (!confirmed) return;
-
+  const handleFormSubmit = async (formData) => {
     try {
-      const res = await adminFetch(`${API}/api/donasi/${donasi.id}`, {
-        method: "DELETE",
+      const token = localStorage.getItem("alfilaha_admin_token");
+      const url = editingItem
+        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi/${editingItem.id}`
+        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi`;
+
+      const response = await fetch(url, {
+        method: editingItem ? "PUT" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
       });
 
-      if (res.ok) {
-        notif.success("Donasi berhasil dihapus");
-        fetchDonasi();
-      } else {
-        const errData = await res.json().catch(() => ({}));
-        notif.error(errData.error || "Gagal menghapus donasi");
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Gagal menyimpan donasi");
       }
+
+      showToast(`Donasi berhasil ${editingItem ? "diperbarui" : "ditambahkan"}!`);
+      setShowForm(false);
+      setEditingItem(null);
+      fetchDonasi();
     } catch (err) {
-      console.error("Delete error:", err);
-      notif.error("Terjadi kesalahan saat menghapus donasi");
+      console.error("Error saving donasi:", err);
+      showToast(err.message, "error");
     }
   };
 
-  const handleSave = () => {
-    notif.success(editData ? "Donasi berhasil diupdate" : "Donasi berhasil ditambahkan");
+  const handleFormCancel = () => {
     setShowForm(false);
-    setEditData(null);
-    fetchDonasi();
+    setEditingItem(null);
   };
 
-  const handleCancel = () => {
-    setShowForm(false);
-    setEditData(null);
-  };
-
-  // Filter dan search
-  const filteredList = donasiList.filter((donasi) => {
+  // Filter data
+  const filteredDonasi = donasi.filter((item) => {
     const matchSearch =
-      searchQuery === "" ||
-      donasi.judul.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (donasi.mitra_nama || "").toLowerCase().includes(searchQuery.toLowerCase());
-
+      item.judul?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.mitra_nama?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchStatus =
-      filterStatus === "semua" || donasi.status === filterStatus;
-
+      filterStatus === "Semua" ||
+      item.status?.toLowerCase() === filterStatus.toLowerCase();
     return matchSearch && matchStatus;
   });
+
+  // Calculate percentage
+  const calculatePercent = (terkumpul, target) => {
+    const percent = (parseFloat(terkumpul) / parseFloat(target)) * 100;
+    return Math.min(Math.round(percent), 100);
+  };
+
+  // Format currency
+  const formatCurrency = (amount, currency = "IDR") => {
+    const num = parseFloat(amount) || 0;
+    if (currency === "IDR") {
+      return `Rp ${num.toLocaleString("id-ID")}`;
+    } else if (currency === "USD") {
+      return `$${num.toLocaleString("en-US")}`;
+    } else if (currency === "EUR") {
+      return `€${num.toLocaleString("de-DE")}`;
+    } else if (currency === "MYR") {
+      return `RM ${num.toLocaleString("en-MY")}`;
+    }
+    return `${currency} ${num.toLocaleString()}`;
+  };
 
   if (showForm) {
     return (
       <DonasiForm
-        initialData={editData}
-        onSave={handleSave}
-        onCancel={handleCancel}
+        initialData={editingItem}
+        onSubmit={handleFormSubmit}
+        onCancel={handleFormCancel}
       />
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* Toast Notification */}
+      {toast.show && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${
+            toast.type === "success"
+              ? "bg-green-500 text-white"
+              : "bg-red-500 text-white"
+          }`}
+        >
+          {toast.message}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-HeadingColor-0">
-            Manajemen Donasi
-          </h2>
+          <h2 className="text-2xl font-bold text-HeadingColor-0">Manajemen Donasi</h2>
           <p className="text-sm text-TextColor-0 mt-1">
-            Kelola program donasi yang ditampilkan di halaman publik
+            Kelola program donasi dan penggalangan dana
           </p>
         </div>
         <button
-          onClick={handleAdd}
-          className="flex items-center gap-4 px-5 py-2.5.5 bg-PrimaryColor-0 hover:bg-PrimaryColor-0/90 text-white rounded-lg font-medium transition-colors shadow-lg hover:shadow-xl"
+          onClick={handleCreate}
+          className="flex items-center gap-2 px-4 py-2 bg-PrimaryColor-0 text-white rounded-lg hover:bg-green-700 transition-colors"
         >
-          <FiPlus size={18} />
+          <FiPlus className="w-5 h-5" />
           Tambah Donasi
         </button>
       </div>
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-TextColor-0/50" size={18} />
+        <div className="flex-1 relative">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Cari judul atau mitra..."
+            placeholder="Cari berdasarkan judul atau mitra..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-BorderColor-0 rounded-lg bg-card text-HeadingColor-0 placeholder:text-TextColor-0/50 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0/30"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-card text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0"
           />
         </div>
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-5 py-2.5.5 border border-BorderColor-0 rounded-lg bg-card text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0/30 min-w-[150px]"
+          className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-card text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0"
         >
-          <option value="semua">Semua Status</option>
+          <option value="Semua">Semua Status</option>
           <option value="aktif">Aktif</option>
           <option value="nonaktif">Nonaktif</option>
         </select>
       </div>
 
       {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-10 w-10 border-4 border-PrimaryColor-0 border-t-transparent"></div>
+      {loading && (
+        <div className="flex justify-center items-center py-20">
+          <div className="animate-spin h-12 w-12 border-4 border-PrimaryColor-0 rounded-full border-t-transparent"></div>
         </div>
       )}
 
       {/* Error State */}
-      {error && !isLoading && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg p-6 text-center">
-          <FiAlertTriangle className="mx-auto mb-3 text-red-500" size={32} />
-          <p className="text-red-700 dark:text-red-300 font-medium mb-3">{error}</p>
-          <button
-            onClick={handleRetry}
-            className="inline-flex items-center gap-4 px-5 py-2.5 bg-red-100 hover:bg-red-200 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-red-700 dark:text-red-300 rounded-lg transition-colors"
-          >
-            <FiRefreshCw size={16} />
-            Coba Lagi
-          </button>
+      {error && !loading && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
+          <FiAlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
+          <p className="text-red-700 dark:text-red-300">{error}</p>
         </div>
       )}
 
-      {/* Table */}
-      {!isLoading && !error && (
-        <div className="bg-card rounded-lg border border-BorderColor-0 overflow-hidden">
-          {filteredList.length === 0 ? (
-            <div className="text-center py-12 px-4">
-              <p className="text-TextColor-0 mb-4">
-                {searchQuery || filterStatus !== "semua"
-                  ? "Tidak ada donasi yang sesuai filter"
-                  : "Belum ada program donasi"}
-              </p>
-              {searchQuery === "" && filterStatus === "semua" && (
-                <button
-                  onClick={handleAdd}
-                  className="inline-flex items-center gap-4 px-5 py-2.5 bg-PrimaryColor-0 hover:bg-PrimaryColor-0/90 text-white rounded-lg transition-colors"
-                >
-                  <FiPlus size={16} />
-                  Tambah Donasi Pertama
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-surface2 dark:bg-PrimaryColor-0/5 border-b border-BorderColor-0">
-                  <tr>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-HeadingColor-0 uppercase tracking-wider">
-                      Gambar
-                    </th>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-HeadingColor-0 uppercase tracking-wider">
-                      Judul & Mitra
-                    </th>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-HeadingColor-0 uppercase tracking-wider">
-                      Progress
-                    </th>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-HeadingColor-0 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-5 py-3 text-center text-xs font-semibold text-HeadingColor-0 uppercase tracking-wider">
-                      Aksi
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-BorderColor-0">
-                  {filteredList.map((donasi) => {
-                    const percent = calculatePercent(donasi.terkumpul, donasi.target);
-                    return (
-                      <tr
-                        key={donasi.id}
-                        className="hover:bg-surface2/50 dark:hover:bg-white/[0.02] transition-colors"
-                      >
-                        <td className="px-5 py-3">
-                          {donasi.gambar_url ? (
-                            <img
-                              src={optimizeImage(donasi.gambar_url, { w: 120, h: 80 })}
-                              alt={donasi.judul}
-                              className="w-20 h-14 object-cover rounded border border-BorderColor-0"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="w-20 h-14 bg-surface2 rounded border border-BorderColor-0 flex items-center justify-center text-TextColor-0/30 text-xs">
-                              No Image
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="font-medium text-HeadingColor-0 mb-1">
-                            {donasi.judul}
-                          </div>
-                          {donasi.mitra_nama && (
-                            <div className="text-sm text-TextColor-0 flex items-center gap-1.5">
-                              {donasi.mitra_logo_url && (
-                                <img
-                                  src={optimizeImage(donasi.mitra_logo_url, { w: 60, h: 20 })}
-                                  alt={donasi.mitra_nama}
-                                  className="h-4 w-auto object-contain"
-                                  loading="lazy"
-                                />
-                              )}
-                              <span>{donasi.mitra_nama}</span>
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center gap-4">
-                              <div className="flex-1 h-2 bg-surface2 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-PrimaryColor-0 transition-all duration-300"
-                                  style={{ width: `${percent}%` }}
-                                ></div>
-                              </div>
-                              <span className="text-sm font-medium text-HeadingColor-0 min-w-[40px] text-right">
-                                {percent}%
-                              </span>
-                            </div>
-                            <div className="flex justify-between text-xs text-TextColor-0">
-                              <span>
-                                {formatCurrency(donasi.terkumpul, donasi.mata_uang)}
-                              </span>
-                              <span>
-                                {formatCurrency(donasi.target, donasi.mata_uang)}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3">
-                          <span
-                            className={`inline-block px-5.5 py-1 rounded-full text-xs font-medium ${
-                              BADGE_STATUS[donasi.status]?.cls || ""
-                            }`}
-                          >
-                            {BADGE_STATUS[donasi.status]?.label || donasi.status}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="flex items-center justify-center gap-4">
-                            <button
-                              onClick={() => handleEdit(donasi)}
-                              className="p-5 text-PrimaryColor-0 hover:bg-PrimaryColor-0/10 rounded transition-colors"
-                              title="Edit"
-                            >
-                              <FiEdit2 size={16} />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(donasi)}
-                              className="p-5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded transition-colors"
-                              title="Hapus"
-                            >
-                              <FiTrash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+      {/* Empty State */}
+      {!loading && !error && filteredDonasi.length === 0 && (
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center">
+          <p className="text-gray-600 dark:text-gray-400">
+            {searchQuery || filterStatus !== "Semua"
+              ? "Tidak ada donasi yang cocok dengan filter"
+              : "Belum ada program donasi"}
+          </p>
         </div>
       )}
 
-      {/* Info */}
-      {!isLoading && !error && filteredList.length > 0 && (
-        <p className="text-sm text-TextColor-0 text-center">
-          Menampilkan {filteredList.length} dari {donasiList.length} donasi
-        </p>
+      {/* Donation Cards Grid */}
+      {!loading && !error && filteredDonasi.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredDonasi.map((item) => (
+            <div
+              key={item.id}
+              className="bg-card border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+            >
+              {/* Image */}
+              <div className="relative h-48">
+                <img
+                  src={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
+                  alt={item.judul}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute top-2 right-2">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      item.status === "aktif"
+                        ? "bg-green-500 text-white"
+                        : "bg-gray-500 text-white"
+                    }`}
+                  >
+                    {item.status === "aktif" ? "Aktif" : "Nonaktif"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-4">
+                <h3 className="font-bold text-lg text-HeadingColor-0 mb-2 line-clamp-2">
+                  {item.judul}
+                </h3>
+                <p className="text-sm text-TextColor-0 mb-3 line-clamp-2">
+                  {item.deskripsi || "-"}
+                </p>
+
+                {/* Mitra */}
+                {item.mitra_nama && (
+                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-gray-200 dark:border-gray-700">
+                    {item.mitra_logo_url && (
+                      <img
+                        src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.mitra_logo_url}`}
+                        alt={item.mitra_nama}
+                        className="w-8 h-8 object-contain rounded"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-TextColor-0 opacity-70">Mitra</p>
+                      <p className="text-sm font-medium text-HeadingColor-0 truncate">
+                        {item.mitra_nama}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Progress */}
+                <div className="mb-3">
+                  <div className="flex justify-between text-xs text-TextColor-0 mb-1">
+                    <span>Terkumpul</span>
+                    <span className="font-semibold">{calculatePercent(item.terkumpul, item.target)}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div
+                      className="bg-PrimaryColor-0 h-2 rounded-full transition-all"
+                      style={{
+                        width: `${calculatePercent(item.terkumpul, item.target)}%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+
+                {/* Amount */}
+                <div className="flex justify-between items-end text-sm mb-4">
+                  <div>
+                    <p className="text-xs text-TextColor-0 mb-1">Terkumpul</p>
+                    <p className="font-bold text-base text-HeadingColor-0">
+                      {formatCurrency(item.terkumpul, item.mata_uang)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-TextColor-0 mb-1">Target</p>
+                    <p className="font-bold text-base text-HeadingColor-0">
+                      {formatCurrency(item.target, item.mata_uang)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleEdit(item)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                  >
+                    <FiEdit2 className="w-4 h-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() =>
+                      setDeleteModal({ show: true, id: item.id, judul: item.judul })
+                    }
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                  >
+                    <FiTrash2 className="w-4 h-4" />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.show && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card rounded-lg max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-HeadingColor-0 mb-4">
+              Konfirmasi Hapus
+            </h3>
+            <p className="text-TextColor-0 mb-6">
+              Apakah Anda yakin ingin menghapus donasi{" "}
+              <strong>{deleteModal.judul}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteModal({ show: false, id: null, judul: "" })}
+                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-HeadingColor-0 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => handleDelete(deleteModal.id)}
+                className="flex-1 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -139,30 +139,21 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
           </div>
         ) : (
           <div className="text-center max-w-3xl mx-auto mb-10 px-3 sm:px-6">
-            <motion.h2
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+            <h2
               className="text-[28px] sm:text-[34px] md:text-5xl font-extrabold text-ink mb-3 md:mb-4 leading-[1.25]"
             >
               Galeri <span className="text-PrimaryColor-0">Al-Filaha</span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+            </h2>
+            <p
               className="text-muted text-base md:text-lg leading-[1.8] max-w-xl mx-auto"
             >
-Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret keseharian santri, kegiatan belajar dan eduwisata, serta suasana asri kebun, peternakan, dan area pondok yang kami rawat bersama. Setiap foto menjadi cerita kecil tentang tumbuh, belajar, dan hidup selaras dengan alam.            </motion.p>
+Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret keseharian santri, kegiatan belajar dan eduwisata, serta suasana asri kebun, peternakan, dan area pondok yang kami rawat bersama. Setiap foto menjadi cerita kecil tentang tumbuh, belajar, dan hidup selaras dengan alam.            </p>
           </div>
         )}
 
         {/* Filter Navigation */}
         {!isHome && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+          <div
             className="flex overflow-x-auto justify-start lg:justify-center gap-2.5 sm:gap-3 mb-8 sm:mb-10 pb-3 scrollbar-hide whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-2"
             style={{ msOverflowStyle: "none", scrollbarWidth: "none" }}
           >
@@ -179,7 +170,7 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
                 {cat}
               </button>
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* Gallery Grid */}
@@ -193,25 +184,18 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
               layout
               className={`grid ${
                 isHome
-                  ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-                  : "gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                  ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10"
+                  : "gap-6 sm:gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
               }`}
             >
               <AnimatePresence mode="popLayout">
                 {filteredGaleri.map((item, index) => (
                   <motion.div
                     layout
-                    initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: -20 }}
-                    transition={{
-                      duration: 0.4,
-                      delay: isHome ? index * 0.1 : 0,
-                    }}
                     key={item.id}
-                    className={`group overflow-hidden cursor-pointer relative w-full bg-card border border-line shadow-sm transition-transform active:scale-[0.98] ${
+                    className={`group overflow-hidden cursor-pointer relative w-full bg-card border border-line shadow-sm transition-transform hover:shadow-lg active:scale-[0.98] ${
                       isHome
-                        ? "rounded-[2rem] hover:shadow-shadow dark:hover:shadow-none transition-all duration-300"
+                        ? "rounded-[2rem] transition-all duration-300"
                         : "rounded-2xl"
                     }`}
                     onClick={() => setSelectedImageIndex(index)}

@@ -1,795 +1,823 @@
-import { useState, useRef, useEffect, useMemo } from "react";
-import { FiSave, FiArrowLeft, FiTrash2, FiPlus, FiPower, FiEyeOff } from "react-icons/fi";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
-import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
-import "react-tabs/style/react-tabs.css";
-import { optimizeImage, validateImageFile } from "../../../../utils/cloudinary";
+import { useState, useEffect } from "react";
+import { 
+  FiArrowLeft, FiSave, FiPlus, FiX, FiCheck, FiAlertCircle
+} from "react-icons/fi";
+import { adminFetch } from "../../../../adminAuth";
 
 const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
 
-const LayananUsahaForm = ({
-  initialData,
-  onSave,
-  onSaveAndContinue,
-  onCancel,
-  onToggleStatus,
-  isTogglingStatus,
-}) => {
-  const isNew = !initialData?.id;
-  const fileInputRef = useRef(null);
-  const quillRef = useRef(null);
+const CONFIG = {
+  eduwisata: {
+    label: "Eduwisata",
+    kategori: "Kunjungan Eduwisata"
+  },
+  kamping: {
+    label: "Kamping",
+    kategori: "Kunjungan Kamping"
+  },
+  "studi-banding": {
+    label: "Studi Banding",
+    kategori: "Kunjungan Studi Banding"
+  },
+  olahraga: {
+    label: "Olahraga",
+    kategori: "Kunjungan Olahraga"
+  },
+  resto: {
+    label: "Resto",
+    kategori: "Kunjungan Resto"
+  }
+};
 
+const JENIS_OPTIONS = [
+  "Sekolah (SD)",
+  "Sekolah (SMP/SMA)",
+  "Komunitas",
+  "Keluarga/Umum"
+];
+
+const STATUS_OPTIONS = ["Baru", "Dikonfirmasi", "Berlangsung", "Selesai", "Batal"];
+
+const PAKET_OPTIONS = [
+  "Kebun anggur",
+  "Peternakan",
+  "Tanam pohon",
+  "Paket lengkap"
+];
+
+const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
+  const conf = CONFIG[jenis] || CONFIG.eduwisata;
+  const isEdit = !!kunjunganId;
+
+  // Form data
   const [formData, setFormData] = useState({
-    nama: "",
-    ringkasan: "",
-    deskripsi: "",
-    foto: null,
-    harga_mulai: "",
-    satuan_harga: "",
-    nomor_wa: "",
-    judul_blok: "",
-    label_tombol: "Ajukan kunjungan",
-    url_eksternal: "",
-    teks_tombol_eksternal: "",
-    urutan: 0,
-    status: "draft",
-    items: [],
-    fasilitas: [],
+    nama_rombongan: "",
+    jenis_rombongan: "",
+    nama_pic: "",
+    no_whatsapp: "",
+    jumlah_peserta: "",
+    jumlah_pendamping: "",
+    tanggal_kunjungan: "",
+    jam_mulai: "",
+    jam_selesai: "",
+    lokasi: "",
+    pemandu: "",
+    paket_kegiatan: [],
+    catat_biaya: false,
+    total_biaya: "",
+    dp: "",
+    status_bayar: "Belum Bayar",
+    catatan_internal: "",
+    status: "Baru"
   });
 
-  const [imagePreview, setImagePreview] = useState(null);
-  const [newItem, setNewItem] = useState({ nama: "", keterangan: "" });
-  const [newFasilitas, setNewFasilitas] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [loadingData, setLoadingData] = useState(isEdit);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
+  // Load data untuk edit
   useEffect(() => {
-    if (initialData) {
-      setFormData({
-        nama: initialData.nama || "",
-        ringkasan: initialData.ringkasan || "",
-        deskripsi: initialData.deskripsi || "",
-        foto: initialData.foto || null,
-        harga_mulai: initialData.harga_mulai || "",
-        satuan_harga: initialData.satuan_harga || "",
-        nomor_wa: initialData.nomor_wa || "",
-        judul_blok: initialData.judul_blok || "",
-        label_tombol: initialData.label_tombol || "Ajukan kunjungan",
-        url_eksternal: initialData.url_eksternal || "",
-        teks_tombol_eksternal: initialData.teks_tombol_eksternal || "",
-        urutan: initialData.urutan || 0,
-        status: initialData.status || "draft",
-        items: initialData.items || [],
-        fasilitas: initialData.fasilitas || [],
-      });
-
-      if (initialData.foto && typeof initialData.foto === "string") {
-        setImagePreview(optimizeImage(initialData.foto, { w: 400 }));
-      }
+    if (isEdit) {
+      loadKunjungan();
     }
-  }, [initialData]);
+  }, [kunjunganId]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+  const loadKunjungan = async () => {
+    setLoadingData(true);
+    try {
+      const res = await adminFetch(`${API}/api/layanan-usaha/${kunjunganId}`);
+      if (!res.ok) throw new Error("Gagal memuat data");
+      const data = await res.json();
+      
+      // Parse paket_kegiatan jika string JSON
+      let paket = data.paket_kegiatan || [];
+      if (typeof paket === "string") {
+        try {
+          paket = JSON.parse(paket);
+        } catch (e) {
+          paket = [];
+        }
+      }
+
+      setFormData({
+        nama_rombongan: data.nama_rombongan || "",
+        jenis_rombongan: data.jenis_rombongan || "",
+        nama_pic: data.nama_pic || "",
+        no_whatsapp: data.no_whatsapp || "",
+        jumlah_peserta: data.jumlah_peserta || "",
+        jumlah_pendamping: data.jumlah_pendamping || "",
+        tanggal_kunjungan: data.tanggal_kunjungan?.split("T")[0] || "",
+        jam_mulai: data.jam_mulai || "",
+        jam_selesai: data.jam_selesai || "",
+        lokasi: data.lokasi || "",
+        pemandu: data.pemandu || "",
+        paket_kegiatan: paket,
+        catat_biaya: data.catat_biaya || false,
+        total_biaya: data.total_biaya || "",
+        dp: data.dp || "",
+        status_bayar: data.status_bayar || "Belum Bayar",
+        catatan_internal: data.catatan_internal || "",
+        status: data.status || "Baru"
+      });
+    } catch (err) {
+      alert("Gagal memuat data kunjungan: " + err.message);
+      onBack();
+    } finally {
+      setLoadingData(false);
+    }
   };
 
-  const handleEditorChange = (value) => {
-    setFormData({ ...formData, deskripsi: value });
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setHasChanges(true);
+    // Clear error untuk field ini
+    if (errors[field]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const pesanError = validateImageFile(file);
-    if (pesanError) {
-      alert(pesanError);
-      e.target.value = "";
+  const togglePaket = (paket) => {
+    setFormData(prev => ({
+      ...prev,
+      paket_kegiatan: prev.paket_kegiatan.includes(paket)
+        ? prev.paket_kegiatan.filter(p => p !== paket)
+        : [...prev.paket_kegiatan, paket]
+    }));
+    setHasChanges(true);
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.nama_rombongan.trim()) {
+      newErrors.nama_rombongan = "Nama rombongan wajib diisi";
+    }
+    if (!formData.jenis_rombongan) {
+      newErrors.jenis_rombongan = "Jenis rombongan wajib dipilih";
+    }
+    if (!formData.nama_pic.trim()) {
+      newErrors.nama_pic = "Nama PIC wajib diisi";
+    }
+    if (!formData.no_whatsapp.trim()) {
+      newErrors.no_whatsapp = "No. WhatsApp wajib diisi";
+    } else if (!/^[0-9+\-\s()]+$/.test(formData.no_whatsapp)) {
+      newErrors.no_whatsapp = "Format nomor WhatsApp tidak valid";
+    }
+    if (!formData.jumlah_peserta || formData.jumlah_peserta <= 0) {
+      newErrors.jumlah_peserta = "Jumlah peserta harus lebih dari 0";
+    }
+    if (!formData.tanggal_kunjungan) {
+      newErrors.tanggal_kunjungan = "Tanggal kunjungan wajib diisi";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (saveAndAddAnother = false) => {
+    if (!validateForm()) {
+      // Scroll ke error pertama
+      const firstErrorField = Object.keys(errors)[0];
+      const element = document.querySelector(`[name="${firstErrorField}"]`);
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setFormData({ ...formData, foto: file });
-    setImagePreview(URL.createObjectURL(file));
-  };
 
-  const removeImage = () => {
-    setFormData({ ...formData, foto: null });
-    setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const addItem = () => {
-    if (newItem.nama.trim()) {
-      setFormData({
-        ...formData,
-        items: [...formData.items, { ...newItem, id: Date.now() }],
-      });
-      setNewItem({ nama: "", keterangan: "" });
-    }
-  };
-
-  const removeItem = (id) => {
-    setFormData({
-      ...formData,
-      items: formData.items.filter((item) => item.id !== id),
-    });
-  };
-
-  const addFasilitas = () => {
-    if (newFasilitas.trim()) {
-      setFormData({
-        ...formData,
-        fasilitas: [
-          ...formData.fasilitas,
-          { teks: newFasilitas, id: Date.now() },
-        ],
-      });
-      setNewFasilitas("");
-    }
-  };
-
-  const removeFasilitas = (id) => {
-    setFormData({
-      ...formData,
-      fasilitas: formData.fasilitas.filter((fas) => fas.id !== id),
-    });
-  };
-
-  const handleSubmit = async (e, shouldContinue = false) => {
-    if (e) e.preventDefault();
-    setIsSaving(true);
-
+    setLoading(true);
     try {
-      const data = new FormData();
-      data.append("nama", formData.nama);
-      data.append("ringkasan", formData.ringkasan);
-      data.append("deskripsi", formData.deskripsi || "");
-      data.append("harga_mulai", formData.harga_mulai || "");
-      data.append("satuan_harga", formData.satuan_harga || "");
-      data.append("nomor_wa", formData.nomor_wa || "");
-      data.append("judul_blok", formData.judul_blok || "");
-      data.append("label_tombol", formData.label_tombol || "Ajukan kunjungan");
-      data.append("url_eksternal", formData.url_eksternal || "");
-      data.append("teks_tombol_eksternal", formData.teks_tombol_eksternal || "");
-      data.append("urutan", formData.urutan || 0);
-      data.append("status", formData.status || "draft");
-      data.append("slug", initialData?.slug || "");
+      const payload = {
+        kategori: conf.kategori,
+        nama_rombongan: formData.nama_rombongan.trim(),
+        jenis_rombongan: formData.jenis_rombongan,
+        nama_pic: formData.nama_pic.trim(),
+        no_whatsapp: formData.no_whatsapp.trim(),
+        jumlah_peserta: parseInt(formData.jumlah_peserta),
+        jumlah_pendamping: parseInt(formData.jumlah_pendamping) || 0,
+        tanggal_kunjungan: formData.tanggal_kunjungan,
+        jam_mulai: formData.jam_mulai || null,
+        jam_selesai: formData.jam_selesai || null,
+        lokasi: formData.lokasi.trim() || null,
+        pemandu: formData.pemandu.trim() || null,
+        paket_kegiatan: formData.paket_kegiatan,
+        catat_biaya: formData.catat_biaya,
+        total_biaya: formData.catat_biaya ? (parseFloat(formData.total_biaya) || 0) : 0,
+        dp: formData.catat_biaya ? (parseFloat(formData.dp) || 0) : 0,
+        status_bayar: formData.catat_biaya ? formData.status_bayar : "Belum Bayar",
+        catatan_internal: formData.catatan_internal.trim() || null,
+        status: formData.status
+      };
 
-      if (formData.foto instanceof File) {
-        data.append("foto", formData.foto);
+      const url = isEdit ? `${API}/api/layanan-usaha/${kunjunganId}` : `${API}/api/layanan-usaha`;
+      const method = isEdit ? "PUT" : "POST";
+
+      const res = await adminFetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Gagal menyimpan data");
       }
 
-      data.append("items", JSON.stringify(formData.items || []));
-      data.append("fasilitas", JSON.stringify(formData.fasilitas || []));
-      data.append("slug", initialData?.slug || "");
-
-      const url = initialData?.id
-        ? `${API}/api/admin/layanan-usaha/${initialData.id}`
-        : `${API}/api/admin/layanan-usaha`;
-      const method = initialData?.id ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("alfilaha_admin_token")}`,
-        },
-        body: data,
-      });
-
-      if (res.ok) {
-        const resultData = await res.json().catch(() => ({}));
-        if (shouldContinue && onSaveAndContinue) {
-          onSaveAndContinue(resultData);
-        } else {
-          onSave();
-        }
+      // Success!
+      if (saveAndAddAnother) {
+        // Reset form
+        setFormData({
+          nama_rombongan: "",
+          jenis_rombongan: "",
+          nama_pic: "",
+          no_whatsapp: "",
+          jumlah_peserta: "",
+          jumlah_pendamping: "",
+          tanggal_kunjungan: "",
+          jam_mulai: "",
+          jam_selesai: "",
+          lokasi: "",
+          pemandu: "",
+          paket_kegiatan: [],
+          catat_biaya: false,
+          total_biaya: "",
+          dp: "",
+          status_bayar: "Belum Bayar",
+          catatan_internal: "",
+          status: "Baru"
+        });
+        setHasChanges(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        // Show toast (akan ditangani parent)
+        onSuccess?.({ message: "Kunjungan berhasil ditambahkan", addAnother: true });
       } else {
-        const errData = await res.json().catch(() => ({}));
-        alert(errData.error || "Gagal menyimpan data.");
+        onSuccess?.({ message: isEdit ? "Kunjungan berhasil diperbarui" : "Kunjungan berhasil ditambahkan" });
+        onBack();
       }
     } catch (err) {
-      console.error("Save error:", err);
-      alert("Terjadi kesalahan koneksi.");
+      setErrors({ submit: err.message });
+      // Scroll to top untuk lihat error
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
-      setIsSaving(false);
+      setLoading(false);
     }
   };
 
+  const handleCancel = () => {
+    if (hasChanges) {
+      setShowCancelDialog(true);
+    } else {
+      onBack();
+    }
+  };
 
-  const modules = useMemo(
-    () => ({
-      toolbar: {
-        container: [
-          [{ header: [1, 2, 3, false] }],
-          ["bold", "italic", "underline"],
-          [{ list: "ordered" }, { list: "bullet" }],
-          ["link"],
-          ["clean"],
-        ],
-      },
-    }),
-    []
-  );
+  if (loadingData) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="animate-spin h-12 w-12 border-4 border-emerald-500 rounded-full border-t-transparent mx-auto mb-4" />
+          <p className="text-muted font-bold">Memuat data...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const formats = [
-    "header",
-    "bold",
-    "italic",
-    "underline",
-    "list",
-    "bullet",
-    "link",
-  ];
+  const totalPeserta = (parseInt(formData.jumlah_peserta) || 0) + (parseInt(formData.jumlah_pendamping) || 0);
 
   return (
-    <div className="bg-card rounded-2xl shadow-sm border border-line overflow-hidden">
-      <div className="p-6 sm:p-8 border-b border-line flex items-center justify-between bg-card sticky top-0 z-10">
-        <div>
-          <h2 className="text-2xl font-bold text-ink">
-            {initialData?.id ? initialData?.nama : `Tambah ${initialData?.slug || "Layanan"}`}
-          </h2>
-          <p className="text-sm text-muted mt-1">
-            {initialData?.id ? "Edit data layanan kunjungan" : "Tambah data layanan kunjungan baru"}
-          </p>
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* HEADER */}
+      <div className="flex items-center gap-4">
+        <button 
+          onClick={handleCancel}
+          className="w-10 h-10 rounded-xl border border-line hover:bg-muted/30 flex items-center justify-center transition-colors shrink-0"
+          aria-label="Kembali"
+        >
+          <FiArrowLeft size={20} />
+        </button>
+        <div className="flex-1 min-w-0">
+          <h1 className="text-3xl font-black text-ink tracking-tight truncate">
+            {isEdit ? "Edit" : "Tambah"} Kunjungan {conf.label}
+          </h1>
+          <p className="text-muted text-sm mt-1">Isi data rombongan. Tanda * wajib diisi.</p>
         </div>
-        {initialData?.id && (
-          <button
-            type="button"
-            onClick={onToggleStatus}
-            disabled={isTogglingStatus}
-            className={`px-5 py-2.5 rounded-lg transition font-semibold text-sm ${
-              initialData?.status === "draft"
-                ? "bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-400 hover:bg-green-200"
-                : "bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 hover:bg-amber-200"
-            } ${isTogglingStatus ? "opacity-50 cursor-not-allowed" : ""}`}
-          >
-            {initialData?.status === "draft" ? (
-              <>
-                <FiPower size={16} className="inline mr-2" />
-                Publikasikan
-              </>
-            ) : (
-              <>
-                <FiEyeOff size={16} className="inline mr-2" />
-                Tarik
-              </>
-            )}
-          </button>
-        )}
       </div>
 
-      <div className="p-6 sm:p-8 max-h-[calc(100vh-200px)] overflow-y-auto">
-        {isNew ? (
-          /* 1. Form TAMBAH */
-          <form onSubmit={(e) => handleSubmit(e, false)} className="space-y-6 max-w-4xl">
-            <div>
-              <label className="block text-sm font-bold text-ink mb-2">
-                Nama <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="nama"
-                value={formData.nama}
-                onChange={handleChange}
-                className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                required
-              />
-            </div>
+      {/* SUBMIT ERROR */}
+      {errors.submit && (
+        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-2xl p-4 flex items-start gap-3">
+          <FiAlertCircle className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" size={20} />
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-red-900 dark:text-red-300 text-sm">Gagal menyimpan</p>
+            <p className="text-red-700 dark:text-red-400 text-sm mt-1">{errors.submit}</p>
+          </div>
+        </div>
+      )}
 
-            <div>
-              <label className="block text-sm font-bold text-ink mb-2">
-                Ringkasan <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="ringkasan"
-                value={formData.ringkasan}
-                onChange={handleChange}
-                maxLength={200}
-                rows={3}
-                className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium resize-none"
-                required
-              />
-              <p className="text-xs text-muted mt-1">
-                {formData.ringkasan.length}/200
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-ink mb-2">
-                Foto <span className="text-red-500">*</span>
-              </label>
-              <div className="flex items-center gap-4">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  ref={fileInputRef}
-                  className="flex-1 px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  required
-                />
-                {imagePreview && (
-                  <button
-                    type="button"
-                    onClick={removeImage}
-                    className="px-4 py-4 bg-red-50 dark:bg-red-500/15 hover:bg-red-100 text-red-500 font-bold rounded-xl transition whitespace-nowrap"
-                  >
-                    Hapus
-                  </button>
-                )}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+        {/* FORM CARDS */}
+        <div className="space-y-6">
+          {/* 1. DATA ROMBONGAN */}
+          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
+                1
               </div>
-              {imagePreview && (
-                <div className="mt-4">
-                  <p className="text-xs text-muted mb-2">Preview:</p>
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="h-40 rounded-xl border border-line object-cover"
-                  />
-                </div>
-              )}
+              <h2 className="text-xl font-black text-ink">Data Rombongan</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-5">
+              {/* Nama Rombongan */}
               <div>
-                <label className="block text-sm font-bold text-ink mb-2">
-                  Harga Mulai
-                </label>
-                <input
-                  type="number"
-                  name="harga_mulai"
-                  value={formData.harga_mulai}
-                  onChange={handleChange}
-                  className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-ink mb-2">
-                  Satuan Harga
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Nama Rombongan/Instansi *
                 </label>
                 <input
                   type="text"
-                  name="satuan_harga"
-                  value={formData.satuan_harga}
-                  onChange={handleChange}
-                  className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  placeholder="per peserta"
+                  name="nama_rombongan"
+                  value={formData.nama_rombongan}
+                  onChange={(e) => handleChange("nama_rombongan", e.target.value)}
+                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.nama_rombongan ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  placeholder="Contoh: SMAN 1 Jakarta"
                 />
+                {errors.nama_rombongan && (
+                  <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.nama_rombongan}</p>
+                )}
+              </div>
+
+              {/* Jenis Rombongan */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Jenis Rombongan *
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {JENIS_OPTIONS.map(jenis => (
+                    <button
+                      key={jenis}
+                      type="button"
+                      onClick={() => handleChange("jenis_rombongan", jenis)}
+                      className={`h-11 px-4 rounded-xl text-sm font-bold transition-all ${
+                        formData.jenis_rombongan === jenis
+                          ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                          : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                      }`}
+                    >
+                      {jenis}
+                    </button>
+                  ))}
+                </div>
+                {errors.jenis_rombongan && (
+                  <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.jenis_rombongan}</p>
+                )}
+              </div>
+
+              {/* Nama PIC */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Nama PIC *
+                </label>
+                <input
+                  type="text"
+                  name="nama_pic"
+                  value={formData.nama_pic}
+                  onChange={(e) => handleChange("nama_pic", e.target.value)}
+                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.nama_pic ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  placeholder="Nama penanggung jawab"
+                />
+                {errors.nama_pic && (
+                  <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.nama_pic}</p>
+                )}
+              </div>
+
+              {/* No WhatsApp */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  No. WhatsApp PIC *
+                </label>
+                <input
+                  type="text"
+                  name="no_whatsapp"
+                  value={formData.no_whatsapp}
+                  onChange={(e) => handleChange("no_whatsapp", e.target.value)}
+                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.no_whatsapp ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  placeholder="08xxx"
+                />
+                {errors.no_whatsapp && (
+                  <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.no_whatsapp}</p>
+                )}
+              </div>
+
+              {/* Jumlah Peserta & Pendamping */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                    Jumlah Siswa/Peserta *
+                  </label>
+                  <input
+                    type="number"
+                    name="jumlah_peserta"
+                    value={formData.jumlah_peserta}
+                    onChange={(e) => handleChange("jumlah_peserta", e.target.value)}
+                    min="0"
+                    className={`w-full h-12 px-4 bg-muted/30 border ${errors.jumlah_peserta ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                    placeholder="0"
+                  />
+                  {errors.jumlah_peserta && (
+                    <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.jumlah_peserta}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                    Jumlah Guru/Pendamping
+                  </label>
+                  <input
+                    type="number"
+                    name="jumlah_pendamping"
+                    value={formData.jumlah_pendamping}
+                    onChange={(e) => handleChange("jumlah_pendamping", e.target.value)}
+                    min="0"
+                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. JADWAL DAN PAKET */}
+          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
+                2
+              </div>
+              <h2 className="text-xl font-black text-ink">Jadwal dan Paket</h2>
+            </div>
+
+            <div className="space-y-5">
+              {/* Tanggal */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Tanggal Kunjungan *
+                </label>
+                <input
+                  type="date"
+                  name="tanggal_kunjungan"
+                  value={formData.tanggal_kunjungan}
+                  onChange={(e) => handleChange("tanggal_kunjungan", e.target.value)}
+                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.tanggal_kunjungan ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                />
+                {errors.tanggal_kunjungan && (
+                  <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.tanggal_kunjungan}</p>
+                )}
+              </div>
+
+              {/* Jam Mulai & Selesai */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                    Jam Mulai
+                  </label>
+                  <input
+                    type="time"
+                    name="jam_mulai"
+                    value={formData.jam_mulai}
+                    onChange={(e) => handleChange("jam_mulai", e.target.value)}
+                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                    Jam Selesai
+                  </label>
+                  <input
+                    type="time"
+                    name="jam_selesai"
+                    value={formData.jam_selesai}
+                    onChange={(e) => handleChange("jam_selesai", e.target.value)}
+                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Lokasi */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Lokasi/Area
+                </label>
+                <input
+                  type="text"
+                  name="lokasi"
+                  value={formData.lokasi}
+                  onChange={(e) => handleChange("lokasi", e.target.value)}
+                  className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  placeholder="Lokasi kunjungan"
+                />
+              </div>
+
+              {/* Pemandu */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Pemandu
+                </label>
+                <input
+                  type="text"
+                  name="pemandu"
+                  value={formData.pemandu}
+                  onChange={(e) => handleChange("pemandu", e.target.value)}
+                  className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  placeholder="Nama pemandu"
+                />
+              </div>
+
+              {/* Paket Kegiatan */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Paket Kegiatan
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  {PAKET_OPTIONS.map(paket => (
+                    <button
+                      key={paket}
+                      type="button"
+                      onClick={() => togglePaket(paket)}
+                      className={`h-10 px-5 rounded-full text-sm font-bold transition-all ${
+                        formData.paket_kegiatan.includes(paket)
+                          ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                          : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                      }`}
+                    >
+                      {paket}
+                      {formData.paket_kegiatan.includes(paket) && <FiCheck className="inline ml-2" size={16} />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. BIAYA (OPSIONAL) */}
+          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
+                3
+              </div>
+              <h2 className="text-xl font-black text-ink">Biaya (Opsional)</h2>
+            </div>
+
+            <div className="space-y-5">
+              {/* Toggle Catat Biaya */}
+              <div>
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <div className="relative">
+                    <input
+                      type="checkbox"
+                      checked={formData.catat_biaya}
+                      onChange={(e) => handleChange("catat_biaya", e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-14 h-8 bg-muted/50 rounded-full peer-checked:bg-emerald-600 transition-colors"></div>
+                    <div className="absolute left-1 top-1 w-6 h-6 bg-white rounded-full transition-transform peer-checked:translate-x-6 shadow-sm"></div>
+                  </div>
+                  <span className="text-sm font-bold text-ink group-hover:text-emerald-600 transition-colors">
+                    Catat biaya kunjungan ini
+                  </span>
+                </label>
+              </div>
+
+              {formData.catat_biaya && (
+                <div className="space-y-5 pl-4">
+                  {/* Total Biaya */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                      Total Biaya
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted font-bold">Rp</span>
+                      <input
+                        type="number"
+                        name="total_biaya"
+                        value={formData.total_biaya}
+                        onChange={(e) => handleChange("total_biaya", e.target.value)}
+                        min="0"
+                        className="w-full h-12 pl-12 pr-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+
+                  {/* DP */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                      DP
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted font-bold">Rp</span>
+                      <input
+                        type="number"
+                        name="dp"
+                        value={formData.dp}
+                        onChange={(e) => handleChange("dp", e.target.value)}
+                        min="0"
+                        className="w-full h-12 pl-12 pr-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Status Bayar */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                      Status Bayar
+                    </label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {["Belum Bayar", "DP", "Lunas"].map(status => (
+                        <button
+                          key={status}
+                          type="button"
+                          onClick={() => handleChange("status_bayar", status)}
+                          className={`h-11 px-4 rounded-xl text-sm font-bold transition-all ${
+                            formData.status_bayar === status
+                              ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                              : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                          }`}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 4. CATATAN INTERNAL */}
+          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
+                4
+              </div>
+              <h2 className="text-xl font-black text-ink">Catatan Internal</h2>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                Catatan
+              </label>
+              <textarea
+                name="catatan_internal"
+                value={formData.catatan_internal}
+                onChange={(e) => handleChange("catatan_internal", e.target.value)}
+                rows={5}
+                className="w-full px-4 py-3 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink resize-none transition-all"
+                placeholder="Catatan untuk internal admin (opsional)"
+              />
+              <p className="text-xs text-muted mt-2 font-medium">Hanya terlihat oleh admin</p>
+            </div>
+          </div>
+        </div>
+
+        {/* RINGKASAN SIDEBAR */}
+        <div className="lg:sticky lg:top-6 space-y-4">
+          <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-[2.5rem] p-6 text-white shadow-lg shadow-emerald-600/20">
+            <h3 className="text-xs font-bold uppercase tracking-[0.2em] opacity-70 mb-4">Ringkasan</h3>
+            
+            {/* Status */}
+            <div className="mb-6">
+              <p className="text-xs font-bold uppercase tracking-widest opacity-70 mb-2">
+                {isEdit ? "Status" : "Status Awal"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(isEdit ? STATUS_OPTIONS : ["Baru", "Dikonfirmasi"]).map(status => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => handleChange("status", status)}
+                    className={`h-9 px-4 rounded-full text-xs font-bold transition-all ${
+                      formData.status === status
+                        ? "bg-white text-emerald-700 shadow-lg"
+                        : "bg-white/10 text-white/70 hover:bg-white/20"
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-bold text-ink mb-2">
-                Nomor WhatsApp
-              </label>
-              <input
-                type="text"
-                name="nomor_wa"
-                value={formData.nomor_wa}
-                onChange={handleChange}
-                className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                placeholder="62812345678"
-              />
+            {/* Info */}
+            <div className="space-y-3 pb-6 mb-6 border-b border-white/10">
+              <div className="flex justify-between items-center">
+                <span className="text-sm opacity-70">Rombongan</span>
+                <span className="text-sm font-bold truncate ml-4 max-w-[180px]">
+                  {formData.nama_rombongan || "-"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm opacity-70">Tanggal</span>
+                <span className="text-sm font-bold">
+                  {formData.tanggal_kunjungan 
+                    ? new Date(formData.tanggal_kunjungan + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
+                    : "-"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm opacity-70">Total Peserta</span>
+                <span className="text-sm font-bold">{totalPeserta || 0} orang</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm opacity-70">Paket</span>
+                <span className="text-sm font-bold">
+                  {formData.paket_kegiatan.length} dipilih
+                </span>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-bold text-ink mb-2">
-                Status
-              </label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
+            {/* Action Buttons */}
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => handleSubmit(false)}
+                disabled={loading}
+                className="w-full h-12 bg-white hover:bg-gray-50 text-emerald-700 rounded-2xl font-bold shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                <option value="dipublikasikan">Aktif</option>
-                <option value="draft">Draft</option>
-              </select>
-            </div>
+                {loading ? (
+                  <>
+                    <div className="animate-spin h-5 w-5 border-2 border-emerald-700 rounded-full border-t-transparent" />
+                    <span>Menyimpan...</span>
+                  </>
+                ) : (
+                  <>
+                    <FiSave size={18} />
+                    <span>{isEdit ? "Simpan Perubahan" : "Simpan Kunjungan"}</span>
+                  </>
+                )}
+              </button>
 
-            <div className="flex flex-wrap items-center gap-4 pt-6 border-t border-line">
-              <button
-                type="submit"
-                className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                disabled={isSaving}
-              >
-                <FiSave className="w-5 h-5" />
-                {isSaving ? "Menyimpan..." : "Simpan"}
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleSubmit(e, true)}
-                className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                disabled={isSaving}
-              >
-                <FiSave className="w-5 h-5" />
-                Simpan & Lengkapi Detail
-              </button>
+              {!isEdit && (
+                <button
+                  type="button"
+                  onClick={() => handleSubmit(true)}
+                  disabled={loading}
+                  className="w-full h-12 bg-white/10 hover:bg-white/20 text-white rounded-2xl font-bold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <FiPlus size={18} />
+                  <span>Simpan dan Tambah Lagi</span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={onCancel}
-                className="px-6 py-3 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition"
+                onClick={handleCancel}
+                disabled={loading}
+                className="w-full h-12 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-bold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Batal
               </button>
             </div>
-          </form>
-        ) : (
-          /* 2. Halaman EDIT dengan Tab */
-          <Tabs className="space-y-6">
-            <TabList className="flex flex-wrap gap-4 border-b border-line pb-4 mb-6">
-              <Tab className="px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer bg-surface2 text-ink selected:bg-green-600 selected:text-white transition focus:outline-none">Info Dasar</Tab>
-              <Tab className="px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer bg-surface2 text-ink selected:bg-green-600 selected:text-white transition focus:outline-none">Deskripsi</Tab>
-              <Tab className="px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer bg-surface2 text-ink selected:bg-green-600 selected:text-white transition focus:outline-none">Paket/Items</Tab>
-              <Tab className="px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer bg-surface2 text-ink selected:bg-green-600 selected:text-white transition focus:outline-none">Fasilitas</Tab>
-              <Tab className="px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer bg-surface2 text-ink selected:bg-green-600 selected:text-white transition focus:outline-none">Tombol & Link</Tab>
-            </TabList>
-
-            {/* Tab 1: Info Dasar */}
-            <TabPanel>
-              <div className="space-y-6 max-w-4xl">
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">
-                    Nama <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="nama"
-                    value={formData.nama}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">
-                    Ringkasan <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    name="ringkasan"
-                    value={formData.ringkasan}
-                    onChange={handleChange}
-                    maxLength={200}
-                    rows={3}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium resize-none"
-                    required
-                  />
-                  <p className="text-xs text-muted mt-1">{formData.ringkasan.length}/200</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">
-                    Foto <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      ref={fileInputRef}
-                      className="flex-1 px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    />
-                    {imagePreview && (
-                      <button
-                        type="button"
-                        onClick={removeImage}
-                        className="px-4 py-4 bg-red-50 text-red-500 font-bold rounded-xl transition"
-                      >
-                        Hapus
-                      </button>
-                    )}
-                  </div>
-                  {imagePreview && (
-                    <div className="mt-4">
-                      <img src={imagePreview} alt="Preview" className="h-40 rounded-xl border border-line object-cover" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-bold text-ink mb-2">Harga Mulai</label>
-                    <input
-                      type="number"
-                      name="harga_mulai"
-                      value={formData.harga_mulai}
-                      onChange={handleChange}
-                      className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-ink mb-2">Satuan Harga</label>
-                    <input
-                      type="text"
-                      name="satuan_harga"
-                      value={formData.satuan_harga}
-                      onChange={handleChange}
-                      className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Nomor WhatsApp</label>
-                  <input
-                    type="text"
-                    name="nomor_wa"
-                    value={formData.nomor_wa}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Urutan</label>
-                  <input
-                    type="number"
-                    name="urutan"
-                    value={formData.urutan}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  />
-                </div>
-
-                <div className="pt-6 border-t border-line flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={(e) => handleSubmit(e, false)}
-                    className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                    disabled={isSaving}
-                  >
-                    <FiSave className="w-5 h-5" />
-                    {isSaving ? "Menyimpan..." : "Simpan"}
-                  </button>
-                  <button type="button" onClick={onCancel} className="px-8 py-4 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition">
-                    Kembali
-                  </button>
-                </div>
-              </div>
-            </TabPanel>
-
-            {/* Tab 2: Deskripsi */}
-            <TabPanel>
-              <div className="space-y-6 max-w-4xl">
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Deskripsi (Rich Text)</label>
-                  <div className="bg-card rounded-xl border border-line overflow-hidden">
-                    <ReactQuill
-                      ref={quillRef}
-                      theme="snow"
-                      value={formData.deskripsi}
-                      onChange={handleEditorChange}
-                      modules={modules}
-                      formats={formats}
-                      className="h-48 mb-12"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-line flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={(e) => handleSubmit(e, false)}
-                    className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                    disabled={isSaving}
-                  >
-                    <FiSave className="w-5 h-5" />
-                    {isSaving ? "Menyimpan..." : "Simpan"}
-                  </button>
-                  <button type="button" onClick={onCancel} className="px-8 py-4 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition">
-                    Kembali
-                  </button>
-                </div>
-              </div>
-            </TabPanel>
-
-            {/* Tab 3: Paket/Items */}
-            <TabPanel>
-              <div className="space-y-6 max-w-4xl">
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Judul Blok</label>
-                  <input
-                    type="text"
-                    name="judul_blok"
-                    value={formData.judul_blok}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    placeholder="Misal: Pilihan Paket Kegiatan"
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-bold text-ink mb-4">Daftar Items ({formData.items.length})</h3>
-                  <div className="space-y-3 mb-4">
-                    {formData.items.map((item, idx) => (
-                      <div key={item.id} className="flex gap-4 items-start p-4 bg-surface2 rounded-xl border border-line">
-                        <div className="flex-1 space-y-2">
-                          <input
-                            type="text"
-                            value={item.nama}
-                            onChange={(e) => {
-                              const updated = [...formData.items];
-                              updated[idx].nama = e.target.value;
-                              setFormData({ ...formData, items: updated });
-                            }}
-                            className="w-full px-5 py-2 rounded-lg border border-line bg-card text-ink text-sm"
-                            placeholder="Nama item"
-                          />
-                          <input
-                            type="text"
-                            value={item.keterangan || ""}
-                            onChange={(e) => {
-                              const updated = [...formData.items];
-                              updated[idx].keterangan = e.target.value;
-                              setFormData({ ...formData, items: updated });
-                            }}
-                            className="w-full px-5 py-2 rounded-lg border border-line bg-card text-ink text-sm"
-                            placeholder="Keterangan"
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.id)}
-                          className="p-5 bg-red-100 text-red-600 rounded-lg transition"
-                        >
-                          <FiTrash2 size={18} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-4">
-                    <input
-                      type="text"
-                      value={newItem.nama}
-                      onChange={(e) => setNewItem({ ...newItem, nama: e.target.value })}
-                      onKeyDown={(e) => e.key === "Enter" && addItem()}
-                      className="flex-1 px-5 py-3 rounded-lg border border-line bg-card text-ink text-sm"
-                      placeholder="Nama item baru"
-                    />
-                    <button
-                      type="button"
-                      onClick={addItem}
-                      className="px-5 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition flex items-center gap-4"
-                    >
-                      <FiPlus size={18} />
-                      Tambah
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-line flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={(e) => handleSubmit(e, false)}
-                    className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                    disabled={isSaving}
-                  >
-                    <FiSave className="w-5 h-5" />
-                    {isSaving ? "Menyimpan..." : "Simpan"}
-                  </button>
-                  <button type="button" onClick={onCancel} className="px-8 py-4 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition">
-                    Kembali
-                  </button>
-                </div>
-              </div>
-            </TabPanel>
-
-            {/* Tab 4: Fasilitas */}
-            <TabPanel>
-              <div className="space-y-6 max-w-4xl">
-                <div>
-                  <h3 className="text-lg font-bold text-ink mb-4">Daftar Fasilitas ({formData.fasilitas.length})</h3>
-                  <div className="space-y-2 mb-4">
-                    {formData.fasilitas.map((fas) => (
-                      <div key={fas.id} className="flex gap-4 items-center p-5 bg-surface2 rounded-lg border border-line">
-                        <span className="flex-1 text-ink text-sm">{fas.teks}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeFasilitas(fas.id)}
-                          className="p-5 bg-red-100 text-red-600 rounded-lg transition"
-                        >
-                          <FiTrash2 size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-4">
-                    <input
-                      type="text"
-                      value={newFasilitas}
-                      onChange={(e) => setNewFasilitas(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addFasilitas()}
-                      className="flex-1 px-5 py-3 rounded-lg border border-line bg-card text-ink text-sm"
-                      placeholder="Fasilitas baru"
-                    />
-                    <button
-                      type="button"
-                      onClick={addFasilitas}
-                      className="px-5 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition flex items-center gap-4"
-                    >
-                      <FiPlus size={18} />
-                      Tambah
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-line flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={(e) => handleSubmit(e, false)}
-                    className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                    disabled={isSaving}
-                  >
-                    <FiSave className="w-5 h-5" />
-                    {isSaving ? "Menyimpan..." : "Simpan"}
-                  </button>
-                  <button type="button" onClick={onCancel} className="px-8 py-4 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition">
-                    Kembali
-                  </button>
-                </div>
-              </div>
-            </TabPanel>
-
-            {/* Tab 5: Tombol & Link */}
-            <TabPanel>
-              <div className="space-y-6 max-w-4xl">
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Label Tombol Pengajuan</label>
-                  <input
-                    type="text"
-                    name="label_tombol"
-                    value={formData.label_tombol}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">URL Eksternal</label>
-                  <input
-                    type="url"
-                    name="url_eksternal"
-                    value={formData.url_eksternal}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                    placeholder="https://..."
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-ink mb-2">Teks Tombol Eksternal</label>
-                  <input
-                    type="text"
-                    name="teks_tombol_eksternal"
-                    value={formData.teks_tombol_eksternal}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 rounded-xl border border-line focus:ring-2 focus:ring-green-500 outline-none transition bg-surface2 focus:bg-card text-ink font-medium"
-                  />
-                </div>
-
-                <div className="pt-6 border-t border-line flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={(e) => handleSubmit(e, false)}
-                    className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-4 disabled:opacity-50"
-                    disabled={isSaving}
-                  >
-                    <FiSave className="w-5 h-5" />
-                    {isSaving ? "Menyimpan..." : "Simpan"}
-                  </button>
-                  <button type="button" onClick={onCancel} className="px-8 py-4 bg-surface2 text-ink hover:bg-line font-bold rounded-xl transition">
-                    Kembali
-                  </button>
-                </div>
-              </div>
-            </TabPanel>
-          </Tabs>
-        )}
+          </div>
+        </div>
       </div>
+
+      {/* CANCEL CONFIRMATION DIALOG */}
+      {showCancelDialog && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card rounded-[2rem] p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div className="w-16 h-16 bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-5">
+              <FiAlertCircle size={32} />
+            </div>
+            <h3 className="text-xl font-black text-ink text-center mb-2">Batalkan Perubahan?</h3>
+            <p className="text-muted text-center text-sm mb-6">
+              Anda memiliki perubahan yang belum disimpan. Apakah Anda yakin ingin keluar tanpa menyimpan?
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowCancelDialog(false)}
+                className="flex-1 h-12 border-2 border-line rounded-xl font-bold hover:bg-muted/30 transition-all text-ink"
+              >
+                Lanjut Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCancelDialog(false);
+                  onBack();
+                }}
+                className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-lg transition-all"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
-
 
 export default LayananUsahaForm;

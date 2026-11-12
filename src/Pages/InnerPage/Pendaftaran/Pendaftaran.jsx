@@ -235,7 +235,7 @@ const Pendaftaran = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-surface2 to-surface pt-32 pb-20 font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-surface2 to-surface pt-24 pb-20 font-sans">
       {/* Hero Header */}
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
         <div className="flex flex-col md:flex-row justify-between items-center gap-8 bg-card p-8 md:p-12 rounded-[24px] shadow-[0_4px_20px_rgba(20,83,45,0.04)] border border-line relative overflow-hidden">

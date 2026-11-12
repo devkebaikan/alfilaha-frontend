@@ -1,241 +1,156 @@
-import { useState, useEffect, useRef } from "react";
-import { 
-  FiSearch, FiPlus, FiEdit2, FiTrash2, FiPackage, 
-  FiFilter, FiRefreshCw, FiAlertCircle, FiMoreVertical,
-  FiCheckCircle 
-} from "react-icons/fi";
+import { useState, useEffect } from "react";
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle, FiPackage } from "react-icons/fi";
 import InventarisForm from "./InventarisForm";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
-
-const KONDISI_OPTIONS = [
-  { value: "semua", label: "Semua Kondisi" },
-  { value: "baik", label: "Baik" },
-  { value: "rusak ringan", label: "Rusak Ringan" },
-  { value: "rusak berat", label: "Rusak Berat" },
-  { value: "hilang", label: "Hilang" },
-];
-
-const formatTanggal = (dateString) => {
-  if (!dateString) return "-";
-  const date = new Date(dateString);
-  return date.toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-// Dropdown Menu Component
-const DropdownMenu = ({ onEdit, onDelete, itemName }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
-
-  return (
-    <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="p-5 hover:bg-surface2 rounded-lg transition-colors"
-        title="Aksi"
-      >
-        <FiMoreVertical size={18} className="text-HeadingColor-0" />
-      </button>
-
-      {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-40 bg-card border border-BorderColor-0 rounded-lg shadow-lg z-50 overflow-hidden">
-          <button
-            onClick={() => {
-              onEdit();
-              setIsOpen(false);
-            }}
-            className="w-full px-5 py-2.5.5 text-left flex items-center gap-4 hover:bg-PrimaryColor-0/10 transition-colors text-HeadingColor-0"
-          >
-            <FiEdit2 size={16} className="text-PrimaryColor-0" />
-            <span className="text-sm">Edit</span>
-          </button>
-          <button
-            onClick={() => {
-              onDelete();
-              setIsOpen(false);
-            }}
-            className="w-full px-5 py-2.5.5 text-left flex items-center gap-4 hover:bg-PrimaryColor-0/10 transition-colors text-HeadingColor-0 border-t border-BorderColor-0"
-          >
-            <FiTrash2 size={16} className="text-PrimaryColor-0" />
-            <span className="text-sm">Hapus</span>
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Toast Notification Component
-const Toast = ({ message, onClose }) => {
-  useEffect(() => {
-    const timer = setTimeout(onClose, 3000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  return (
-    <div className="fixed top-4 right-4 z-50 animate-slide-in-right">
-      <div className="bg-PrimaryColor-0/10 dark:bg-PrimaryColor-0/20 border border-PrimaryColor-0/30 dark:border-PrimaryColor-0/40 rounded-lg px-5 py-3 shadow-lg flex items-center gap-4 min-w-[300px]">
-        <FiCheckCircle className="text-PrimaryColor-0" size={20} />
-        <p className="text-PrimaryColor-0 font-medium flex-1">
-          {message}
-        </p>
-        <button
-          onClick={onClose}
-          className="text-PrimaryColor-0 hover:opacity-70 transition-opacity text-xl leading-none"
-        >
-          ×
-        </button>
-      </div>
-    </div>
-  );
-};
-
 const InventarisManager = () => {
-  const [inventarisList, setInventarisList] = useState([]);
-  const [filteredList, setFilteredList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [inventaris, setInventaris] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
-  const [showForm, setShowForm] = useState(false);
-  const [editingData, setEditingData] = useState(null);
-  
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterKondisi, setFilterKondisi] = useState("semua");
-  
-  const [toast, setToast] = useState(null);
+  const [filterKondisi, setFilterKondisi] = useState("Semua");
+  const [showForm, setShowForm] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ show: false, id: null, nama: "" });
+  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+
+  const showToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+    setTimeout(() => setToast({ show: false, message: "", type: "success" }), 3000);
+  };
+
+  const fetchInventaris = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const token = localStorage.getItem("alfilaha_admin_token");
+      const response = await fetch(
+        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Gagal mengambil data inventaris");
+      }
+      const data = await response.json();
+      setInventaris(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Error fetching inventaris:", err);
+      setError(err.message);
+      showToast(err.message, "error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchInventaris();
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-  }, [inventarisList, searchQuery, filterKondisi]);
-
-  const fetchInventaris = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(`${API}/api/inventaris?limit=500`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setInventarisList(Array.isArray(data) ? data : []);
-      } else {
-        const errData = await response.json().catch(() => ({}));
-        setError(errData.error || `Error: ${response.status}`);
-      }
-    } catch (err) {
-      console.error("Fetch inventaris error:", err);
-      setError("Tidak dapat terhubung ke server.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const applyFilters = () => {
-    let filtered = [...inventarisList];
-
-    // Filter by kondisi
-    if (filterKondisi !== "semua") {
-      filtered = filtered.filter((item) => item.kondisi === filterKondisi);
-    }
-
-    // Search by nama, lokasi, atau keterangan
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (item) =>
-          item.nama_barang?.toLowerCase().includes(query) ||
-          item.lokasi_simpan?.toLowerCase().includes(query) ||
-          item.keterangan?.toLowerCase().includes(query)
-      );
-    }
-
-    setFilteredList(filtered);
-  };
-
-  const handleAdd = () => {
-    setEditingData(null);
+  const handleCreate = () => {
+    setEditingItem(null);
     setShowForm(true);
   };
 
   const handleEdit = (item) => {
-    setEditingData(item);
+    setEditingItem(item);
     setShowForm(true);
   };
 
-  const handleDelete = async (id, namaBarang) => {
-    if (!confirm(`Yakin ingin menghapus inventaris "${namaBarang}"?`)) return;
-
+  const handleDelete = async (id) => {
     try {
       const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(`${API}/api/inventaris/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        setToast("Inventaris berhasil dihapus!");
-        fetchInventaris();
-      } else {
-        const errData = await response.json().catch(() => ({}));
-        alert(errData.error || "Gagal menghapus inventaris.");
+      const response = await fetch(
+        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Gagal menghapus barang");
       }
+      showToast("Barang berhasil dihapus!");
+      fetchInventaris();
     } catch (err) {
-      console.error("Delete error:", err);
-      alert("Terjadi kesalahan saat menghapus inventaris.");
+      console.error("Error deleting inventaris:", err);
+      showToast(err.message, "error");
     }
+    setDeleteModal({ show: false, id: null, nama: "" });
   };
 
-  const handleFormSave = (isEdit) => {
-    setShowForm(false);
-    setEditingData(null);
-    setToast(
-      isEdit
-        ? "Inventaris berhasil diupdate!"
-        : "Inventaris berhasil ditambahkan!"
-    );
-    fetchInventaris();
+  const handleFormSubmit = async (formData) => {
+    try {
+      const token = localStorage.getItem("alfilaha_admin_token");
+      const url = editingItem
+        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris/${editingItem.id}`
+        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris`;
+
+      const response = await fetch(url, {
+        method: editingItem ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Gagal menyimpan barang");
+      }
+
+      showToast(`Barang berhasil ${editingItem ? "diperbarui" : "ditambahkan"}!`);
+      setShowForm(false);
+      setEditingItem(null);
+      fetchInventaris();
+    } catch (err) {
+      console.error("Error saving inventaris:", err);
+      showToast(err.message, "error");
+    }
   };
 
   const handleFormCancel = () => {
     setShowForm(false);
-    setEditingData(null);
+    setEditingItem(null);
+  };
+
+  // Filter data
+  const filteredInventaris = inventaris.filter((item) => {
+    const matchSearch =
+      item.nama_barang?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.lokasi_simpan?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchKondisi =
+      filterKondisi === "Semua" || item.kondisi === filterKondisi;
+    return matchSearch && matchKondisi;
+  });
+
+  // Format tanggal
+  const formatTanggal = (dateString) => {
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString('id-ID', options);
+  };
+
+  // Get kondisi badge color
+  const getKondisiBadge = (kondisi) => {
+    const colors = {
+      'Baik': 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300',
+      'Rusak Ringan': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-300',
+      'Rusak Berat': 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
+      'Hilang': 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300',
+    };
+    return colors[kondisi] || colors['Baik'];
   };
 
   if (showForm) {
     return (
       <InventarisForm
-        initialData={editingData}
-        onSave={handleFormSave}
+        initialData={editingItem}
+        onSubmit={handleFormSubmit}
         onCancel={handleFormCancel}
       />
     );
@@ -244,190 +159,185 @@ const InventarisManager = () => {
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      {toast.show && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${
+            toast.type === "success"
+              ? "bg-green-500 text-white"
+              : "bg-red-500 text-white"
+          }`}
+        >
+          {toast.message}
+        </div>
+      )}
 
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-4">
-          <div className="p-5 bg-PrimaryColor-0/10 rounded-lg">
-            <FiPackage className="text-2xl text-PrimaryColor-0" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold text-HeadingColor-0">
-              Manajemen Inventaris
-            </h2>
-            <p className="text-sm text-TextColor-0 mt-1">
-              Kelola inventaris barang dan aset pesantren
-            </p>
-          </div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-HeadingColor-0">Manajemen Inventaris</h2>
+          <p className="text-sm text-TextColor-0 mt-1">
+            Kelola data inventaris barang pesantren
+          </p>
         </div>
         <button
-          onClick={handleAdd}
-          className="flex items-center gap-4 px-5 py-2.5 bg-PrimaryColor-0 hover:bg-PrimaryColor-0/90 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg"
+          onClick={handleCreate}
+          className="flex items-center gap-2 px-4 py-2 bg-PrimaryColor-0 text-white rounded-lg hover:bg-green-700 transition-colors"
         >
-          <FiPlus size={18} />
-          Tambah Inventaris
+          <FiPlus className="w-5 h-5" />
+          Tambah Barang
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="bg-card rounded-lg border border-BorderColor-0 p-4 space-y-4">
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Search */}
-          <div className="flex-1 min-w-[250px] relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-TextColor-0" />
-            <input
-              type="text"
-              placeholder="Cari nama barang, lokasi, atau keterangan..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-BorderColor-0 rounded-lg bg-surface2/50 text-HeadingColor-0 placeholder:text-TextColor-0/50 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0/50 focus:border-PrimaryColor-0"
-            />
-          </div>
-
-          {/* Filter Kondisi */}
-          <div className="flex items-center gap-4">
-            <FiFilter className="text-TextColor-0" />
-            <select
-              value={filterKondisi}
-              onChange={(e) => setFilterKondisi(e.target.value)}
-              className="px-5 py-2.5 border border-BorderColor-0 rounded-lg bg-surface2/50 text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0/50 focus:border-PrimaryColor-0 cursor-pointer"
-            >
-              {KONDISI_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Refresh Button */}
-          <button
-            onClick={fetchInventaris}
-            disabled={isLoading}
-            className="p-5.5 border border-BorderColor-0 rounded-lg hover:bg-surface2 transition-colors disabled:opacity-50"
-            title="Refresh data"
-          >
-            <FiRefreshCw
-              className={`text-TextColor-0 ${isLoading ? "animate-spin" : ""}`}
-            />
-          </button>
+      {/* Search & Filter */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex-1 relative">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <input
+            type="text"
+            placeholder="Cari berdasarkan nama barang atau lokasi..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-card text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0"
+          />
         </div>
+        <select
+          value={filterKondisi}
+          onChange={(e) => setFilterKondisi(e.target.value)}
+          className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-card text-HeadingColor-0 focus:outline-none focus:ring-2 focus:ring-PrimaryColor-0"
+        >
+          <option value="Semua">Semua Kondisi</option>
+          <option value="Baik">Baik</option>
+          <option value="Rusak Ringan">Rusak Ringan</option>
+          <option value="Rusak Berat">Rusak Berat</option>
+          <option value="Hilang">Hilang</option>
+        </select>
       </div>
 
-      {/* Content */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-PrimaryColor-0 border-t-transparent"></div>
+      {/* Loading State */}
+      {loading && (
+        <div className="flex justify-center items-center py-20">
+          <div className="animate-spin h-12 w-12 border-4 border-PrimaryColor-0 rounded-full border-t-transparent"></div>
         </div>
       )}
 
-      {error && !isLoading && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg p-6 text-center">
-          <FiAlertCircle className="mx-auto mb-3 text-red-500" size={48} />
-          <h3 className="text-lg font-bold text-red-700 dark:text-red-300 mb-2">
-            Gagal Memuat Data
-          </h3>
-          <p className="text-red-600 dark:text-red-400">{error}</p>
+      {/* Error State */}
+      {error && !loading && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
+          <FiAlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
+          <p className="text-red-700 dark:text-red-300">{error}</p>
         </div>
       )}
 
-      {!isLoading && !error && filteredList.length === 0 && (
-        <div className="bg-card rounded-lg border border-BorderColor-0 p-12 text-center">
-          <FiPackage className="mx-auto mb-4 text-TextColor-0/30" size={64} />
-          <h3 className="text-xl font-bold text-HeadingColor-0 mb-2">
-            {searchQuery || filterKondisi !== "semua"
-              ? "Tidak Ada Hasil"
-              : "Belum Ada Inventaris"}
-          </h3>
-          <p className="text-TextColor-0 mb-6">
-            {searchQuery || filterKondisi !== "semua"
-              ? "Coba ubah filter atau kata kunci pencarian."
-              : "Klik tombol 'Tambah Inventaris' untuk mulai mengelola barang."}
+      {/* Empty State */}
+      {!loading && !error && filteredInventaris.length === 0 && (
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center">
+          <FiPackage className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-600 dark:text-gray-400">
+            {searchQuery || filterKondisi !== "Semua"
+              ? "Tidak ada barang yang cocok dengan filter"
+              : "Belum ada data inventaris"}
           </p>
-          {!searchQuery && filterKondisi === "semua" && (
-            <button
-              onClick={handleAdd}
-              className="inline-flex items-center gap-4 px-5 py-2.5 bg-PrimaryColor-0 hover:bg-PrimaryColor-0/90 text-white rounded-lg font-medium transition-colors"
-            >
-              <FiPlus size={18} />
-              Tambah Inventaris
-            </button>
-          )}
         </div>
       )}
 
       {/* Table */}
-      {!isLoading && !error && filteredList.length > 0 && (
-        <div className="bg-card rounded-lg border border-BorderColor-0 overflow-hidden">
+      {!loading && !error && filteredInventaris.length > 0 && (
+        <div className="bg-card rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-surface2 border-b border-BorderColor-0">
+              <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <tr>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
-                    No
-                  </th>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Nama Barang
                   </th>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Tanggal Pengadaan
                   </th>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Lokasi Simpan
                   </th>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Kondisi
                   </th>
-                  <th className="text-left px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Keterangan
                   </th>
-                  <th className="text-center px-5 py-3 text-sm font-semibold text-HeadingColor-0">
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-BorderColor-0">
-                {filteredList.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className="hover:bg-surface2/50 transition-colors"
-                  >
-                    <td className="px-5 py-3 text-sm text-TextColor-0">
-                      {index + 1}
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                {filteredInventaris.map((item) => (
+                  <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="font-medium text-HeadingColor-0">{item.nama_barang}</div>
                     </td>
-                    <td className="px-5 py-3">
-                      <div className="font-medium text-HeadingColor-0">
-                        {item.nama_barang}
-                      </div>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-TextColor-0">{formatTanggal(item.tanggal_pengadaan)}</div>
                     </td>
-                    <td className="px-5 py-3 text-sm text-TextColor-0">
-                      {formatTanggal(item.tanggal_pengadaan)}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-TextColor-0">{item.lokasi_simpan}</div>
                     </td>
-                    <td className="px-5 py-3 text-sm text-TextColor-0">
-                      {item.lokasi_simpan || "-"}
-                    </td>
-                    <td className="px-5 py-3">
-                      <span className="text-sm font-bold text-HeadingColor-0">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getKondisiBadge(item.kondisi)}`}>
                         {item.kondisi}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-sm text-TextColor-0 max-w-xs truncate">
-                      {item.keterangan || "-"}
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="flex items-center justify-center">
-                        <DropdownMenu
-                          onEdit={() => handleEdit(item)}
-                          onDelete={() => handleDelete(item.id, item.nama_barang)}
-                          itemName={item.nama_barang}
-                        />
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-TextColor-0 max-w-xs truncate">
+                        {item.keterangan || "-"}
                       </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 mr-3"
+                      >
+                        <FiEdit2 className="w-5 h-5" />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setDeleteModal({ show: true, id: item.id, nama: item.nama_barang })
+                        }
+                        className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                      >
+                        <FiTrash2 className="w-5 h-5" />
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.show && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card rounded-lg max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-HeadingColor-0 mb-4">
+              Konfirmasi Hapus
+            </h3>
+            <p className="text-TextColor-0 mb-6">
+              Apakah Anda yakin ingin menghapus barang{" "}
+              <strong>{deleteModal.nama}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteModal({ show: false, id: null, nama: "" })}
+                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-HeadingColor-0 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => handleDelete(deleteModal.id)}
+                className="flex-1 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                Hapus
+              </button>
+            </div>
           </div>
         </div>
       )}
