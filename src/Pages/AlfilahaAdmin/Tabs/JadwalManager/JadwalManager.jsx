@@ -40,7 +40,7 @@ import {
   FiMoreHorizontal,
 } from "react-icons/fi";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 /* ── helpers ── */
 const toLocalDateStr = (d) => {
@@ -3063,39 +3063,29 @@ const JadwalManager = () => {
           {
             label: "Total Jadwal",
             val: stats.total,
-            bg: "bg-surface2",
-            text: "text-ink",
           },
           {
             label: "Aktif",
             val: stats.aktif,
-            bg: "bg-emerald-50 dark:bg-emerald-500/15",
-            text: "text-emerald-700 dark:text-emerald-300",
           },
           {
             label: "Dijeda",
             val: stats.nonaktif,
-            bg: "bg-amber-50 dark:bg-amber-500/15",
-            text: "text-amber-700 dark:text-amber-300",
           },
           {
             label: "Tugas Pending",
             val: stats.pending,
-            bg: "bg-orange-50 dark:bg-orange-500/15",
-            text: "text-orange-700 dark:text-orange-300",
           },
           {
             label: "Tugas Selesai",
             val: stats.selesai,
-            bg: "bg-blue-50 dark:bg-blue-500/15",
-            text: "text-blue-700 dark:text-blue-300",
           },
         ].map((s, i) => (
           <div
             key={i}
-            className={`${s.bg} rounded-2xl p-4 border border-white shadow-sm`}
+            className="bg-card rounded-2xl p-4 border border-line shadow-sm"
           >
-            <p className={`text-2xl font-extrabold ${s.text}`}>{s.val}</p>
+            <p className="text-2xl font-extrabold text-ink">{s.val}</p>
             <p className="text-xs text-muted font-semibold mt-0.5">
               {s.label}
             </p>

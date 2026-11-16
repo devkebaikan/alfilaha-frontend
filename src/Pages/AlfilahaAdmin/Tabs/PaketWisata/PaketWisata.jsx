@@ -16,7 +16,7 @@ const PaketWisata = ({ wisata, onAdd, onEdit, setDeletePaketModal }) => {
         </div>
         <button
           onClick={() => onAdd()}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
         >
           + Tambah Paket
         </button>
@@ -35,7 +35,7 @@ const PaketWisata = ({ wisata, onAdd, onEdit, setDeletePaketModal }) => {
                     loading="lazy"
                     src={
                       item.gambar
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.gambar}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.gambar}`
                         : "/images/service-placeholder.jpg"
                     }
                     alt={item.nama_paket}
@@ -128,7 +128,7 @@ const PaketWisata = ({ wisata, onAdd, onEdit, setDeletePaketModal }) => {
                   <img loading="lazy" decoding="async"
                     src={
                       typeof selectedWisata.gambar === "string"
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedWisata.gambar}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedWisata.gambar}`
                         : URL.createObjectURL(selectedWisata.gambar)
                     }
                     alt={selectedWisata.nama_paket}

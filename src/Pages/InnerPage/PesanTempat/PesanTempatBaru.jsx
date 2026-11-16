@@ -129,13 +129,11 @@ const DAFTAR_INFO_PENTING = [
 // Kartu "Informasi Penting": tampil di atas form (mobile) & di sidebar (desktop)
 const KartuInfoPenting = ({ className = "" }) => (
   <div
-    className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-PrimaryColor-0 to-[#5a8f00] p-6 sm:p-7 text-white shadow-xl shadow-PrimaryColor-0/20 ${className}`}
+    className={`relative overflow-hidden rounded-3xl bg-surface2 border border-line p-6 sm:p-7 text-HeadingColor-0 shadow-sm ${className}`}
   >
-    <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10"></div>
-    <div className="pointer-events-none absolute -bottom-12 -left-8 w-40 h-40 rounded-full bg-black/10"></div>
     <div className="relative">
       <h3 className="font-AlbertSans font-bold text-lg mb-5 flex items-center gap-2">
-        <span className="w-8 h-8 rounded-lg bg-white/20 grid place-items-center">
+        <span className="w-8 h-8 rounded-lg bg-PrimaryColor-0/10 text-PrimaryColor-0 grid place-items-center">
           <FiInfo size={15} />
         </span>
         Informasi Penting
@@ -143,7 +141,7 @@ const KartuInfoPenting = ({ className = "" }) => (
       <ul className="space-y-3.5">
         {DAFTAR_INFO_PENTING.map((item, i) => (
           <li key={i} className="flex items-start gap-3 text-sm leading-relaxed">
-            <span className="mt-0.5 w-5 h-5 rounded-full bg-white/20 grid place-items-center text-[10px] shrink-0">
+            <span className="mt-0.5 w-5 h-5 rounded-full bg-PrimaryColor-0/10 text-PrimaryColor-0 grid place-items-center text-[10px] shrink-0">
               ✓
             </span>
             <span className="font-medium">{item}</span>
@@ -194,9 +192,9 @@ const PesanTempat = () => {
 
   // Helper untuk mendapatkan API URL utama
   const getApiUrl = () => {
-    const defaultApi =
-      import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
-    if (defaultApi.includes("localhost")) return ""; // Gunakan proxy
+    const defaultApi = import.meta.env.VITE_PUBLIC_API || "";
+    if (!defaultApi) return ""; // VITE_PUBLIC_API tidak diatur → pakai proxy relatif
+    if (defaultApi.includes("localhost")) return ""; // Gunakan proxy dev
     return defaultApi;
   };
 
@@ -406,7 +404,7 @@ const PesanTempat = () => {
                     onClick={() => {
                       tutupNotif();
                       window.location.href =
-                        "https://wa.me/6281234567890?text=" +
+                        "https://wa.me/6282135191782?text=" +
                         encodeURIComponent(
                           `Halo, saya ingin bertanya soal reservasi paket(${formData.paket || "kosong"}).`,
                         );
@@ -704,12 +702,12 @@ const PesanTempat = () => {
                         WhatsApp
                       </p>
                       <a
-                        href="https://wa.me/6281234567890"
+                        href="https://wa.me/6282135191782"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-bold text-sm text-HeadingColor-0 hover:text-PrimaryColor-0 transition"
                       >
-                        +62 812-3456-7890
+                        +62 821-3519-1782
                       </a>
                     </div>
                   </li>
@@ -721,11 +719,8 @@ const PesanTempat = () => {
                       <p className="text-xs font-semibold text-muted uppercase tracking-wide">
                         Email
                       </p>
-                      <span className="font-bold text-sm text-muted inline-flex items-center gap-2">
-                        Belum tersedia
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full">
-                          Segera
-                        </span>
+                      <span className="font-bold text-sm text-HeadingColor-0 break-words">
+                        alfilaha.ecopesantren@gmail.com
                       </span>
                     </div>
                   </li>

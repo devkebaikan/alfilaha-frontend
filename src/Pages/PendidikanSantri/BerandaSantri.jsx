@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 export default function BerandaSantri() {
   const [jadwalHariIni, setJadwalHariIni] = useState([]);

@@ -1,4 +1,5 @@
-/* eslint-disable react/prop-types */
+import { useState, useEffect } from "react";
+import { clipLogo } from "../../../utils/clipLogo";
 
 const DonationInnerCard = ({
   donateImg,
@@ -12,6 +13,28 @@ const DonationInnerCard = ({
   linkDonasi,
   mataUang = "IDR",
 }) => {
+  const [processedLogo, setProcessedLogo] = useState(mitraLogo);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (mitraLogo) {
+      clipLogo(mitraLogo, { fuzz: 35, maxSize: 512 })
+        .then((res) => {
+          if (isMounted && res) {
+            setProcessedLogo(res);
+          }
+        })
+        .catch(() => {
+          // Fallback ke logo asli jika gagal
+        });
+    } else {
+      setProcessedLogo(null);
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, [mitraLogo]);
+
   // Format currency
   const formatCurrency = (amount) => {
     const num = parseFloat(amount) || 0;
@@ -27,15 +50,21 @@ const DonationInnerCard = ({
     return `${mataUang} ${num.toLocaleString()}`;
   };
 
+  // Truncate long text to ~80 chars
+  const truncateText = (text, max = 80) => {
+    if (!text) return "";
+    return text.length > max ? text.slice(0, max) + "…" : text;
+  };
+
   return (
-    <div className="inline-block group">
-      <div className="relative z-10 overflow-hidden rounded-t-md">
+    <div className="flex flex-col h-full group w-full">
+      <div className="relative z-10 overflow-hidden rounded-t-md h-[240px] sm:h-[280px] flex-shrink-0">
         <img
           decoding="async"
           loading="lazy"
           src={donateImg}
           alt={donateTitle}
-          className="w-full h-[240px] sm:h-[280px] object-cover transition-all duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
         />
         <a
           href={linkDonasi}
@@ -46,45 +75,35 @@ const DonationInnerCard = ({
           Donasi Sekarang
         </a>
       </div>
-      <div className="px-5 sm:px-[30px] pb-6 sm:pb-8 pt-5 sm:pt-6 bg-card">
-        <h3 className="font-AlbertSans font-semibold text-left text-xl sm:text-2xl pb-3 text-HeadingColor-0 transition-all duration-500 group-hover:text-PrimaryColor-0">
+      <div className="px-5 sm:px-[30px] pb-6 sm:pb-8 pt-5 sm:pt-6 bg-card flex-1 flex flex-col">
+        <h3 className="font-AlbertSans font-semibold text-left text-xl sm:text-2xl pb-3 text-HeadingColor-0 transition-all duration-500 group-hover:text-PrimaryColor-0 truncate">
           {donateTitle}
         </h3>
-        <p className="font-AlbertSans text-TextColor-0 mb-4 line-clamp-3">
-          {donateDesc}
+        <p className="font-AlbertSans text-TextColor-0 mb-4 text-sm overflow-hidden">
+          {truncateText(donateDesc)}
         </p>
 
         {/* Mitra Section */}
         {mitraNama && (
-          <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-            {mitraLogo && (
+          <div className="flex items-center gap-3 mb-4">
+            {processedLogo && (
               <img
-                src={mitraLogo}
+                src={processedLogo}
                 alt={mitraNama}
-                className="w-10 h-10 object-contain rounded"
+                className="w-10 h-10 object-contain rounded p-1"
               />
             )}
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-TextColor-0 opacity-70">Mitra Galang Dana</p>
-              <p className="font-AlbertSans font-medium text-sm text-HeadingColor-0">
+              <p className="font-AlbertSans font-medium text-sm text-HeadingColor-0 truncate">
                 {mitraNama}
               </p>
             </div>
           </div>
         )}
 
-        {/* Progress Bar */}
-        <div className="mt-6">
-          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-4">
-            <div
-              className="bg-PrimaryColor-0 h-2.5 rounded-full transition-all duration-500"
-              style={{ width: `${donatePercent}%` }}
-            ></div>
-          </div>
-        </div>
-
         {/* Terkumpul & Target */}
-        <div className="flex justify-between items-end mt-4">
+        <div className="flex justify-between items-end mt-auto pt-4">
           <div>
             <p className="font-AlbertSans text-xs text-TextColor-0 mb-1">Terkumpul:</p>
             <p className="font-AlbertSans font-bold text-lg text-HeadingColor-0">

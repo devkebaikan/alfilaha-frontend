@@ -30,7 +30,7 @@ const GaleriAlfilaha = ({ isHome = false }) => {
     const fetchGaleri = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/galeri`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/galeri`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -211,7 +211,7 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
                         src={
                           item.isLocal
                             ? item.image_url
-                            : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.image_url}`
+                            : `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.image_url}`
                         }
                         alt={item.title}
                         className="block w-full h-full object-cover transform transition-transform duration-300 group-hover:scale-[1.04]"
@@ -342,7 +342,7 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
                   src={
                     filteredGaleri[selectedImageIndex].isLocal
                       ? filteredGaleri[selectedImageIndex].image_url
-                      : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${filteredGaleri[selectedImageIndex].image_url}`
+                      : `${import.meta.env.VITE_PUBLIC_API}/uploads/${filteredGaleri[selectedImageIndex].image_url}`
                   }
                   alt={filteredGaleri[selectedImageIndex].title}
                   className="block w-full h-auto max-h-[52svh] sm:max-h-[68svh] md:max-h-[72svh] object-contain"

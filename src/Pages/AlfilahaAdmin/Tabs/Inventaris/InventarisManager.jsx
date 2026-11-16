@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle, FiPackage } from "react-icons/fi";
 import InventarisForm from "./InventarisForm";
+import { adminFetch } from "../../../../adminAuth";
 
 const InventarisManager = () => {
   const [inventaris, setInventaris] = useState([]);
@@ -22,14 +23,8 @@ const InventarisManager = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await adminFetch(
+        `${import.meta.env.VITE_PUBLIC_API}/api/inventaris`
       );
       if (!response.ok) {
         throw new Error("Gagal mengambil data inventaris");
@@ -61,14 +56,10 @@ const InventarisManager = () => {
 
   const handleDelete = async (id) => {
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris/${id}`,
+      const response = await adminFetch(
+        `${import.meta.env.VITE_PUBLIC_API}/api/inventaris/${id}`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
         }
       );
       if (!response.ok) {
@@ -85,16 +76,14 @@ const InventarisManager = () => {
 
   const handleFormSubmit = async (formData) => {
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
       const url = editingItem
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris/${editingItem.id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/inventaris`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/inventaris/${editingItem.id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/inventaris`;
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method: editingItem ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
@@ -181,7 +170,7 @@ const InventarisManager = () => {
         </div>
         <button
           onClick={handleCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-PrimaryColor-0 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition-all active:scale-95 shrink-0"
         >
           <FiPlus className="w-5 h-5" />
           Tambah Barang

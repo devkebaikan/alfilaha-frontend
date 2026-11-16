@@ -27,7 +27,7 @@ const RegisterInternal = () => {
 
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/register`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/register`,
         {
           method: "POST",
           headers: {

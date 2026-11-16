@@ -18,7 +18,6 @@ import {
   FiAlertCircle,
   FiInfo,
 } from "react-icons/fi";
-import { FaMosque } from "react-icons/fa";
 import { useAuth } from "../../../Context/AuthContext.jsx";
 
 const steps = [
@@ -27,6 +26,11 @@ const steps = [
   { id: 3, title: "Buat Akun", short: "Akun" },
   { id: 4, title: "Konfirmasi", short: "Konfirmasi" },
 ];
+
+const truncateText = (text, max = 60) => {
+  if (!text) return "";
+  return text.length > max ? text.slice(0, max) + "…" : text;
+};
 
 const Pendaftaran = () => {
   const navigate = useNavigate();
@@ -63,7 +67,7 @@ const Pendaftaran = () => {
     const fetchPrograms = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/programs`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -153,7 +157,7 @@ const Pendaftaran = () => {
         formData.email &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
       ) {
-        errors.email = "Format email tidak valid.";
+        errors.email = "Format email tidak dalif .";
       }
     } else if (step === 3) {
       if (!formData.username) {
@@ -201,7 +205,7 @@ const Pendaftaran = () => {
     setErrorMsg("");
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftaran`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/pendaftaran`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -237,7 +241,7 @@ const Pendaftaran = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-surface2 to-surface pt-24 pb-20 font-sans">
       {/* Hero Header */}
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
         <div className="flex flex-col md:flex-row justify-between items-center gap-8 bg-card p-8 md:p-12 rounded-[24px] shadow-[0_4px_20px_rgba(20,83,45,0.04)] border border-line relative overflow-hidden">
           <div className="absolute right-0 top-0 w-64 h-64 bg-[#DCFCE7] dark:bg-[#14532D]/50 rounded-full blur-3xl opacity-40 translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
 
@@ -248,9 +252,9 @@ const Pendaftaran = () => {
             <h1 className="text-[28px] sm:text-4xl md:text-5xl font-extrabold text-ink tracking-tight leading-[1.25] px-1 sm:px-2">
               Pendaftaran Santri Baru
             </h1>
-            <p className="text-muted text-base md:text-lg leading-[1.8] max-w-xl mx-auto px-1 sm:px-2">
-              Lengkapi formulir berikut untuk bergabung bersama keluarga besar
-              Al Filaha Eco Pesantren.
+            <p className="text-muted text-base md:text-lg leading-[1.8] px-1 sm:px-2">
+              Lengkapi data di bawah ini, lalu pilih program dan buat akun
+              untuk melanjutkan proses pendaftaran.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
@@ -263,13 +267,10 @@ const Pendaftaran = () => {
             </div>
           </div>
 
-          <div className="w-32 h-32 md:w-48 md:h-48 shrink-0 relative z-10 hidden md:flex items-center justify-center bg-surface2 dark:bg-PrimaryColor-0/5 rounded-full text-[#16804B] dark:text-[#4ADE80]">
-            <FaMosque size={80} className="opacity-80" />
-          </div>
         </div>
       </div>
 
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         {errorMsg && (
           <div className="mb-8 bg-red-50 dark:bg-red-500/10 text-red-600 p-4 rounded-xl flex items-start gap-3 border border-red-100 animate-fade-in-up">
             <FiAlertCircle size={20} className="shrink-0 mt-0.5" />
@@ -356,7 +357,7 @@ const Pendaftaran = () => {
                 admin.
               </p>
               <a
-                href="https://wa.me/6281234567890"
+                href="https://wa.me/6282135191782"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-center gap-2 w-full py-2.5 border-2 border-[#16804B] text-[#16804B] dark:text-[#4ADE80] hover:bg-[#16804B] hover:text-white rounded-xl text-sm font-bold transition-colors"
@@ -382,7 +383,7 @@ const Pendaftaran = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
                     {loadingPrograms ? (
                       <div className="col-span-2 p-10 text-center text-muted">
                         Memuat program...
@@ -406,6 +407,7 @@ const Pendaftaran = () => {
                         return (
                           <div
                             key={program.id}
+                            className="h-full"
                             onClick={() =>
                               !isClosed &&
                               handleChange({
@@ -415,7 +417,9 @@ const Pendaftaran = () => {
                                 },
                               })
                             }
-                            className={`rounded-[20px] border-2 transition-all cursor-pointer relative overflow-hidden group
+                            style={{ cursor: isClosed ? "not-allowed" : "pointer" }}
+                          >
+                            <div className={`rounded-[20px] border-2 transition-all group relative overflow-hidden h-full flex flex-col
                               ${
                                 isClosed
                                   ? "border-line bg-surface2 opacity-70 cursor-not-allowed"
@@ -423,83 +427,83 @@ const Pendaftaran = () => {
                                     ? "border-[#16804B] bg-surface2 dark:bg-PrimaryColor-0/5 shadow-md ring-4 ring-[#DCFCE7] dark:ring-[#14532D]/60"
                                     : "border-line hover:border-[#16804B] bg-card"
                               }
-                            `}
-                          >
-                            <div className="h-32 w-full bg-gray-200 dark:bg-gray-700 relative">
-                              <img loading="lazy" decoding="async"
-                                src={
-                                  program.poster
-                                    ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${program.poster}`
-                                    : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                                }
-                                alt={program.nama}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                              />
-                              {isClosed && (
-                                <div className="absolute inset-0 bg-gray-900/60 flex items-center justify-center">
-                                  <span className="px-4 py-2 bg-red-500 text-white font-bold rounded-lg text-sm shadow-lg backdrop-blur-sm">
-                                    Pendaftaran Ditutup
-                                  </span>
-                                </div>
-                              )}
-                              {isSelected && (
-                                <div className="absolute top-3 right-3 w-8 h-8 bg-[#16804B] text-white rounded-full flex items-center justify-center shadow-lg">
-                                  <FiCheck size={18} />
-                                </div>
-                              )}
-                            </div>
-                            <div className="p-5">
-                              <span
-                                className={`text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider
-                                ${program.jenis === "pesantren" ? "bg-[#DCFCE7] dark:bg-[#14532D]/50 text-[#16804B] dark:text-[#4ADE80]" : "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300"}`}
-                              >
-                                {program.jenis}
-                              </span>
-                              <h4 className="font-bold text-ink mt-3 line-clamp-2 leading-snug">
-                                {program.judul}
-                              </h4>
-                              <p className="text-sm font-semibold text-muted line-clamp-1">
-                                {program.nama}
-                              </p>
-
-                              <div className="flex items-center gap-2 text-xs font-medium text-muted pt-4 border-t border-line mt-4">
-                                <FiCalendar className="shrink-0" /> Batas:{" "}
-                                {new Date(
-                                  program.batas_akhir,
-                                ).toLocaleDateString("id-ID", {
-                                  day: "numeric",
-                                  month: "long",
-                                  year: "numeric",
-                                })}
+                            `}>
+                              <div className="h-32 w-full bg-gray-200 dark:bg-gray-700 relative flex-shrink-0">
+                                <img loading="lazy" decoding="async"
+                                  src={
+                                    program.poster
+                                      ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${program.poster}`
+                                      : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                                  }
+                                  alt={program.judul}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                                {isClosed && (
+                                  <div className="absolute inset-0 bg-gray-900/60 flex items-center justify-center">
+                                    <span className="px-4 py-2 bg-red-500 text-white font-bold rounded-lg text-sm shadow-lg backdrop-blur-sm">
+                                      Pendaftaran Ditutup
+                                    </span>
+                                  </div>
+                                )}
+                                {isSelected && (
+                                  <div className="absolute top-3 right-3 w-8 h-8 bg-[#16804B] text-white rounded-full flex items-center justify-center shadow-lg">
+                                    <FiCheck size={18} />
+                                  </div>
+                                )}
                               </div>
-                              <div className="flex items-center gap-2 mt-4 pt-4 border-t border-line">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedProgramDetail(program);
-                                  }}
-                                  className="flex-1 py-2 text-xs sm:text-sm font-bold text-[#16804B] dark:text-[#4ADE80] bg-surface2 dark:bg-PrimaryColor-0/5 border border-[#DCFCE7] hover:bg-[#DCFCE7] dark:bg-[#14532D]/50 rounded-xl transition-colors"
+                              <div className="p-5 flex flex-col flex-1">
+                                <span
+                                  className={`text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider self-start
+                                  ${program.jenis === "pesantren" ? "bg-[#DCFCE7] dark:bg-[#14532D]/50 text-[#16804B] dark:text-[#4ADE80]" : "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300"}`}
                                 >
-                                  Lihat Detail
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (!isClosed)
-                                      handleChange({
-                                        target: {
-                                          name: "program_id",
-                                          value: isSelected ? "" : program.id,
-                                        },
-                                      });
-                                  }}
-                                  disabled={isClosed}
-                                  className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors border ${isSelected ? "bg-[#16804B] border-[#16804B] text-white shadow-md" : "bg-card border-line text-ink hover:bg-surface2"} ${isClosed ? "opacity-50 cursor-not-allowed" : ""}`}
-                                >
-                                  {isSelected ? "Terpilih" : "Daftar"}
-                                </button>
+                                  {program.jenis}
+                                </span>
+                                <h4 className="font-bold text-ink mt-3 leading-snug overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+                                  {truncateText(program.judul, 80)}
+                                </h4>
+                                <p className="text-sm font-semibold text-muted overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical" }}>
+                                  {truncateText(program.nama, 60)}
+                                </p>
+
+                                <div className="flex items-center gap-2 text-xs font-medium text-muted pt-4 border-t border-line mt-auto">
+                                  <FiCalendar className="shrink-0" /> Batas:{" "}
+                                  {new Date(
+                                    program.batas_akhir,
+                                  ).toLocaleDateString("id-ID", {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric",
+                                  })}
+                                </div>
+                                <div className="flex items-center gap-2 mt-4 pt-4 border-t border-line">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedProgramDetail(program);
+                                    }}
+                                    className="flex-1 py-2 text-xs sm:text-sm font-bold text-[#16804B] dark:text-[#4ADE80] bg-surface2 dark:bg-PrimaryColor-0/5 border border-[#DCFCE7] hover:bg-[#DCFCE7] dark:bg-[#14532D]/50 rounded-xl transition-colors"
+                                  >
+                                    Lihat Detail
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (!isClosed)
+                                        handleChange({
+                                          target: {
+                                            name: "program_id",
+                                            value: isSelected ? "" : program.id,
+                                          },
+                                        });
+                                    }}
+                                    disabled={isClosed}
+                                    className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors border ${isSelected ? "bg-[#16804B] border-[#16804B] text-white shadow-md" : "bg-card border-line text-ink hover:bg-surface2"} ${isClosed ? "opacity-50 cursor-not-allowed" : ""}`}
+                                  >
+                                    {isSelected ? "Terpilih" : "Daftar"}
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -519,13 +523,13 @@ const Pendaftaran = () => {
               {currentStep === 2 && (
                 <div className="animate-fade-in space-y-8">
                   {selectedProgram && (
-                    <div className="bg-surface2 dark:bg-PrimaryColor-0/5 border border-line p-4 rounded-[16px] flex justify-between items-center mb-8">
-                      <div>
+                    <div className="bg-surface2 dark:bg-PrimaryColor-0/5 border border-line p-4 rounded-[16px] flex justify-between items-center mb-8 gap-4">
+                      <div className="min-w-0">
                         <p className="text-xs text-muted font-bold">
                           Program Terpilih
                         </p>
-                        <p className="font-bold text-[#14532D] dark:text-[#6EE7A7]">
-                          {selectedProgram.nama}
+                        <p className="font-bold text-[#14532D] dark:text-[#6EE7A7] overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical" }}>
+                          {truncateText(selectedProgram.nama, 60)}
                         </p>
                       </div>
                       <button
@@ -1010,7 +1014,7 @@ const Pendaftaran = () => {
               admin.
             </p>
             <a
-              href="https://wa.me/6281234567890"
+              href="https://wa.me/6282135191782"
               target="_blank"
               rel="noreferrer"
               className="flex items-center justify-center gap-2 w-full min-h-[48px] border-2 border-[#16804B] text-[#16804B] dark:text-[#4ADE80] rounded-[14px] font-bold transition-colors"
@@ -1073,7 +1077,7 @@ const Pendaftaran = () => {
                   <img loading="lazy" decoding="async"
                     src={
                       selectedProgramDetail.poster
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedProgramDetail.poster}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedProgramDetail.poster}`
                         : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
                     }
                     alt={selectedProgramDetail.nama}
@@ -1087,11 +1091,11 @@ const Pendaftaran = () => {
                   >
                     {selectedProgramDetail.jenis}
                   </span>
-                  <h4 className="text-xl font-bold text-ink leading-snug">
-                    {selectedProgramDetail.judul}
+                  <h4 className="text-xl font-bold text-ink leading-snug overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+                    {truncateText(selectedProgramDetail.judul, 100)}
                   </h4>
-                  <p className="text-sm font-semibold text-[#16804B] dark:text-[#4ADE80] mt-1">
-                    {selectedProgramDetail.nama}
+                  <p className="text-sm font-semibold text-[#16804B] dark:text-[#4ADE80] mt-1 overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical" }}>
+                    {truncateText(selectedProgramDetail.nama, 80)}
                   </p>
                 </div>
               </div>
@@ -1120,7 +1124,7 @@ const Pendaftaran = () => {
                 <h5 className="font-bold text-ink mb-3 flex items-center gap-2">
                   <FiInfo className="text-[#16804B] dark:text-[#4ADE80]" /> Informasi & Persyaratan
                 </h5>
-                <div className="prose prose-sm max-w-none text-muted prose-headings:text-ink prose-a:text-[#16804B] dark:text-[#4ADE80]">
+                <div className="prose prose-sm max-w-none text-muted prose-headings:text-ink prose-a:text-[#16804B] dark:text-[#4ADE80] max-h-64 overflow-y-auto">
                   {selectedProgramDetail.keterangan ? (
                     <div
                       dangerouslySetInnerHTML={{

@@ -101,7 +101,7 @@ const ServiceInner = () => {
     const fetchServices = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/layanan`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -120,7 +120,7 @@ const ServiceInner = () => {
       ? services.map((item) => ({
           id: item.id,
           serviceImg: item.image
-            ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.image}`
+            ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.image}`
             : serviceImg,
           serviceIcon: serviceIcon, // Default icon
           serviceUrl: `/service/${item.id}`,

@@ -27,7 +27,7 @@ const BlogDetails = () => {
     const fetchBlog = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/blogs`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -72,17 +72,9 @@ const BlogDetails = () => {
   return (
     <>
       
-      <div className="page-top-spacing">
-        }
-        url={"/blog_grid"}
-        breadCrumbLink={"Blog"}
-        breadCrumbIcon2={<FaArrowRightLong />}
-        breadCrumbContent={blog.title}
-        bgImage={"/images/blog-new-1.jpg"}
-      />
-      <section className="page-top-spacing pb-28">
+      <section className="page-top-spacing pb-16 sm:pb-20 lg:pb-28">
         <div className="Container">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
             <div className="lg:col-span-2">
               <div className="border border-line rounded-md overflow-hidden">
                 <div className="relative">
@@ -91,23 +83,22 @@ const BlogDetails = () => {
                     draggable="false"
                     src={
                       blog.image
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${blog.image}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${blog.image}`
                         : blog_detailsThumb
                     }
-                    className="w-full h-[220px] sm:h-[320px] md:h-[420px] object-cover"
-                    style={{ maxHeight: "500px" }}
+                    className="w-full sm:h-[320px] md:h-[420px] sm:aspect-auto aspect-[16/10] object-cover rounded-t-md"
                   />
-                  <h6 className="font-AlbertSans text-white px-5 py-2 rounded absolute top-5 left-5 bg-PrimaryColor-0">
+                  <h6 className="font-AlbertSans text-white px-4 sm:px-5 py-2 rounded absolute top-4 sm:top-5 left-4 sm:left-5 bg-PrimaryColor-0">
                     Informasi
                   </h6>
                 </div>
-                <div className="px-4 sm:px-8">
-                  <h2 className="font-AlbertSans font-bold text-left text-lg sm:text-2xl 2xl:text-3xl text-HeadingColor-0 mt-9 mb-6">
+                <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+                  <h2 className="font-AlbertSans font-bold text-left text-lg sm:text-2xl 2xl:text-3xl text-HeadingColor-0 mt-4 sm:mt-6 mb-4 sm:mb-6">
                     {blog.title}
                   </h2>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-5 mb-7 border-b border-BorderColor1-0 pb-7">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 mb-5 sm:mb-7 border-b border-BorderColor1-0 pb-4 sm:pb-7">
                     <h6 className="flex items-center gap-2 font-AlbertSans text-TextColor-0 font-light">
-                      <FaUserCircle className="text-4xl text-[#dedede]" />
+                      <FaUserCircle className="text-3xl sm:text-4xl text-[#dedede]" />
                       Admin Alfilaha
                     </h6>
                     <h6 className="flex items-center gap-2 font-AlbertSans text-TextColor-0 font-light">
@@ -118,7 +109,7 @@ const BlogDetails = () => {
 
                   {/* KONTEN RICH TEXT EDITOR DIRENDER DI SINI */}
                   <div
-                    className="font-AlbertSans font-light text-TextColor-0 prose prose-lg max-w-none text-justify"
+                    className="font-AlbertSans font-light text-TextColor-0 prose prose-lg max-w-none text-left prose-p:leading-relaxed prose-p:overflow-wrap-anywhere"
                     dangerouslySetInnerHTML={{
                       __html:
                         blog.content ||
@@ -127,7 +118,7 @@ const BlogDetails = () => {
                     }}
                   />
                 </div>
-                <div className="flex flex-col sm:flex-row gap-5 items-start sm:justify-between border-t border-BorderColor1-0 mt-9 py-5 px-4 sm:px-8">
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:justify-between border-t border-BorderColor1-0 mt-6 sm:mt-9 py-4 sm:py-5 px-4 sm:px-6 lg:px-8">
                   <div>
                     <h6 className="font-AlbertSans text-lg font-medium">
                       <Link to={"/"}>
@@ -176,8 +167,8 @@ const BlogDetails = () => {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-7 mt-[60px]">
-                <div className="rounded-md bg-surface2 pt-8 pb-10 px-9">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-7 mt-8 sm:mt-10 md:mt-[60px]">
+                <div className="rounded-md bg-surface2 p-5 sm:p-8 lg:p-9">
                   {previousBlog ? (
                     <>
                       <button className="font-AlbertSans font-medium text-lg text-HeadingColor-0 flex items-center gap-2">
@@ -194,7 +185,7 @@ const BlogDetails = () => {
                             draggable="false"
                             src={
                               previousBlog.image
-                                ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${previousBlog.image}`
+                                ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${previousBlog.image}`
                                 : itemthumb
                             }
                             className="w-[81px] h-[80px] object-cover rounded"
@@ -216,7 +207,7 @@ const BlogDetails = () => {
                     </div>
                   )}
                 </div>
-                <div className="rounded-md bg-surface2 pt-8 pb-10 px-9 flex flex-col items-end">
+                <div className="rounded-md bg-surface2 p-5 sm:p-8 lg:p-9 flex flex-col items-start">
                   {nextBlog ? (
                     <>
                       <button className="font-AlbertSans font-medium text-lg text-HeadingColor-0 flex items-center gap-2">
@@ -225,8 +216,20 @@ const BlogDetails = () => {
                       </button>
                       <Link
                         to={`/blog_details/${nextBlog.id}`}
-                        className="flex flex-col sm:flex-row lg:flex-col xl:flex-row xl:items-center gap-5 sm:items-center lg:items-start mt-5 text-right"
+                        className="flex flex-col sm:flex-row lg:flex-col xl:flex-row xl:items-center gap-5 sm:items-center lg:items-start mt-5 text-left"
                       >
+                        <div>
+                          <img decoding="async"
+                            loading="lazy"
+                            draggable="false"
+                            src={
+                              nextBlog.image
+                                ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${nextBlog.image}`
+                                : itemthumb3
+                            }
+                            className="w-[81px] h-[80px] object-cover rounded"
+                          />
+                        </div>
                         <div className="flex-1">
                           <h4 className="font-AlbertSans font-medium sm:text-lg md:text-base 2xl:text-lg text-HoverColor-0 sm:leading-[26px] line-clamp-2">
                             {nextBlog.title}
@@ -234,18 +237,6 @@ const BlogDetails = () => {
                           <p className="font-AlbertSans text-sm text-SecondaryColor-0 mt-1">
                             {formatDate(nextBlog.date)}
                           </p>
-                        </div>
-                        <div>
-                          <img decoding="async"
-                            loading="lazy"
-                            draggable="false"
-                            src={
-                              nextBlog.image
-                                ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${nextBlog.image}`
-                                : itemthumb3
-                            }
-                            className="w-[81px] h-[80px] object-cover rounded"
-                          />
                         </div>
                       </Link>
                     </>
@@ -367,7 +358,7 @@ const BlogDetails = () => {
                             draggable="false"
                             src={
                               rb.image
-                                ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${rb.image}`
+                                ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${rb.image}`
                                 : itemthumb
                             }
                             className="w-[81px] h-[80px] object-cover rounded"
@@ -394,7 +385,6 @@ const BlogDetails = () => {
           </div>
         </div>
       </section>
-      </div>
       </>
   );
 };

@@ -5,7 +5,7 @@ import RiwayatTimeline from "../../../Shared/RiwayatTimeline/RiwayatTimeline";
 import { kelompokkanRiwayat } from "../../../Shared/RiwayatTimeline/kelompokkanRiwayat";
 import { daftarAksi, konfigurasiAksi } from "./statistikPerawatan";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? `${API}/uploads/${nama}` : null);
 const thumbUrl = (nama) => {
   if (!nama) return null;

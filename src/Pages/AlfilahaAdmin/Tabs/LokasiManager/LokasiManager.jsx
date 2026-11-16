@@ -16,7 +16,7 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 const serverError = async (response) => {
   let snippet = "";
@@ -338,7 +338,7 @@ const LokasiManager = () => {
             </div>
             <button
               onClick={() => openForm()}
-              className="flex-shrink-0 flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-xl transition shadow-sm shadow-green-200 whitespace-nowrap"
+              className="flex-shrink-0 flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl transition shadow-sm shadow-emerald-200 whitespace-nowrap"
             >
               <FiPlus size={18} />
               Lokasi

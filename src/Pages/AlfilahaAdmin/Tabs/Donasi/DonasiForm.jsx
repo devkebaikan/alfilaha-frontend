@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { FiUpload, FiX, FiArrowLeft } from "react-icons/fi";
+import { adminFetch } from "../../../../adminAuth";
+import { clipLogo } from "../../../../utils/clipLogo";
 
 const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -33,11 +35,11 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
         status: initialData.status || "aktif",
       });
       if (initialData.gambar_url) {
-        const apiBase = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+        const apiBase = import.meta.env.VITE_PUBLIC_API;
         setGambarPreview(`${apiBase}/uploads/${initialData.gambar_url}`);
       }
       if (initialData.mitra_logo_url) {
-        const apiBase = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+        const apiBase = import.meta.env.VITE_PUBLIC_API;
         setMitraLogoPreview(`${apiBase}/uploads/${initialData.mitra_logo_url}`);
       }
     }
@@ -85,7 +87,7 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
     }
   };
 
-  const handleLogoChange = (e) => {
+  const handleLogoChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       if (!file.type.startsWith("image/")) {
@@ -103,12 +105,44 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
         }));
         return;
       }
-      setMitraLogo(file);
-      setMitraLogoPreview(URL.createObjectURL(file));
-      setErrors((prev) => ({
-        ...prev,
-        mitra_logo: "",
-      }));
+
+      try {
+        // Buat objek URL untuk file yang di-upload, lalu jalankan client-side clipLogo
+        // (menghapus background putih/solid & crop ke kotak logo transparan)
+        const rawUrl = URL.createObjectURL(file);
+        const clippedDataUrl = await clipLogo(rawUrl, { fuzz: 35, maxSize: 512 });
+
+        if (clippedDataUrl) {
+          // Konversi dataURL kembali ke File PNG agar tetap bisa dikirim ke server via FormData
+          const res = await fetch(clippedDataUrl);
+          const blob = await res.blob();
+          const clippedFile = new File(
+            [blob],
+            file.name.replace(/\.[^.]+$/, "") + "-clipped.png",
+            { type: "image/png" }
+          );
+
+          setMitraLogo(clippedFile);
+          setMitraLogoPreview(clippedDataUrl);
+        } else {
+          // Jika kliping gagal mendeteksi border, gunakan file asli
+          setMitraLogo(file);
+          setMitraLogoPreview(rawUrl);
+        }
+
+        setErrors((prev) => ({
+          ...prev,
+          mitra_logo: "",
+        }));
+      } catch (err) {
+        console.error("Gagal kliping background logo:", err);
+        setMitraLogo(file);
+        setMitraLogoPreview(URL.createObjectURL(file));
+        setErrors((prev) => ({
+          ...prev,
+          mitra_logo: "",
+        }));
+      }
     }
   };
 
@@ -165,6 +199,7 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
         data.append("gambar", gambar);
       }
       if (mitraLogo) {
+        // Server secara otomatis akan menghapus background & memotong tepi logo saat menyimpan
         data.append("mitra_logo", mitraLogo);
       }
 

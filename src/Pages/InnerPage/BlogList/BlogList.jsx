@@ -110,13 +110,6 @@ const BlogList = () => {
   return (
     <>
       
-      <div className="page-top-spacing">
-        }
-        breadCrumbIcon2={<FaArrowRightLong />}
-        breadCrumbLink={"Blog"}
-        breadCrumbContent={"Blog With Sidebar"}
-        bgImage={"/images/blog-new-1.jpg"}
-      />
       <section className="pt-[120px]">
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
@@ -376,7 +369,6 @@ const BlogList = () => {
             </button>
           </li>
         </ul>
-      </div>
       </div>
       </>
   );

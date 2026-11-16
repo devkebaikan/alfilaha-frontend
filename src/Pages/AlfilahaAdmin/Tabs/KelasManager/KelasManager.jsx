@@ -19,7 +19,7 @@ import WebcamCapture from "../../../../Components/WebcamCapture";
 import { adminFetch } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? `${API}/uploads/${nama}` : null);
 
 // Rentang tahun ajaran siap pilih (mis. 2024/2025 s/d 2035/2036).
@@ -816,7 +816,7 @@ const KelasManager = () => {
         </div>
         <button
           onClick={handleAdd}
-          className="shrink-0 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 whitespace-nowrap"
+          className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 whitespace-nowrap"
         >
           <FiPlus size={18} /> Tambah Kelas
         </button>

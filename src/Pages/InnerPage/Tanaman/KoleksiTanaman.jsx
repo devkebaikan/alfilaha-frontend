@@ -18,7 +18,7 @@ const KoleksiTanaman = () => {
   const [santriRejected, setSantriRejected] = useState(false);
 
   useEffect(() => {
-    const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+    const API = import.meta.env.VITE_PUBLIC_API;
 
     const fetchTanaman = async () => {
       try {
@@ -100,7 +100,7 @@ const KoleksiTanaman = () => {
                         <img
                           loading="lazy"
                           decoding="async"
-                          src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${t.gambar}`}
+                          src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${t.gambar}`}
                           alt={t.nama}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                         />

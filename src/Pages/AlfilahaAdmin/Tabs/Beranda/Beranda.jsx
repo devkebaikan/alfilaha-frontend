@@ -109,10 +109,10 @@ const Beranda = ({
       try {
         const [resPendaftar, resPrograms] = await Promise.all([
           adminFetch(
-            `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftar_santri`,
+            `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri`,
           ),
           adminFetch(
-            `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs`,
+            `${import.meta.env.VITE_PUBLIC_API}/api/programs`,
           ),
         ]);
         if (resPendaftar.ok) {
@@ -262,11 +262,9 @@ const Beranda = ({
       ket: "Pendaftaran & Event",
       tab: "pendaftaran",
       Ikon: FiBookOpen,
-      blob: "bg-purple-100/60 dark:bg-purple-500/10",
-      kotak:
-        "bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300",
-      chip:
-        "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
+      blob: "bg-surface2",
+      kotak: "bg-surface2 text-muted",
+      chip: "bg-surface2 text-muted",
     },
     {
       label: "Total Reservasi",
@@ -277,11 +275,9 @@ const Beranda = ({
           : "Semua terselesaikan",
       tab: "reservasi",
       Ikon: FiClock,
-      blob: "bg-orange-100/60 dark:bg-orange-500/10",
-      kotak:
-        "bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300",
-      chip:
-        "bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
+      blob: "bg-surface2",
+      kotak: "bg-surface2 text-muted",
+      chip: "bg-surface2 text-muted",
       peringatan: pendingReservasi > 0,
     },
     {
@@ -290,9 +286,9 @@ const Beranda = ({
       ket: "Pesan & pertanyaan",
       tab: "appointment",
       Ikon: FiMessageSquare,
-      blob: "bg-blue-100/60 dark:bg-blue-500/10",
-      kotak: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
-      chip: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+      blob: "bg-surface2",
+      kotak: "bg-surface2 text-muted",
+      chip: "bg-surface2 text-muted",
     },
   ];
 

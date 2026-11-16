@@ -6,8 +6,8 @@ const Donate = () => {
   return (
     <section className="bg-[#e9ebea] py-[120px]">
       <div className="Container">
-        <div className="grid grid-cols-3 gap-7">
-          <div className="col-span-3 lg:col-span-2 rounded-lg pl-10 md:pl-[74px] pt-28 pb-[120px] bg-[url('/images/donate-thumb-1.png')] bg-no-repeat bg-cover bg-center">
+        <div className="grid grid-cols-1 gap-8 md:gap-10 xl:grid-cols-3 xl:gap-7">
+          <div className="col-span-3 xl:col-span-2 rounded-lg px-5 sm:px-8 md:px-[74px] pt-16 sm:pt-24 md:pt-28 pb-[60px] sm:pb-[80px] md:pb-[120px] bg-[url('/images/donate-thumb-1.png')] bg-no-repeat bg-cover bg-center">
             <h5 className="font-AlbertSans font-semibold text-PrimaryColor-0 flex items-center gap-2">
               <img
                 decoding="async"
@@ -61,7 +61,7 @@ const Donate = () => {
               </button>
             </Link>
           </div>
-          <div className="col-span-3 lg:col-span-1 pl-10 py-28 rounded-lg bg-[url('/images/donate-thumb-2.png')] bg-no-repeat bg-cover bg-center flex items-center">
+          <div className="col-span-3 xl:col-span-1 px-5 sm:px-8 py-16 sm:py-20 xl:py-28 rounded-lg bg-[url('/images/donate-thumb-2.png')] bg-no-repeat bg-cover bg-center flex items-center">
             <div>
               <h5 className="font-AlbertSans font-medium text-[17px] text-white">
                 THE ANIMAL

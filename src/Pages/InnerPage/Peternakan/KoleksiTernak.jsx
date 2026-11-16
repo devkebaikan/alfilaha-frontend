@@ -18,7 +18,7 @@ const KoleksiTernak = () => {
   const [santriRejected, setSantriRejected] = useState(false);
 
   useEffect(() => {
-    const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+    const API = import.meta.env.VITE_PUBLIC_API;
 
     const fetchTernak = async () => {
       try {
@@ -113,7 +113,7 @@ const KoleksiTernak = () => {
                     <div className="relative h-48 sm:h-56 overflow-hidden shrink-0 bg-gradient-to-br from-green-800 to-green-950 flex items-center justify-center">
                       {t.foto ? (
                         <img loading="lazy" decoding="async"
-                          src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${t.foto}`}
+                          src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${t.foto}`}
                           alt={t.nama}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                         />

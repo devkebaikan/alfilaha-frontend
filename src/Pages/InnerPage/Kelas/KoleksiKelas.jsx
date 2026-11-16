@@ -4,7 +4,7 @@ import { FaArrowRightLong } from "react-icons/fa6";
 import { FiInfo, FiUser, FiUsers, FiCalendar, FiMapPin } from "react-icons/fi";
 import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 // Ubah deskripsi (bisa berisi HTML) menjadi teks singkat satu baris.
 const teksDeskripsi = (html) =>

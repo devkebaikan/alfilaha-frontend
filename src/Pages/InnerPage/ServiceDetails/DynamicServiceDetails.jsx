@@ -14,7 +14,7 @@ const DynamicServiceDetails = () => {
     const fetchServices = async () => {
       try {
         const responseAll = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/layanan`,
         );
         if (responseAll.ok) {
           const dataAll = await responseAll.json();
@@ -22,7 +22,7 @@ const DynamicServiceDetails = () => {
         }
 
         const responseOne = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan/${id}`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/layanan/${id}`,
         );
         if (responseOne.ok) {
           const dataOne = await responseOne.json();
@@ -63,7 +63,7 @@ const DynamicServiceDetails = () => {
               {service.image && (
                 <img decoding="async"
                   loading="lazy"
-                  src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${service.image}`}
+                  src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${service.image}`}
                   draggable="false"
                   className="w-full h-[220px] sm:h-[340px] lg:h-auto rounded-2xl object-cover max-h-[500px]"
                   alt={service.title}

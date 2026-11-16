@@ -6,7 +6,24 @@ import {
 import { adminFetch } from "../../../../adminAuth";
 import LayananUsahaForm from "./LayananUsahaForm";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
+
+// Mapping jenis frontend → jenis yang valid di backend (VALID_JENIS_KUNJUNGAN)
+const JENIS_BACKEND = {
+  eduwisata: "eduwisata",
+  kamping: "kamping",
+  "studi-banding": "studi_banding",
+  olahraga: "olahraga",
+  resto: "resto",
+};
+
+const STATUS_DISPLAY = {
+  baru: "Baru",
+  dikonfirmasi: "Dikonfirmasi",
+  berlangsung: "Berlangsung",
+  selesai: "Selesai",
+  batal: "Batal",
+};
 
 const CONFIG = {
   eduwisata: {
@@ -42,6 +59,7 @@ const STATUS_GAYA = {
 const LayananUsahaJenis = ({ jenis }) => {
   const conf = CONFIG[jenis] || CONFIG.eduwisata;
   const kategori = conf.kategori;
+  const jenisBackend = JENIS_BACKEND[jenis] || "eduwisata";
 
   const [data, setData] = useState([]);
   const [ringkasan, setRingkasan] = useState({
@@ -67,7 +85,7 @@ const LayananUsahaJenis = ({ jenis }) => {
   useEffect(() => {
     fetchData();
     fetchRingkasan();
-  }, [kategori, status, bulan, page]);
+  }, [jenisBackend, status, bulan, page]);
 
   // Reset page saat filter berubah
   useEffect(() => { setPage(1); }, [status, bulan, search]);
@@ -75,9 +93,9 @@ const LayananUsahaJenis = ({ jenis }) => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const qStatus = status === "Semua" ? "" : `&status=${status}`;
+      const qStatus = status === "Semua" ? "" : `&status=${status.toLowerCase()}`;
       const qSearch = search ? `&q=${encodeURIComponent(search)}` : "";
-      const res = await adminFetch(`${API}/api/layanan-usaha?kategori=${encodeURIComponent(kategori)}${qStatus}${qSearch}&bulan=${bulan}&page=${page}`);
+      const res = await adminFetch(`${API}/api/admin/kunjungan?jenis=${jenisBackend}${qStatus}${qSearch}&bulan=${bulan}&page=${page}`);
       const json = await res.json();
       if (res.ok) {
         const items = Array.isArray(json) ? json : (json.data || []);
@@ -94,51 +112,19 @@ const LayananUsahaJenis = ({ jenis }) => {
 
   const fetchRingkasan = async () => {
     try {
-      // Ambil semua data untuk hitung ringkasan
-      const res = await adminFetch(`${API}/api/layanan-usaha?kategori=${encodeURIComponent(kategori)}`);
+      const res = await adminFetch(`${API}/api/admin/kunjungan/ringkasan?jenis=${jenisBackend}`);
       const json = await res.json();
       if (res.ok) {
-        const allData = Array.isArray(json) ? json : (json.data || []);
-        
-        // Hitung ringkasan
-        const now = new Date();
-        const currentMonth = now.getMonth();
-        const currentYear = now.getFullYear();
-        
-        const bulan_ini = allData.filter(item => {
-          const d = new Date(item.tanggal_kunjungan);
-          return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-        }).length;
-
-        const akan_datang = allData.filter(item => {
-          const d = new Date(item.tanggal_kunjungan);
-          d.setHours(0, 0, 0, 0);
-          now.setHours(0, 0, 0, 0);
-          return d >= now && (item.status === "Baru" || item.status === "Dikonfirmasi");
-        }).length;
-
-        const total_peserta = allData.reduce((sum, item) => sum + (item.jumlah_peserta || 0) + (item.jumlah_pendamping || 0), 0);
-        const selesai = allData.filter(item => item.status === "Selesai").length;
-
-        const per_status = {
-          semua: allData.length,
-          baru: allData.filter(i => i.status === "Baru").length,
-          dikonfirmasi: allData.filter(i => i.status === "Dikonfirmasi").length,
-          berlangsung: allData.filter(i => i.status === "Berlangsung").length,
-          selesai: allData.filter(i => i.status === "Selesai").length,
-          batal: allData.filter(i => i.status === "Batal").length
-        };
-
-        // Jadwal terdekat (3 kunjungan berikutnya)
-        const jadwal_terdekat = allData
-          .filter(item => {
-            const d = new Date(item.tanggal_kunjungan);
-            return d >= now && (item.status === "Baru" || item.status === "Dikonfirmasi");
-          })
-          .sort((a, b) => new Date(a.tanggal_kunjungan) - new Date(b.tanggal_kunjungan))
-          .slice(0, 3);
-
-        setRingkasan({ bulan_ini, akan_datang, total_peserta, selesai, per_status, jadwal_terdekat });
+        // Backend sudah mengembalikan ringkasan terstruktur
+        setRingkasan({
+          bulan_ini: json.bulan_ini || 0,
+          akan_datang: json.akan_datang || 0,
+          total_peserta: json.total_peserta || 0,
+          selesai: json.selesai || 0,
+          per_status: json.per_status || { semua: 0, baru: 0, dikonfirmasi: 0, berlangsung: 0, selesai: 0, batal: 0 },
+          jadwal_terdekat: json.jadwal_terdekat || [],
+        });
+        return;
       }
     } catch (err) { 
       console.error("Ringkasan error:", err); 
@@ -151,7 +137,7 @@ const LayananUsahaJenis = ({ jenis }) => {
     setDeleteModal({ show: false, id: null, nama: "" });
     
     try {
-      const res = await adminFetch(`${API}/api/layanan-usaha/${idToDelete}`, { method: "DELETE" });
+      const res = await adminFetch(`${API}/api/admin/kunjungan/${idToDelete}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Gagal menghapus");
       
       // Refresh data
@@ -345,10 +331,10 @@ const LayananUsahaJenis = ({ jenis }) => {
                         <td className="py-4 px-4 min-w-[200px]">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black text-xs uppercase shrink-0">
-                              {item.nama_rombongan.slice(0, 2)}
+                              {(item.nama_instansi || item.nama_rombongan || "-").slice(0, 2)}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-ink leading-tight truncate">{item.nama_rombongan}</p>
+                              <p className="font-bold text-ink leading-tight truncate">{item.nama_instansi || item.nama_rombongan}</p>
                               <p className="text-[10px] text-muted font-medium mt-0.5 truncate">{item.jenis_rombongan || "-"}</p>
                             </div>
                           </div>
@@ -374,8 +360,8 @@ const LayananUsahaJenis = ({ jenis }) => {
                           </div>
                         </td>
                         <td className="py-4 px-4">
-                          <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${STATUS_GAYA[item.status]}`}>
-                            {item.status}
+                          <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${STATUS_GAYA[STATUS_DISPLAY[item.status] || item.status]}`}>
+                            {STATUS_DISPLAY[item.status] || item.status}
                           </span>
                         </td>
                         <td className="py-4 px-4">
@@ -391,7 +377,7 @@ const LayananUsahaJenis = ({ jenis }) => {
                               <FiEdit2 size={16} />
                             </button>
                             <button 
-                              onClick={() => setDeleteModal({ show: true, id: item.id, nama: item.nama_rombongan })}
+                              onClick={() => setDeleteModal({ show: true, id: item.id, nama: item.nama_instansi || item.nama_rombongan })}
                               className="p-2 hover:bg-red-100 dark:hover:bg-red-500/10 rounded-lg text-red-600 dark:text-red-400 transition-colors"
                               title="Hapus"
                             >

@@ -33,7 +33,7 @@ const CekTanaman = () => {
     try {
       // Fetch Tanaman
       const resTanaman = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${searchCode}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${searchCode}`,
       );
       if (!resTanaman.ok) {
         throw new Error("Tanaman dengan kode/ID tersebut tidak ditemukan.");
@@ -43,7 +43,7 @@ const CekTanaman = () => {
 
       // Fetch History
       const resLogs = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/log_perawatan`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/log_perawatan`,
       );
       if (resLogs.ok) {
         const allLogs = await resLogs.json();
@@ -125,7 +125,7 @@ const CekTanaman = () => {
                 {tanamanData.gambar && (
                   <div className="md:w-1/3 shrink-0 rounded-xl overflow-hidden shadow-inner">
                     <img loading="lazy" decoding="async"
-                      src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${tanamanData.gambar}`}
+                      src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${tanamanData.gambar}`}
                       alt={tanamanData.nama}
                       className="w-full h-full object-cover"
                     />

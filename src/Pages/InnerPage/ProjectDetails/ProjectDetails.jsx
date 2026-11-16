@@ -7,12 +7,6 @@ const ProjectDetails = () => {
   return (
     <>
       
-      <div className="page-top-spacing">
-        }
-        breadCrumbLink={"Project"}
-        breadCrumbIcon2={<FaArrowRightLong />}
-        breadCrumbContent={"Echology Energy"}
-      />
       <section className="page-top-spacing pb-16 sm:py-20 lg:py-[120px]">
         <div className="Container">
           <img decoding="async"
@@ -156,7 +150,6 @@ const ProjectDetails = () => {
           </div>
         </div>
       </section>
-      </div>
       </>
   );
 };

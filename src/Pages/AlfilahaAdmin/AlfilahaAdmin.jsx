@@ -637,7 +637,7 @@ const AlfilahaAdmin = () => {
     const cekMasuk = async () => {
       try {
         const response = await adminFetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/notifikasi/masuk`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/notifikasi/masuk`,
           { cache: "no-store" },
         );
         if (!response.ok) return;
@@ -739,7 +739,7 @@ const AlfilahaAdmin = () => {
   const fetchGaleri = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/galeri`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/galeri`,
       );
       if (!response.ok) {
         throw new Error(`Server merespons ${response.status}`);
@@ -775,7 +775,7 @@ const AlfilahaAdmin = () => {
   const fetchAppointments = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/appointments`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/appointments`,
       );
       if (!response.ok) throw new Error("Gagal mengambil data appointments");
       const data = await response.json();
@@ -788,7 +788,7 @@ const AlfilahaAdmin = () => {
   const fetchReservasi = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/reservasi`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/reservasi`,
       );
       if (!response.ok) throw new Error("Gagal mengambil data MySQL");
       const data = await response.json();
@@ -801,7 +801,7 @@ const AlfilahaAdmin = () => {
   const fetchLayanan = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/layanan`,
       );
       if (response.ok) {
         const data = await response.json();
@@ -820,8 +820,8 @@ const AlfilahaAdmin = () => {
   const saveLayanan = async (formData, id = null) => {
     try {
       const url = id
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan/${id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/layanan/${id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/layanan`;
       const method = id ? "PUT" : "POST";
 
       const response = await adminFetch(url, {
@@ -846,7 +846,7 @@ const AlfilahaAdmin = () => {
     setDeleteLayananModal({ show: false, id: null, title: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/layanan/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -864,7 +864,7 @@ const AlfilahaAdmin = () => {
   const fetchWisata = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/paket`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/paket`,
       );
       if (response.ok) {
         const data = await response.json();
@@ -878,8 +878,8 @@ const AlfilahaAdmin = () => {
   const saveWisata = async (formData, id = null) => {
     try {
       const url = id
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/paket/${id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/paket`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/paket/${id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/paket`;
       const method = id ? "PUT" : "POST";
 
       const response = await adminFetch(url, {
@@ -906,7 +906,7 @@ const AlfilahaAdmin = () => {
     setDeletePaketModal({ show: false, id: null, nama_paket: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/paket/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/paket/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -924,7 +924,7 @@ const AlfilahaAdmin = () => {
   const fetchEvents = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/events`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/events`,
       );
       if (response.ok) {
         const data = await response.json();
@@ -938,8 +938,8 @@ const AlfilahaAdmin = () => {
   const saveEvent = async (formData, id = null) => {
     try {
       const url = id
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/events/${id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/events`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/events/${id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/events`;
       const method = id ? "PUT" : "POST";
 
       const response = await adminFetch(url, {
@@ -964,7 +964,7 @@ const AlfilahaAdmin = () => {
     setDeleteEventModal({ show: false, id: null, title: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/events/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/events/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -982,7 +982,7 @@ const AlfilahaAdmin = () => {
   const fetchBlogs = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/blogs`,
       );
       if (response.ok) {
         const data = await response.json();
@@ -1001,8 +1001,8 @@ const AlfilahaAdmin = () => {
   const saveBlog = async (formData, id = null) => {
     try {
       const url = id
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs/${id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/blogs/${id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/blogs`;
 
       const method = id ? "PUT" : "POST";
 
@@ -1028,7 +1028,7 @@ const AlfilahaAdmin = () => {
     setDeleteBlogModal({ show: false, id: null, title: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/blogs/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -1064,7 +1064,7 @@ const AlfilahaAdmin = () => {
   const updateStatusReservasi = async (id, status) => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/reservasi/${id}/status`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/reservasi/${id}/status`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -1091,7 +1091,7 @@ const AlfilahaAdmin = () => {
     setDeleteModal({ show: false, id: null, nama: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/reservasi/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/reservasi/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -1109,7 +1109,7 @@ const AlfilahaAdmin = () => {
   const updateStatusAppointment = async (id, status) => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/appointments/${id}/status`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/appointments/${id}/status`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -1136,7 +1136,7 @@ const AlfilahaAdmin = () => {
     setDeleteAppointmentModal({ show: false, id: null, type: "" });
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/appointments/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/appointments/${id}`,
         { method: "DELETE" },
       );
       if (response.ok) {
@@ -1162,7 +1162,7 @@ const AlfilahaAdmin = () => {
 
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/login`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/admin/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

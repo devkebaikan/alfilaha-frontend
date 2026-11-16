@@ -40,7 +40,7 @@ const Home1 = () => {
   useEffect(() => {
     const fetchApi = async () => {
       try {
-        const url = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+        const url = import.meta.env.VITE_PUBLIC_API;
         const [resWisata, resBlogs] = await Promise.all([
           fetch(`${url}/api/paket`).catch(() => null),
           // Hanya butuh 3 artikel terbaru & tanpa kolom `content` yang berat.
@@ -593,7 +593,7 @@ const Home1 = () => {
                         <img loading="lazy" decoding="async"
                           src={
                             paket.gambar
-                              ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${paket.gambar}`
+                              ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${paket.gambar}`
                               : "/images/services-plant-4.jpg"
                           }
                           alt={paket.nama_paket}
@@ -614,10 +614,6 @@ const Home1 = () => {
                               : paket.deskripsi
                             : ""}
                         </p>
-                        <span className="w-max inline-flex items-center gap-1.5 text-sm font-semibold text-PrimaryColor-0/80 group-hover:text-PrimaryColor-0 transition-colors duration-300">
-                          Klik untuk melihat detail lengkap
-                          <BsArrowRight className="text-xs" />
-                        </span>
                       </div>
                     </div>
                     <div className="px-5 sm:px-8 pb-5 sm:pb-8 flex-shrink-0">
@@ -713,7 +709,7 @@ const Home1 = () => {
                     <img loading="lazy" decoding="async"
                       src={
                         blog.image
-                          ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${blog.image}`
+                          ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${blog.image}`
                           : "/images/blog-new-1.jpg"
                       }
                       alt={blog.title}
@@ -809,9 +805,13 @@ const Home1 = () => {
                   {
                     icon: <FaWhatsapp />,
                     title: "WhatsApp",
-                    desc: "+62 812-3456-7890",
+                    desc: "+62 821-3519-1782",
                   },
-                  { icon: <FaEnvelope />, title: "Email", desc: "-" },
+                  {
+                    icon: <FaEnvelope />,
+                    title: "Email",
+                    desc: "alfilaha.ecopesantren@gmail.com",
+                  },
                 ].map((info, idx) => (
                   <div
                     key={idx}
@@ -834,7 +834,7 @@ const Home1 = () => {
 
               <motion.div variants={fadeInUp} className="mt-12">
                 <a
-                  href="https://wa.me/6281234567890"
+                  href="https://wa.me/6282135191782"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-PrimaryColor-0 text-white font-medium font-AlbertSans text-[16px] py-[18px] px-10 border border-PrimaryColor-0 shadow-md shadow-PrimaryColor-0/20 hover:bg-[#0a6658] hover:border-[#0a6658] hover:shadow-PrimaryColor-0/10 dark:hover:bg-[#085448] dark:hover:border-[#085448] dark:hover:shadow-black/20 hover:-translate-y-0.5 transition-all duration-300"
@@ -882,7 +882,7 @@ const Home1 = () => {
               <img loading="lazy" decoding="async"
                 src={
                   selectedDetail.gambar
-                    ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedDetail.gambar}`
+                    ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedDetail.gambar}`
                     : "/images/services-plant-4.jpg"
                 }
                 alt={selectedDetail.nama_paket}

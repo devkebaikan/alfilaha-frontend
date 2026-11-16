@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle } from "react-icons/fi";
 import DonasiForm from "./DonasiForm";
+import { adminFetch } from "../../../../adminAuth";
 
 const DonasiManager = () => {
   const [donasi, setDonasi] = useState([]);
@@ -22,14 +23,8 @@ const DonasiManager = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await adminFetch(
+        `${import.meta.env.VITE_PUBLIC_API}/api/donasi`
       );
       if (!response.ok) {
         throw new Error("Gagal mengambil data donasi");
@@ -61,14 +56,10 @@ const DonasiManager = () => {
 
   const handleDelete = async (id) => {
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
-      const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi/${id}`,
+      const response = await adminFetch(
+        `${import.meta.env.VITE_PUBLIC_API}/api/donasi/${id}`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
         }
       );
       if (!response.ok) {
@@ -85,16 +76,12 @@ const DonasiManager = () => {
 
   const handleFormSubmit = async (formData) => {
     try {
-      const token = localStorage.getItem("alfilaha_admin_token");
       const url = editingItem
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi/${editingItem.id}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/donasi/${editingItem.id}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/donasi`;
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method: editingItem ? "PUT" : "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: formData,
       });
 
@@ -128,12 +115,6 @@ const DonasiManager = () => {
       item.status?.toLowerCase() === filterStatus.toLowerCase();
     return matchSearch && matchStatus;
   });
-
-  // Calculate percentage
-  const calculatePercent = (terkumpul, target) => {
-    const percent = (parseFloat(terkumpul) / parseFloat(target)) * 100;
-    return Math.min(Math.round(percent), 100);
-  };
 
   // Format currency
   const formatCurrency = (amount, currency = "IDR") => {
@@ -185,7 +166,7 @@ const DonasiManager = () => {
         </div>
         <button
           onClick={handleCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-PrimaryColor-0 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition-all active:scale-95 shrink-0"
         >
           <FiPlus className="w-5 h-5" />
           Tambah Donasi
@@ -252,7 +233,7 @@ const DonasiManager = () => {
               {/* Image */}
               <div className="relative h-48">
                 <img
-                  src={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
+                  src={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
                   alt={item.judul}
                   className="w-full h-full object-cover"
                 />
@@ -280,10 +261,10 @@ const DonasiManager = () => {
 
                 {/* Mitra */}
                 {item.mitra_nama && (
-                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center gap-2 mb-3">
                     {item.mitra_logo_url && (
                       <img
-                        src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.mitra_logo_url}`}
+                        src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${item.mitra_logo_url}`}
                         alt={item.mitra_nama}
                         className="w-8 h-8 object-contain rounded"
                       />
@@ -296,22 +277,6 @@ const DonasiManager = () => {
                     </div>
                   </div>
                 )}
-
-                {/* Progress */}
-                <div className="mb-3">
-                  <div className="flex justify-between text-xs text-TextColor-0 mb-1">
-                    <span>Terkumpul</span>
-                    <span className="font-semibold">{calculatePercent(item.terkumpul, item.target)}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                    <div
-                      className="bg-PrimaryColor-0 h-2 rounded-full transition-all"
-                      style={{
-                        width: `${calculatePercent(item.terkumpul, item.target)}%`,
-                      }}
-                    ></div>
-                  </div>
-                </div>
 
                 {/* Amount */}
                 <div className="flex justify-between items-end text-sm mb-4">

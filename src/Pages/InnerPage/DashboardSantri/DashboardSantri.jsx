@@ -12,7 +12,7 @@ import { kc } from "../../../Shared/kategoriWarna";
 import ModalBukti from "../../../Shared/ModalBukti/ModalBukti";
 import { AKSI_LABEL, parseTanamanInfo, parseTernakInfo } from "../../../Shared/tugasInfo";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 // Debug: log API URL saat module load
 console.log("[DashboardSantri] API URL:", API);

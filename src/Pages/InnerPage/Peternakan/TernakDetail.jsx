@@ -51,7 +51,7 @@ const namaDasarAksi = (a) =>
 
 const batasHarian = (a) => (a.batas_harian == null ? null : Number(a.batas_harian));
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? `${API}/uploads/${nama}` : null);
 const thumbUrl = (nama) => {
   if (!nama) return null;
@@ -183,7 +183,7 @@ const TernakDetail = () => {
   const fetchTernak = async () => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/ternak/${jenis}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/ternak/${jenis}`,
       );
       if (!res.ok) throw new Error("Ternak tidak ditemukan");
       setTernak(await res.json());
@@ -199,7 +199,7 @@ const TernakDetail = () => {
       setHistoryLoading(true);
       // Preview saja (5 terbaru). Riwayat lengkap ada di halaman tersendiri.
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/ternak/${encodeURIComponent(jenis)}/riwayat?limit=5`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/ternak/${encodeURIComponent(jenis)}/riwayat?limit=5`,
       );
       if (res.ok) {
         const data = await res.json();
@@ -450,7 +450,7 @@ const TernakDetail = () => {
             <div className={`relative h-48 sm:h-56 bg-gradient-to-br ${headerBg}`}>
               {ternak.foto ? (
                 <img loading="lazy" decoding="async"
-                  src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${ternak.foto}`}
+                  src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${ternak.foto}`}
                   alt={ternak.judul || ternak.nama}
                   className="w-full h-full object-cover opacity-85"
                 />

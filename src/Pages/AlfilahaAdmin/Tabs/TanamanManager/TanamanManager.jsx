@@ -56,7 +56,7 @@ const TanamanManager = () => {
   const fetchTanaman = async () => {
     try {
       const res = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman`,
       );
       if (res.ok) setTanaman(await res.json());
     } catch (err) {
@@ -67,7 +67,7 @@ const TanamanManager = () => {
   const fetchLokasi = async () => {
     try {
       const res = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/lokasi`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/lokasi`,
       );
       if (res.ok) setLokasiList(await res.json());
     } catch (err) {
@@ -94,8 +94,8 @@ const TanamanManager = () => {
 
     try {
       const url = editingId
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${editingId}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${editingId}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/tanaman`;
 
       const res = await adminFetch(url, {
         method: editingId ? "PUT" : "POST",
@@ -152,7 +152,7 @@ const TanamanManager = () => {
     setImageFile(null);
     if (t.gambar) {
       setImagePreview(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${t.gambar}`,
+        `${import.meta.env.VITE_PUBLIC_API}/uploads/${t.gambar}`,
       );
     } else {
       setImagePreview(null);
@@ -178,7 +178,7 @@ const TanamanManager = () => {
     if (!window.confirm("Yakin ingin menghapus tanaman ini?")) return;
     try {
       const res = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}`,
         { method: "DELETE" },
       );
       if (!res.ok) throw new Error("Server menolak penghapusan");
@@ -486,7 +486,7 @@ const TanamanManager = () => {
         </div>
         <button
           onClick={() => setIsFormOpen(true)}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl flex items-center font-bold shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl flex items-center font-bold shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5"
         >
           <FiPlus className="mr-2" /> Tambah Object
         </button>
@@ -523,7 +523,7 @@ const TanamanManager = () => {
               {t.gambar ? (
                 <div className="h-48 overflow-hidden relative border-b border-line">
                   <img loading="lazy" decoding="async"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${t.gambar}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${t.gambar}`}
                     alt={t.nama}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
@@ -638,7 +638,7 @@ const TanamanManager = () => {
               {selectedTanaman.gambar && (
                 <div className="w-full h-64 rounded-2xl overflow-hidden mb-6 border border-line">
                   <img loading="lazy" decoding="async"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedTanaman.gambar}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedTanaman.gambar}`}
                     alt={selectedTanaman.nama}
                     className="w-full h-full object-cover"
                   />

@@ -1,98 +1,6 @@
 import { useState, useEffect } from "react";
 import DonationInnerCard from "./DonationInnerCard";
-<<<<<<< HEAD
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
-import { FaArrowRightLong } from "react-icons/fa6";
-
-const DonationData = [
-  {
-    id: 1,
-    donateImg: donateImg,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Fund Raising For Tree Plantation - 2024",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "85",
-    percentTitle: "Raised :",
-    percentNumber: "$780.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-  {
-    id: 2,
-    donateImg: donateImg2,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Fund Raising For Forest Recycling & Repair",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "80",
-    percentTitle: "Raised :",
-    percentNumber: "$700.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-  {
-    id: 3,
-    donateImg: donateImg3,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Environmental Dust Cleaning & Recycling",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "90",
-    percentTitle: "Raised :",
-    percentNumber: "$880.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-  {
-    id: 4,
-    donateImg: donateImg4,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Fund Raising For Renewable Energy Poor Peaples",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "85",
-    percentTitle: "Raised :",
-    percentNumber: "$780.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-  {
-    id: 5,
-    donateImg: donateImg5,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Donations for Plant Seedlings Orphan Peoples",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "85",
-    percentTitle: "Raised :",
-    percentNumber: "$780.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-  {
-    id: 6,
-    donateImg: donateImg6,
-    donateUrl: "/https://beramalbersama.com/home",
-    imgButton: "Donate Now",
-    donateTitle: "Fund Raising For Tree Plantation - 2024",
-    donateDesc:
-      "Cultivate worldwide tailers through nature professionally engineer high",
-    donatePercent: "85",
-    percentTitle: "Raised :",
-    percentNumber: "$780.00",
-    percentTitle2: "Gaol :",
-    percentNumber2: "$1000.00",
-  },
-];
-=======
 import { FiAlertCircle, FiRefreshCw } from "react-icons/fi";
->>>>>>> fa85a2a (add file)
 
 const DonationInner = () => {
   const [donasi, setDonasi] = useState([]);
@@ -104,7 +12,7 @@ const DonationInner = () => {
     setError(null);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/donasi?status=aktif`
+        `${import.meta.env.VITE_PUBLIC_API}/api/donasi?status=aktif`
       );
       if (!response.ok) {
         throw new Error("Gagal mengambil data donasi");
@@ -184,18 +92,18 @@ const DonationInner = () => {
 
           {/* Donation Cards Grid */}
           {!loading && !error && donasi.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7 mt-10 sm:mt-[60px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7 mt-10 sm:mt-[60px] items-stretch">
               {donasi.map((item) => (
-                <div key={item.id}>
+                <div key={item.id} className="h-full">
                   <DonationInnerCard
-                    donateImg={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
+                    donateImg={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
                     donateTitle={item.judul}
                     donateDesc={item.deskripsi || ""}
                     donatePercent={calculatePercent(item.terkumpul, item.target)}
                     terkumpul={item.terkumpul}
                     target={item.target}
                     mitraNama={item.mitra_nama}
-                    mitraLogo={item.mitra_logo_url ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.mitra_logo_url}` : null}
+                    mitraLogo={item.mitra_logo_url ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.mitra_logo_url}` : null}
                     linkDonasi={item.link_donasi || "#"}
                     mataUang={item.mata_uang || "IDR"}
                   />

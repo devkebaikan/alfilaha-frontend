@@ -9,7 +9,7 @@
 import { adminFetch } from "../adminAuth";
 
 const API_BASE = String(
-  import.meta.env?.VITE_PUBLIC_API || "http://localhost:5000",
+  import.meta.env?.VITE_PUBLIC_API,
 ).replace(/\/+$/, "");
 
 const EKSTENSI_GAMBAR = /\.(jpe?g|png|webp|gif|avif|svg)$/i;

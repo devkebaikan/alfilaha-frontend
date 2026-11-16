@@ -40,7 +40,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
         </div>
         <button
           onClick={() => onAdd()}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
         >
           + Tambah Event
         </button>
@@ -59,7 +59,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
                     loading="lazy"
                     src={
                       item.image
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.image}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.image}`
                         : "/images/blog-new-1.jpg"
                     }
                     alt={item.title}
@@ -150,7 +150,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
               <div className="rounded-2xl overflow-hidden bg-surface2 border border-line shadow-inner h-52 sm:h-64 mb-6 relative">
                 {selectedEvent.image ? (
                   <img loading="lazy" decoding="async"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedEvent.image}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedEvent.image}`}
                     alt={selectedEvent.title}
                     className="w-full h-full object-cover"
                   />

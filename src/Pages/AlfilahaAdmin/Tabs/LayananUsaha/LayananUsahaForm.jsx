@@ -4,7 +4,31 @@ import {
 } from "react-icons/fi";
 import { adminFetch } from "../../../../adminAuth";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
+
+const JENIS_BACKEND = {
+  eduwisata: "eduwisata",
+  kamping: "kamping",
+  "studi-banding": "studi_banding",
+  olahraga: "olahraga",
+  resto: "resto",
+};
+
+const STATUS_BACKEND = {
+  Baru: "baru",
+  Dikonfirmasi: "dikonfirmasi",
+  Berlangsung: "berlangsung",
+  Selesai: "selesai",
+  Batal: "batal",
+};
+
+const STATUS_DISPLAY = {
+  baru: "Baru",
+  dikonfirmasi: "Dikonfirmasi",
+  berlangsung: "Berlangsung",
+  selesai: "Selesai",
+  batal: "Batal",
+};
 
 const CONFIG = {
   eduwisata: {
@@ -47,6 +71,7 @@ const PAKET_OPTIONS = [
 
 const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
   const conf = CONFIG[jenis] || CONFIG.eduwisata;
+  const jenisBackend = JENIS_BACKEND[jenis] || "eduwisata";
   const isEdit = !!kunjunganId;
 
   // Form data
@@ -87,12 +112,12 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
   const loadKunjungan = async () => {
     setLoadingData(true);
     try {
-      const res = await adminFetch(`${API}/api/layanan-usaha/${kunjunganId}`);
+      const res = await adminFetch(`${API}/api/admin/kunjungan/${kunjunganId}`);
       if (!res.ok) throw new Error("Gagal memuat data");
       const data = await res.json();
       
-      // Parse paket_kegiatan jika string JSON
-      let paket = data.paket_kegiatan || [];
+      // Parse data_khusus.paket jika ada
+      let paket = data.data_khusus?.paket || data.paket_kegiatan || [];
       if (typeof paket === "string") {
         try {
           paket = JSON.parse(paket);
@@ -102,24 +127,24 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
       }
 
       setFormData({
-        nama_rombongan: data.nama_rombongan || "",
+        nama_rombongan: data.nama_instansi || data.nama_rombongan || "",
         jenis_rombongan: data.jenis_rombongan || "",
         nama_pic: data.nama_pic || "",
-        no_whatsapp: data.no_whatsapp || "",
-        jumlah_peserta: data.jumlah_peserta || "",
-        jumlah_pendamping: data.jumlah_pendamping || "",
+        no_whatsapp: data.no_wa_pic || data.no_whatsapp || "",
+        jumlah_peserta: data.jumlah_peserta ?? "",
+        jumlah_pendamping: data.jumlah_pendamping ?? "",
         tanggal_kunjungan: data.tanggal_kunjungan?.split("T")[0] || "",
         jam_mulai: data.jam_mulai || "",
         jam_selesai: data.jam_selesai || "",
-        lokasi: data.lokasi || "",
-        pemandu: data.pemandu || "",
+        lokasi: data.data_khusus?.lokasi_area || data.lokasi || "",
+        pemandu: data.data_khusus?.pemandu || data.pemandu || "",
         paket_kegiatan: paket,
-        catat_biaya: data.catat_biaya || false,
+        catat_biaya: Boolean(data.catat_biaya),
         total_biaya: data.total_biaya || "",
         dp: data.dp || "",
-        status_bayar: data.status_bayar || "Belum Bayar",
+        status_bayar: data.status_bayar || "belum_bayar",
         catatan_internal: data.catatan_internal || "",
-        status: data.status || "Baru"
+        status: STATUS_DISPLAY[data.status] || "Baru"
       });
     } catch (err) {
       alert("Gagal memuat data kunjungan: " + err.message);
@@ -192,28 +217,30 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
     setLoading(true);
     try {
       const payload = {
-        kategori: conf.kategori,
-        nama_rombongan: formData.nama_rombongan.trim(),
+        jenis: jenisBackend,
+        nama_instansi: formData.nama_rombongan.trim(),
         jenis_rombongan: formData.jenis_rombongan,
         nama_pic: formData.nama_pic.trim(),
-        no_whatsapp: formData.no_whatsapp.trim(),
+        no_wa_pic: formData.no_whatsapp.trim(),
         jumlah_peserta: parseInt(formData.jumlah_peserta),
         jumlah_pendamping: parseInt(formData.jumlah_pendamping) || 0,
         tanggal_kunjungan: formData.tanggal_kunjungan,
         jam_mulai: formData.jam_mulai || null,
         jam_selesai: formData.jam_selesai || null,
-        lokasi: formData.lokasi.trim() || null,
-        pemandu: formData.pemandu.trim() || null,
-        paket_kegiatan: formData.paket_kegiatan,
-        catat_biaya: formData.catat_biaya,
+        status: STATUS_BACKEND[formData.status] || "baru",
+        catat_biaya: Boolean(formData.catat_biaya),
         total_biaya: formData.catat_biaya ? (parseFloat(formData.total_biaya) || 0) : 0,
         dp: formData.catat_biaya ? (parseFloat(formData.dp) || 0) : 0,
-        status_bayar: formData.catat_biaya ? formData.status_bayar : "Belum Bayar",
+        status_bayar: formData.status_bayar || "belum_bayar",
         catatan_internal: formData.catatan_internal.trim() || null,
-        status: formData.status
+        data_khusus: {
+          paket: formData.paket_kegiatan,
+          lokasi_area: formData.lokasi.trim() || null,
+          pemandu: formData.pemandu.trim() || null,
+        }
       };
 
-      const url = isEdit ? `${API}/api/layanan-usaha/${kunjunganId}` : `${API}/api/layanan-usaha`;
+      const url = isEdit ? `${API}/api/admin/kunjungan/${kunjunganId}` : `${API}/api/admin/kunjungan`;
       const method = isEdit ? "PUT" : "POST";
 
       const res = await adminFetch(url, {

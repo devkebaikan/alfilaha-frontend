@@ -45,7 +45,7 @@ const Footer = () => {
                 <ul className="flex gap-3">
                   <li>
                     <a
-                      href="https://wa.me/6281234567890"
+                      href="https://wa.me/6282135191782"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-10 h-10 rounded-full border-2 border-white flex items-center justify-center text-white overflow-hidden transition-all duration-500 hover:text-PrimaryColor-0 relative z-10 before:absolute before:top-0 before:left-0 before:w-full before:h-full before:-z-10 before:bg-white before:transition-all before:duration-500 before:scale-0 hover:before:scale-100"
@@ -115,7 +115,7 @@ const Footer = () => {
                     WhatsApp
                   </span>
                   <span className="block font-AlbertSans text-white text-[14px] xl:text-base leading-[1.6] break-words">
-                    +62 812-3456-7890
+                    +62 821-3519-1782
                   </span>
                 </span>
               </Link>
@@ -127,11 +127,8 @@ const Footer = () => {
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-white/60">
                     Email
                   </span>
-                  <span className="block font-AlbertSans text-white/60 text-[14px] xl:text-base leading-[1.6] flex items-center gap-1.5">
-                    Belum tersedia
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded-full shrink-0">
-                      Segera
-                    </span>
+                  <span className="block font-AlbertSans text-white text-[14px] xl:text-base leading-[1.6] break-words">
+                    alfilaha.ecopesantren@gmail.com
                   </span>
                 </span>
               </div>

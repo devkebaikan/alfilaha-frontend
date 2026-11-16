@@ -11,7 +11,7 @@ import {
 import { adminFetch } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 

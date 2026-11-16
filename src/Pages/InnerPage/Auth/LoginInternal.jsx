@@ -26,7 +26,7 @@ const LoginInternal = () => {
 
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/login`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/login`,
         {
           method: "POST",
           headers: {

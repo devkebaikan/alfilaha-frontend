@@ -36,7 +36,7 @@ const StatusPendaftaran = () => {
     const fetchStatus = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftaran/status`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/pendaftaran/status`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -61,7 +61,7 @@ const StatusPendaftaran = () => {
     const fetchPrograms = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/programs`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -472,7 +472,7 @@ const StatusPendaftaran = () => {
                   Jika membutuhkan bantuan, hubungi admin Al Filaha.
                 </p>
                 <a
-                  href="https://wa.me/6281234567890"
+                  href="https://wa.me/6282135191782"
                   target="_blank"
                   rel="noreferrer"
                   className="w-full px-4 py-3.5 bg-card text-[#14532D] dark:text-[#6EE7A7] hover:bg-surface2 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
@@ -499,7 +499,7 @@ const StatusPendaftaran = () => {
                         <img loading="lazy" decoding="async"
                           src={
                             prog.poster
-                              ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${prog.poster}`
+                              ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${prog.poster}`
                               : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80"
                           }
                           alt={prog.judul}

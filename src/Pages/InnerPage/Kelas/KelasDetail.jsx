@@ -20,7 +20,7 @@ import {
 } from "react-icons/fi";
 import { QRCodeCanvas } from "qrcode.react";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? `${API}/uploads/${nama}` : null);
 
 const JENIS_AKTIVITAS = [

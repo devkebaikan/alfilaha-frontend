@@ -24,7 +24,7 @@ const LoginSantri = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftaran/login`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/pendaftaran/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

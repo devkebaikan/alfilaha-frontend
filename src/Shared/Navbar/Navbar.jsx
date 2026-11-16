@@ -117,7 +117,19 @@ const Navbar = () => {
           path: "/pesan-tempat",
         },
         {
-          keywords: ["cek tanaman", "tanaman", "botani", "pertumbuhan"],
+          keywords: ["pertanian", "tanaman", "koleksi tanaman", "botani"],
+          path: "/koleksi-tanaman",
+        },
+        {
+          keywords: ["peternakan", "ternak", "hewan", "kandang"],
+          path: "/peternakan",
+        },
+        {
+          keywords: ["pendidikan", "kelas", "sekolah", "belajar"],
+          path: "/kelas",
+        },
+        {
+          keywords: ["cek tanaman", "pertumbuhan", "panen"],
           path: "/cek-tanaman",
         },
         {
@@ -126,7 +138,7 @@ const Navbar = () => {
         },
         {
           keywords: ["donasi", "sumbangan"],
-          path: "/https://beramalbersama.com/home",
+          path: "https://beramalbersama.com/home",
         },
         { keywords: ["blog", "artikel", "berita", "news"], path: "/blog_grid" },
         { keywords: ["admin", "dashboard", "panel"], path: "/admin" },
@@ -137,7 +149,8 @@ const Navbar = () => {
           (kw) =>
             kw === queryStr ||
             (queryStr.length >= 4 &&
-              (kw.includes(queryStr) || queryStr.includes(kw))),
+              (kw.toLowerCase().includes(queryStr) ||
+                queryStr.includes(kw.toLowerCase()))),
         ),
       );
 
@@ -145,9 +158,13 @@ const Navbar = () => {
       setSearchQuery("");
 
       if (directMatch) {
-        navigate(directMatch.path);
+        if (directMatch.path.startsWith("http")) {
+          window.location.href = directMatch.path;
+        } else {
+          navigate(directMatch.path);
+        }
       } else {
-        navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+        navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       }
     }
   };

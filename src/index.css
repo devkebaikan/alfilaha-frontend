@@ -76,6 +76,30 @@
   border-color: transparent !important;
 }
 
+/* Pengecualian: card Layanan & Usaha memakai border emerald sebagai
+   aksen desain (spec UI). Biarkan border-nya tetap tampil di dark mode
+   agar kartu tidak 'menyatu' dengan latar canvas. */
+[data-theme="dark"] .admin-shell .lu-card,
+[data-theme="dark"] .admin-shell .lu-card * {
+  border-color: initial !important;
+}
+[data-theme="dark"] .admin-shell .lu-card {
+  border-color: rgba(16, 185, 129, 0.30) !important;
+}
+[data-theme="dark"] .admin-shell .lu-card:hover {
+  border-color: rgba(52, 211, 153, 0.70) !important;
+}
+[data-theme="dark"] .admin-shell .lu-card .lu-icon-badge,
+[data-theme="dark"] .admin-shell .lu-card .lu-pill {
+  border-color: rgba(16, 185, 129, 0.20) !important;
+}
+[data-theme="dark"] .admin-shell .lu-card:hover .lu-icon-badge {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+[data-theme="dark"] .admin-shell .lu-card .lu-pill {
+  border-color: rgba(16, 185, 129, 0.30) !important;
+}
+
 html,
 body {
   background-color: var(--bg-primary);
@@ -690,17 +714,11 @@ body {
 }
 
 
-/* Mobile spacing improvements - minimal changes */
 @media (max-width: 640px) {
-  /* Pastikan gambar tidak overflow */
-  img {
+  /* Pastikan gambar dan media tidak overflow */
+  img, video, iframe, canvas {
     max-width: 100%;
     height: auto;
-  }
-  
-  /* Prevent horizontal scroll */
-  * {
-    max-width: 100%;
   }
   
   /* Responsive table */

@@ -34,7 +34,7 @@ const LayananUsahaManager = () => {
     try {
       setLoading(true);
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan-usaha`
+        `${import.meta.env.VITE_PUBLIC_API}/api/layanan-usaha`
       );
       if (!response.ok) throw new Error("Gagal mengambil data");
       const result = await response.json();
@@ -80,7 +80,7 @@ const LayananUsahaManager = () => {
   const handleDelete = async () => {
     try {
       const response = await adminFetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan-usaha/${deleteModal.id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/layanan-usaha/${deleteModal.id}`,
         { method: "DELETE" }
       );
       if (!response.ok) throw new Error("Gagal menghapus data");

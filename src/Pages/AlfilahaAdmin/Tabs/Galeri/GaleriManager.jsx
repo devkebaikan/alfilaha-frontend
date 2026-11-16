@@ -11,7 +11,7 @@ import imageCompression from "browser-image-compression";
 import { adminFetch } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 
-const API_BASE = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_PUBLIC_API;
 
 const GALERI_CATEGORIES = [
   "Lahan Pertanian",
@@ -282,7 +282,7 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
             </div>
             <button
               onClick={openAddModal}
-              className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-5 py-3 sm:py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors"
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 sm:py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors"
             >
               <FiPlus /> Tambah Foto Baru
             </button>
@@ -298,7 +298,7 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
                   <img
                     loading="lazy"
                     decoding="async"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${foto.image_url}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${foto.image_url}`}
                     alt={foto.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />

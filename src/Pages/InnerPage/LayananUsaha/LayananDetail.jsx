@@ -10,7 +10,7 @@ import {
 import { motion } from "framer-motion";
 import { optimizeImage } from "../../../utils/cloudinary";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? optimizeImage(nama, { w: 1200 }) : null);
 
 // Ubah deskripsi (bisa berisi HTML) menjadi teks singkat satu baris.
@@ -105,9 +105,6 @@ const LayananDetail = () => {
 
   return (
     <>
-      }bgImage="/images/service-banner.jpg"
-      />
-
       <div className="min-h-screen bg-surface2 pt-[100px] lg:pt-[140px] pb-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <Link

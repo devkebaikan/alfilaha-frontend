@@ -12,7 +12,7 @@ const EventInner = () => {
     const fetchEvents = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/events`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/events`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -59,7 +59,7 @@ const EventInner = () => {
                   <EventCard
                     eventThumb={
                       event.image
-                        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${event.image}`
+                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${event.image}`
                         : "/images/blog-list.png"
                     }
                     eventDate={event.date}

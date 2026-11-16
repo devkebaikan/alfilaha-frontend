@@ -24,7 +24,7 @@ const UserManager = () => {
   const fetchUsers = async () => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/admin/users`,
         { headers: getAdminHeaders() },
       );
       if (res.ok) {
@@ -51,7 +51,7 @@ const UserManager = () => {
   const handleApprove = async (id) => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users/${id}/approve`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/admin/users/${id}/approve`,
         {
           method: "PUT",
           headers: getAdminHeaders(),
@@ -72,7 +72,7 @@ const UserManager = () => {
   const handleReject = async (id) => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users/${id}/reject`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/admin/users/${id}/reject`,
         {
           method: "PUT",
           headers: getAdminHeaders(),
@@ -104,7 +104,7 @@ const UserManager = () => {
     e.preventDefault();
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/admin/users`,
         {
           method: "POST",
           headers: { ...getAdminHeaders(), "Content-Type": "application/json" },
@@ -129,8 +129,8 @@ const UserManager = () => {
   const toggleRole = async (userId, peran, active) => {
     try {
       const url = active
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users/${userId}/roles/${peran}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/admin/users/${userId}/roles`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/admin/users/${userId}/roles/${peran}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/admin/users/${userId}/roles`;
       const res = await fetch(url, {
         method: active ? 'DELETE' : 'POST',
         headers: { ...getAdminHeaders(), 'Content-Type': 'application/json' },
@@ -170,7 +170,7 @@ const UserManager = () => {
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><FiSearch className="text-muted" /></div>
             <input type="text" placeholder="Cari user..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-line rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-sm"/>
           </div>
-          <button onClick={()=>setShowForm(true)} className="px-4 py-2 bg-green-600 text-white rounded-xl text-sm font-bold">Tambah User</button>
+          <button onClick={()=>setShowForm(true)} className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-emerald-600/20 transition-all active:scale-95">Tambah User</button>
         </div>
       </div>
 

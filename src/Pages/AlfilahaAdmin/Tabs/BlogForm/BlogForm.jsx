@@ -36,7 +36,7 @@ const BlogForm = ({ initialData, onSave, onCancel, showToast }) => {
 
       try {
         const response = await adminFetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/upload`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/upload`,
           {
             method: "POST",
             body: formData,
@@ -170,7 +170,7 @@ const BlogForm = ({ initialData, onSave, onCancel, showToast }) => {
                 <div className="relative h-48 w-full max-w-sm rounded-xl overflow-hidden border border-line shadow-inner">
                   <img decoding="async"
                     loading="lazy"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${existingImage}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${existingImage}`}
                     alt="Existing"
                     className="w-full h-full object-cover"
                   />

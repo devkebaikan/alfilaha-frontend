@@ -35,12 +35,12 @@ const ContactBox = () => {
             <ul>
               <li>
                 <a
-                  href="https://wa.me/6281393864052"
+                  href="https://wa.me/6282135191782"
                   target="_blank"
                   rel="noreferrer"
                 >
                   <button className="font-AlbertSans text-white transition-all duration-500 hover:text-SecondaryColor-0 mb-2 font-bold tracking-wide">
-                    +62 813-9386-4052
+                    +62 821-3519-1782
                   </button>
                 </a>
               </li>

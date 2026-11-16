@@ -4,7 +4,7 @@ import { FaArrowRightLong } from "react-icons/fa6";
 import { FiInfo } from "react-icons/fi";
 import { optimizeImage } from "../../../utils/cloudinary";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 // Ubah deskripsi (bisa berisi HTML) menjadi teks singkat satu baris.
 const teksDeskripsi = (html) =>
@@ -43,9 +43,6 @@ const LayananGrid = () => {
 
   return (
     <>
-      }bgImage="/images/service-banner.jpg"
-      />
-
       <section className="page-top-spacing pb-16 sm:py-20 lg:py-28 bg-surface2">
         <div className="Container">
           {isLoading && (

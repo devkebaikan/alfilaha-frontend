@@ -12,7 +12,7 @@ const PaketWisata = () => {
     const fetchPaket = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/paket`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/paket`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -46,7 +46,7 @@ const PaketWisata = () => {
           {paket.gambar && (
             <div className="mb-6 -mx-8 -mt-8 overflow-hidden h-56 sm:h-64 w-[calc(100%+4rem)]">
               <img
-                src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${paket.gambar}`}
+                src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${paket.gambar}`}
                 alt={paket.nama_paket}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
@@ -66,9 +66,6 @@ const PaketWisata = () => {
               dangerouslySetInnerHTML={{ __html: paket.deskripsi }}
             />
           </div>
-          <span className="text-PrimaryColor-0 font-semibold text-sm mt-auto block group-hover:underline">
-            Klik untuk melihat detail lengkap
-          </span>
         </div>
         <div className="mt-4">
           <Link to="/pesan-tempat" state={{ selectedPaket: paket.nama_paket }}>
@@ -190,7 +187,7 @@ const PaketWisata = () => {
               <img
                 src={
                   selectedDetail.gambar
-                    ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedDetail.gambar}`
+                    ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedDetail.gambar}`
                     : "/images/services-plant-4.jpg"
                 }
                 alt={selectedDetail.nama_paket}

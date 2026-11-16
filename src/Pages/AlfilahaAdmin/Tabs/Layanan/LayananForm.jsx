@@ -24,7 +24,7 @@ const LayananForm = ({ initialData, onSave, onCancel }) => {
       if (initialData.image) {
         if (typeof initialData.image === "string") {
           setImagePreview(
-            `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${initialData.image}`,
+            `${import.meta.env.VITE_PUBLIC_API}/uploads/${initialData.image}`,
           );
         } else {
           setImagePreview(URL.createObjectURL(initialData.image));
@@ -81,7 +81,7 @@ const LayananForm = ({ initialData, onSave, onCancel }) => {
 
         try {
           const response = await adminFetch(
-            `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/upload`,
+            `${import.meta.env.VITE_PUBLIC_API}/api/upload`,
             {
               method: "POST",
               body: formData,

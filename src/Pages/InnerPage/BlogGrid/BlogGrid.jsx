@@ -11,7 +11,7 @@ const BlogGrid = () => {
     const fetchBlogs = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/blogs?fields=list`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/blogs?fields=list`,
         );
         if (response.ok) {
           const data = await response.json();
@@ -52,7 +52,7 @@ const BlogGrid = () => {
                       <BlogCard
                         blogThumb={
                           item.image
-                            ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.image}`
+                            ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.image}`
                             : "/images/blog-new-1.jpg"
                         }
                         thumbContent={dateDisplay}

@@ -23,7 +23,7 @@ import { adminFetch, getAdminHeaders } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 import { ikonAksiUntuk } from "../../../../Shared/ikonAksi";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 const fotoUrl = (nama) => (nama ? `${API}/uploads/${nama}` : null);
 
 const formatTanggalAwal = (value) => {
@@ -859,7 +859,7 @@ const PeternakanManager = () => {
                 <button
                   type="button"
                   onClick={openAksiTambah}
-                  className="shrink-0 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2 text-sm"
+                  className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2 text-sm"
                 >
                   <FiPlus size={16} /> Tambah Aksi
                 </button>
@@ -1182,7 +1182,7 @@ const PeternakanManager = () => {
         </div>
         <button
           onClick={handleAdd}
-          className="shrink-0 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 whitespace-nowrap"
+          className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-5 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 whitespace-nowrap"
         >
           <FiPlus size={18} /> Tambah Object
         </button>
@@ -1227,7 +1227,7 @@ const PeternakanManager = () => {
           </p>
           <button
             onClick={handleAdd}
-            className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5"
           >
             <FiPlus size={18} /> Tambah Object
           </button>

@@ -39,7 +39,7 @@ const BlogGrid = ({ blogs, onAddClick, onEditClick, setDeleteBlogModal }) => {
         </div>
         <button
           onClick={onAddClick}
-          className="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center gap-2 whitespace-nowrap"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center gap-2 whitespace-nowrap"
         >
           + Tambah Post
         </button>
@@ -58,7 +58,7 @@ const BlogGrid = ({ blogs, onAddClick, onEditClick, setDeleteBlogModal }) => {
                   loading="lazy"
                   src={
                     item.image
-                      ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${item.image}`
+                      ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.image}`
                       : "/images/blog-new-1.jpg"
                   }
                   alt={item.title}
@@ -146,7 +146,7 @@ const BlogGrid = ({ blogs, onAddClick, onEditClick, setDeleteBlogModal }) => {
               <div className="rounded-2xl overflow-hidden bg-surface2 border border-line shadow-inner h-52 sm:h-64 mb-6 relative">
                 {selectedBlog.image ? (
                   <img loading="lazy" decoding="async"
-                    src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedBlog.image}`}
+                    src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedBlog.image}`}
                     alt={selectedBlog.title}
                     className="w-full h-full object-cover"
                   />

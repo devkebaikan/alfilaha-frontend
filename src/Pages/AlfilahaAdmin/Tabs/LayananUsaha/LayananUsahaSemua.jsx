@@ -1,98 +1,110 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FaGraduationCap,
+  FaTent,
+  FaBuilding,
+  FaDumbbell,
+  FaUtensils,
+} from "react-icons/fa6";
 import { adminFetch } from "../../../../adminAuth";
 
+const API = import.meta.env.VITE_PUBLIC_API;
+
 const JENIS_LIST = [
-  { title: "Eduwisata", slug: "layanan-usaha-eduwisata", kategori: "Kunjungan Eduwisata", icon: "🎓" },
-  { title: "Kamping", slug: "layanan-usaha-kamping", kategori: "Kunjungan Kamping", icon: "⛺" },
-  { title: "Studi Banding", slug: "layanan-usaha-studi-banding", kategori: "Kunjungan Studi Banding", icon: "📚" },
-  { title: "Olahraga", slug: "layanan-usaha-olahraga", kategori: "Kunjungan Olahraga", icon: "⚽" },
-  { title: "Resto", slug: "layanan-usaha-resto", kategori: "Kunjungan Resto", icon: "🍽️" },
+  { title: "Eduwisata", slug: "layanan-usaha-eduwisata", jenisBackend: "eduwisata", Icon: FaGraduationCap },
+  { title: "Kamping", slug: "layanan-usaha-kamping", jenisBackend: "kamping", Icon: FaTent },
+  { title: "Studi Banding", slug: "layanan-usaha-studi-banding", jenisBackend: "studi_banding", Icon: FaBuilding },
+  { title: "Olahraga", slug: "layanan-usaha-olahraga", jenisBackend: "olahraga", Icon: FaDumbbell },
+  { title: "Resto", slug: "layanan-usaha-resto", jenisBackend: "resto", Icon: FaUtensils },
 ];
 
 const LayananUsahaSemua = () => {
-  const [data, setData] = useState([]);
+  const [statsMap, setStatsMap] = useState({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchAllStats = async () => {
       try {
-        const response = await adminFetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/layanan-usaha`
+        const results = {};
+        await Promise.all(
+          JENIS_LIST.map(async (item) => {
+            try {
+              const res = await adminFetch(`${API}/api/admin/kunjungan/ringkasan?jenis=${item.jenisBackend}`);
+              if (res.ok) {
+                const json = await res.json();
+                results[item.jenisBackend] = {
+                  total: json.per_status?.semua || 0,
+                  akanDatang: json.akan_datang || 0,
+                };
+              } else {
+                results[item.jenisBackend] = { total: 0, akanDatang: 0 };
+              }
+            } catch {
+              results[item.jenisBackend] = { total: 0, akanDatang: 0 };
+            }
+          })
         );
-        if (!response.ok) throw new Error("Gagal mengambil data");
-        const result = await response.json();
-        setData(result);
+        setStatsMap(results);
       } catch (error) {
-        console.error("Error:", error);
+        console.error("Error fetching stats:", error);
       } finally {
         setLoading(false);
       }
     };
-    fetchData();
+    fetchAllStats();
   }, []);
-
-  const getStatsForJenis = (kategori) => {
-    const filtered = data.filter((item) => item.kategori === kategori);
-    const akanDatang = filtered.filter((item) => {
-      const tanggal = new Date(item.tanggal_kunjungan);
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      return tanggal >= now && (item.status === "Baru" || item.status === "Dikonfirmasi");
-    }).length;
-    
-    return {
-      total: filtered.length,
-      akanDatang,
-    };
-  };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin h-10 w-10 border-4 border-teal-500 rounded-full border-t-transparent" />
+      <div className="flex items-center justify-center py-32">
+        <div className="animate-spin h-10 w-10 border-4 border-emerald-500 rounded-full border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Layanan & Usaha</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold text-ink tracking-tight">Layanan & Usaha</h1>
+        <p className="text-sm text-slate-400 mt-1">
           Ringkasan kunjungan rombongan per jenis layanan
         </p>
       </div>
 
       {/* Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {JENIS_LIST.map((jenis) => {
-          const stats = getStatsForJenis(jenis.kategori);
-          
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+        {JENIS_LIST.map(({ title, slug, jenisBackend, Icon }) => {
+          const stats = statsMap[jenisBackend] || { total: 0, akanDatang: 0 };
+
           return (
             <button
-              key={jenis.slug}
-              onClick={() => navigate(`/admin/${jenis.slug}`)}
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl hover:scale-105 transition-all duration-200 text-left"
+              key={slug}
+              onClick={() => navigate(`/admin/${slug}`)}
+              className="lu-card group relative rounded-2xl border p-6 shadow-[0_4px_20px_-2px_rgba(16,185,129,0.12)] transition-all duration-300 text-left border-emerald-500/30 hover:border-emerald-400/70 bg-white dark:bg-[#1b242c] hover:shadow-[0_0_30px_rgba(16,185,129,0.18)]"
             >
-              <div className="flex items-start justify-between mb-4">
-                <span className="text-4xl">{jenis.icon}</span>
+              {/* Top Row: Icon Badge & Counter */}
+              <div className="flex items-start justify-between">
+                <div className="lu-icon-badge w-12 h-12 rounded-xl border flex items-center justify-center bg-emerald-50 border-emerald-200 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 group-hover:scale-105 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-500/20 transition-all">
+                  <Icon className="w-6 h-6" />
+                </div>
                 <div className="text-right">
-                  <div className="text-sm text-gray-500 dark:text-gray-400">Total</div>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">{stats.total}</div>
+                  <span className="block text-[11px] font-semibold tracking-wider text-gray-500 dark:text-slate-400 uppercase">TOTAL</span>
+                  <span className="block text-3xl font-bold text-ink mt-0.5">{stats.total}</span>
                 </div>
               </div>
-              
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                {jenis.title}
-              </h3>
-              
-              <div className="flex items-center gap-2 text-sm">
-                <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full font-medium">
-                  {stats.akanDatang} akan datang
-                </span>
+
+              {/* Bottom Row: Service Name & Status Pill */}
+              <div className="mt-6">
+                <h3 className="text-lg font-semibold text-ink group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
+                  {title}
+                </h3>
+                <div className="lu-pill mt-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full border bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300 text-xs font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                  <span>{stats.akanDatang} akan datang</span>
+                </div>
               </div>
             </button>
           );

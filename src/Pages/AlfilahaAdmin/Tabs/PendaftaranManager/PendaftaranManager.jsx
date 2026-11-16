@@ -61,7 +61,7 @@ const PendaftaranManager = () => {
   const fetchPrograms = async () => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/programs`,
       );
       if (response.ok) {
         const data = await response.json();
@@ -77,7 +77,7 @@ const PendaftaranManager = () => {
     setLoadingPendaftar(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftar_santri`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri`,
         { headers: getAdminHeaders() },
       );
       if (response.ok) {
@@ -96,7 +96,7 @@ const PendaftaranManager = () => {
   const handleUpdateStatusPendaftar = async (id, newStatus) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftar_santri/${id}/status`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri/${id}/status`,
         {
           method: "PUT",
           headers: { ...getAdminHeaders(), "Content-Type": "application/json" },
@@ -133,7 +133,7 @@ const PendaftaranManager = () => {
     const newStatus = prog.status === "aktif" ? "non_aktif" : "aktif";
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs/${id}/status`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/programs/${id}/status`,
         {
           method: "PUT",
           headers: { ...getAdminHeaders(), "Content-Type": "application/json" },
@@ -163,7 +163,7 @@ const PendaftaranManager = () => {
     if (type === "pendaftar") {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/pendaftar_santri/${id}`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri/${id}`,
           { method: "DELETE", headers: getAdminHeaders() },
         );
         if (response.ok) {
@@ -179,7 +179,7 @@ const PendaftaranManager = () => {
     } else if (type === "program") {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs/${id}`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/programs/${id}`,
           { method: "DELETE", headers: getAdminHeaders() },
         );
         if (response.ok) {
@@ -218,8 +218,8 @@ const PendaftaranManager = () => {
 
     try {
       const url = isEditing
-        ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs/${editId}`
-        : `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/programs`;
+        ? `${import.meta.env.VITE_PUBLIC_API}/api/programs/${editId}`
+        : `${import.meta.env.VITE_PUBLIC_API}/api/programs`;
       const method = isEditing ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -349,25 +349,25 @@ const PendaftaranManager = () => {
                     </div>
                   </div>
                   <div className="flex gap-3 w-full sm:w-auto flex-wrap">
-                    <div className="px-5 py-3 bg-[#DCFCE7] dark:bg-[#12331F] text-[#14532D] dark:text-[#6EE7A0] rounded-2xl flex items-center gap-3 border border-[#16804B]/20 flex-1 sm:flex-none">
-                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-[#16804B] dark:text-[#4ADE80] font-bold">
+                    <div className="px-5 py-3 bg-surface2 dark:bg-surface2 border border-line rounded-2xl flex items-center gap-3 flex-1 sm:flex-none">
+                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-muted font-bold">
                         <FiClock />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#16804B] dark:text-[#4ADE80]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
                           Menunggu
                         </p>
-                        <p className="text-xl font-black leading-none">
+                        <p className="text-xl font-black leading-none text-ink">
                           {totalMenunggu}
                         </p>
                       </div>
                     </div>
-                    <div className="px-5 py-3 bg-blue-50 dark:bg-blue-500/15 text-blue-900 rounded-2xl flex items-center gap-3 border border-blue-200 dark:border-blue-500/30 flex-1 sm:flex-none">
-                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-blue-600 dark:text-blue-300 font-bold">
+                    <div className="px-5 py-3 bg-green-50 dark:bg-green-500/15 text-green-900 dark:text-green-300 rounded-2xl flex items-center gap-3 border border-green-200 dark:border-green-500/30 flex-1 sm:flex-none">
+                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-green-600 dark:text-green-300 font-bold">
                         <FiCheck />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-300">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-green-600 dark:text-green-300">
                           Diterima
                         </p>
                         <p className="text-xl font-black leading-none">
@@ -651,7 +651,7 @@ const PendaftaranManager = () => {
                       <img loading="lazy" decoding="async"
                         src={
                           prog.poster
-                            ? `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${prog.poster}`
+                            ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${prog.poster}`
                             : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
                         }
                         alt="Poster"

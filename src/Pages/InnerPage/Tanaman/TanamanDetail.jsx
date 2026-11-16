@@ -148,7 +148,7 @@ const TanamanDetail = () => {
     (async () => {
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tugas/${tugasId}`,
+          `${import.meta.env.VITE_PUBLIC_API}/api/tugas/${tugasId}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         if (!res.ok) return;
@@ -193,7 +193,7 @@ const TanamanDetail = () => {
   const fetchTanaman = async () => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}`,
       );
       if (!res.ok) throw new Error("Tanaman tidak ditemukan");
       setTanaman(await res.json());
@@ -210,7 +210,7 @@ const TanamanDetail = () => {
   const refreshStatistik = async () => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${id}`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}`,
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -226,7 +226,7 @@ const TanamanDetail = () => {
       // Preview saja (5 terbaru). Riwayat lengkap ada di halaman tersendiri.
       // History bisa dilihat oleh siapa saja (publik), tidak perlu auth.
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${id}/riwayat?limit=5`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}/riwayat?limit=5`,
       );
       if (res.ok) {
         const data = await res.json();
@@ -249,7 +249,7 @@ const TanamanDetail = () => {
   const fetchAksi = async () => {
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/tanaman/${id}/aksi`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}/aksi`,
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -447,7 +447,7 @@ const TanamanDetail = () => {
             <div className="relative h-48 sm:h-56 bg-gradient-to-br from-green-800 to-green-900">
               {tanaman.gambar ? (
                 <img loading="lazy" decoding="async"
-                  src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${tanaman.gambar}`}
+                  src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${tanaman.gambar}`}
                   alt={tanaman.nama}
                   className="w-full h-full object-cover opacity-85"
                 />
@@ -762,7 +762,7 @@ const TanamanDetail = () => {
               </svg>
             </button>
             <img loading="lazy" decoding="async"
-              src={`${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/uploads/${selectedFoto.gambar}`}
+              src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedFoto.gambar}`}
               alt="Perkembangan Membesar"
               className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl ring-4 ring-white/10"
             />

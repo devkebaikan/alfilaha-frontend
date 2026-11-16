@@ -7,7 +7,7 @@ import {
 } from "react";
 import { emitAuthChange } from "../Shared/authEvents";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 const AuthContext = createContext(null);
 

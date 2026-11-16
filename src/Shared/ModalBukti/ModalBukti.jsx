@@ -6,7 +6,7 @@ import {
 } from "react-icons/fi";
 import { kc } from "../kategoriWarna";
 
-const API = import.meta.env.VITE_PUBLIC_API || "http://localhost:5000";
+const API = import.meta.env.VITE_PUBLIC_API;
 
 /* ══════════════════════════════════════════════════════
    MODAL KIRIM BUKTI — Camera + Gallery + Preview

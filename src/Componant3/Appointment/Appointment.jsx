@@ -22,7 +22,7 @@ const Appointment = () => {
     e.preventDefault();
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_PUBLIC_API || "http://localhost:5000"}/api/appointments`,
+        `${import.meta.env.VITE_PUBLIC_API}/api/appointments`,
         {
           method: "POST",
           headers: {

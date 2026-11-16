@@ -12,7 +12,7 @@ const ServiceDetails2 = () => {
       <div className="page-top-spacing">
       <section className="pb-[120px] bg-card">
         <div className="Container">
-          <div className="grid grid-cols-3 gap-[70px]">
+          <div className="grid grid-cols-1 gap-8 lg:gap-16 xl:grid-cols-3 xl:gap-[70px]">
             <div className="col-span-3 lg:col-span-2">
               <img decoding="async"
                 loading="lazy"
@@ -36,7 +36,7 @@ const ServiceDetails2 = () => {
                 sekitar.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
-                <div className="flex flex-col md:flex-row lg:flex-col xl:flex-row gap-5 bg-surface2 rounded-md px-6 py-7">
+                <div className="flex flex-col md:flex-row lg:flex-col xl:flex-row gap-5 bg-surface2 rounded-md px-5 py-6 sm:px-6 sm:py-7">
                   <div className="w-[72px] h-[72px] rounded-full bg-card flex justify-center items-center">
                     <img decoding="async" loading="lazy" src={serviceDetailsIcon} />
                   </div>
@@ -50,7 +50,7 @@ const ServiceDetails2 = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-col md:flex-row lg:flex-col xl:flex-row gap-5 bg-surface2 rounded-md px-6 py-7">
+                <div className="flex flex-col md:flex-row lg:flex-col xl:flex-row gap-5 bg-surface2 rounded-md px-5 py-6 sm:px-6 sm:py-7">
                   <div className="w-[72px] h-[72px] rounded-full bg-card flex justify-center items-center">
                     <img decoding="async" loading="lazy" src={serviceDetailsIcon2} />
                   </div>
