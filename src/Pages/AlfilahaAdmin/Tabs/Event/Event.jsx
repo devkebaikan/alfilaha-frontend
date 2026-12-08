@@ -66,7 +66,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = "/images/about-thumb.jpg";
+                      e.target.src = "/images/about-thumb.png";
                     }}
                   />
                   <div className="absolute top-4 left-4 bg-white/90 dark:bg-black/60 backdrop-blur-sm text-green-700 dark:text-green-300 text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm uppercase tracking-wider">

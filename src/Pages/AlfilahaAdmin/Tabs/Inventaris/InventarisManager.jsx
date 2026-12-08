@@ -3,6 +3,14 @@ import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle, FiPackage } from "r
 import InventarisForm from "./InventarisForm";
 import { adminFetch } from "../../../../adminAuth";
 
+// Map kondisi dari DB (lowercase) ke label display
+const KONDISI_DB_TO_DISPLAY = {
+  baik: "Baik",
+  "rusak ringan": "Rusak Ringan",
+  "rusak berat": "Rusak Berat",
+  hilang: "Hilang",
+};
+
 const InventarisManager = () => {
   const [inventaris, setInventaris] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,7 +35,8 @@ const InventarisManager = () => {
         `${import.meta.env.VITE_PUBLIC_API}/api/inventaris`
       );
       if (!response.ok) {
-        throw new Error("Gagal mengambil data inventaris");
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || errData.message || `Gagal mengambil data inventaris (HTTP ${response.status})`);
       }
       const data = await response.json();
       setInventaris(Array.isArray(data) ? data : []);
@@ -63,7 +72,8 @@ const InventarisManager = () => {
         }
       );
       if (!response.ok) {
-        throw new Error("Gagal menghapus barang");
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || errData.message || `Gagal menghapus barang (HTTP ${response.status})`);
       }
       showToast("Barang berhasil dihapus!");
       fetchInventaris();
@@ -80,6 +90,7 @@ const InventarisManager = () => {
         ? `${import.meta.env.VITE_PUBLIC_API}/api/inventaris/${editingItem.id}`
         : `${import.meta.env.VITE_PUBLIC_API}/api/inventaris`;
 
+      // Kirim kondisi sebagai display label; MySQL akan match enum case-insensitif
       const response = await adminFetch(url, {
         method: editingItem ? "PUT" : "POST",
         headers: {
@@ -89,17 +100,21 @@ const InventarisManager = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Gagal menyimpan barang");
+        const errorData = await response.json().catch(() => ({}));
+        const errMsg = errorData.error || errorData.message || `Gagal menyimpan barang (HTTP ${response.status})`;
+        showToast(errMsg, "error");
+        return false;
       }
 
       showToast(`Barang berhasil ${editingItem ? "diperbarui" : "ditambahkan"}!`);
       setShowForm(false);
       setEditingItem(null);
       fetchInventaris();
+      return true;
     } catch (err) {
       console.error("Error saving inventaris:", err);
       showToast(err.message, "error");
+      return false;
     }
   };
 
@@ -114,7 +129,8 @@ const InventarisManager = () => {
       item.nama_barang?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.lokasi_simpan?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchKondisi =
-      filterKondisi === "Semua" || item.kondisi === filterKondisi;
+      filterKondisi === "Semua" ||
+      KONDISI_DB_TO_DISPLAY[String(item.kondisi || "").toLowerCase()] === filterKondisi;
     return matchSearch && matchKondisi;
   });
 
@@ -126,13 +142,14 @@ const InventarisManager = () => {
 
   // Get kondisi badge color
   const getKondisiBadge = (kondisi) => {
+    const display = KONDISI_DB_TO_DISPLAY[String(kondisi || "").toLowerCase()] || kondisi;
     const colors = {
       'Baik': 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300',
       'Rusak Ringan': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-300',
       'Rusak Berat': 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
       'Hilang': 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300',
     };
-    return colors[kondisi] || colors['Baik'];
+    return colors[display] || colors['Baik'];
   };
 
   if (showForm) {
@@ -141,6 +158,7 @@ const InventarisManager = () => {
         initialData={editingItem}
         onSubmit={handleFormSubmit}
         onCancel={handleFormCancel}
+        showToast={showToast}
       />
     );
   }
@@ -270,7 +288,7 @@ const InventarisManager = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getKondisiBadge(item.kondisi)}`}>
-                        {item.kondisi}
+                        {KONDISI_DB_TO_DISPLAY[String(item.kondisi || "").toLowerCase()] || item.kondisi}
                       </span>
                     </td>
                     <td className="px-6 py-4">

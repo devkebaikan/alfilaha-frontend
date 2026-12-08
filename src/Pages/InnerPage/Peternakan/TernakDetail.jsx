@@ -761,7 +761,7 @@ const TernakDetail = () => {
                 src={zoomFoto}
                 alt="Foto perawatan"
                 className="max-h-[80vh] w-full object-contain rounded-2xl"
-              />
+               loading="lazy" decoding="async" />
               <button
                 type="button"
                 onClick={() => setZoomFoto(null)}

@@ -276,7 +276,7 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
                     src={gambarPreview}
                     alt="Preview"
                     className="w-full h-full object-cover"
-                  />
+                   loading="lazy" decoding="async" />
                   <button
                     type="button"
                     onClick={() => {
@@ -343,7 +343,7 @@ const DonasiForm = ({ initialData, onSubmit, onCancel }) => {
                       src={mitraLogoPreview}
                       alt="Logo Preview"
                       className="w-full h-full object-contain"
-                    />
+                     loading="lazy" decoding="async" />
                     <button
                       type="button"
                       onClick={() => {

@@ -18,6 +18,16 @@ import {
   FiXCircle,
 } from "react-icons/fi";
 import { FaMosque } from "react-icons/fa";
+import { isProgramClosed } from "../../../utils/programStatus.js";
+
+const DEFAULT_PROGRAM_IMAGE =
+  "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80";
+
+const fallbackProgramImage = (event) => {
+  if (event.currentTarget.src !== DEFAULT_PROGRAM_IMAGE) {
+    event.currentTarget.src = DEFAULT_PROGRAM_IMAGE;
+  }
+};
 
 const StatusPendaftaran = () => {
   const navigate = useNavigate();
@@ -65,7 +75,9 @@ const StatusPendaftaran = () => {
         );
         if (response.ok) {
           const data = await response.json();
-          const activePrograms = data.filter((p) => p.status === "aktif");
+          const activePrograms = Array.isArray(data)
+            ? data.filter((p) => !isProgramClosed(p))
+            : [];
           setPrograms(activePrograms);
         }
       } catch (error) {
@@ -500,8 +512,9 @@ const StatusPendaftaran = () => {
                           src={
                             prog.poster
                               ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${prog.poster}`
-                              : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80"
+                              : DEFAULT_PROGRAM_IMAGE
                           }
+                          onError={fallbackProgramImage}
                           alt={prog.judul}
                           className="w-full h-full object-cover"
                         />

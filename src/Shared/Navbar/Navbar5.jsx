@@ -333,7 +333,7 @@ const Navbar5 = () => {
                       <div className="px-5 group hover:bg-PrimaryColor-0">
                         <li className="hover:ml-3 duration-300">
                           <Link
-                            to="/https://beramalbersama.com/home"
+                            to="/donasi"
                             className="py-2 block"
                           >
                             Donations

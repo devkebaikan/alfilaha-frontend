@@ -445,7 +445,7 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
                     src={`${API_BASE}/uploads/${editingFoto?.image_url}`}
                     alt="Gambar saat ini"
                     className="w-20 h-20 rounded-lg object-cover flex-shrink-0 border border-line"
-                  />
+                   loading="lazy" decoding="async" />
                   <div className="text-sm">
                     <p className="font-bold text-ink">Gambar saat ini</p>
                     <p className="text-muted">
@@ -460,7 +460,7 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
                     src={imagePreview}
                     alt="Pratinjau gambar baru"
                     className="absolute inset-0 w-full h-full object-cover"
-                  />
+                   loading="lazy" decoding="async" />
                 ) : (
                   <>
                     <div className="w-14 h-14 bg-card rounded-full flex items-center justify-center text-[#16804B] dark:text-[#4ADE80] shadow-sm mb-3 group-hover:scale-110 transition-transform">

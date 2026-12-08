@@ -338,7 +338,9 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
               onClick={(e) => e.stopPropagation()}
             >
               <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl shadow-2xl bg-black/70 flex items-center justify-center">
-                <img decoding="async"
+                <img
+                  decoding="async"
+                  loading="lazy"
                   src={
                     filteredGaleri[selectedImageIndex].isLocal
                       ? filteredGaleri[selectedImageIndex].image_url

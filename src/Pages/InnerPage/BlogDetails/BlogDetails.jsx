@@ -75,7 +75,7 @@ const BlogDetails = () => {
       <section className="page-top-spacing pb-16 sm:pb-20 lg:pb-28">
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 min-w-0">
               <div className="border border-line rounded-md overflow-hidden">
                 <div className="relative">
                   <img decoding="async"
@@ -93,7 +93,7 @@ const BlogDetails = () => {
                   </h6>
                 </div>
                 <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-                  <h2 className="font-AlbertSans font-bold text-left text-lg sm:text-2xl 2xl:text-3xl text-HeadingColor-0 mt-4 sm:mt-6 mb-4 sm:mb-6">
+                  <h2 className="font-AlbertSans font-bold text-left text-[clamp(1.5rem,1.2rem+2vw,2.25rem)] leading-[1.2] text-HeadingColor-0 mt-4 sm:mt-6 mb-4 sm:mb-6">
                     {blog.title}
                   </h2>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 mb-5 sm:mb-7 border-b border-BorderColor1-0 pb-4 sm:pb-7">
@@ -109,7 +109,7 @@ const BlogDetails = () => {
 
                   {/* KONTEN RICH TEXT EDITOR DIRENDER DI SINI */}
                   <div
-                    className="font-AlbertSans font-light text-TextColor-0 prose prose-lg max-w-none text-left prose-p:leading-relaxed prose-p:overflow-wrap-anywhere"
+                    className="blog-content font-AlbertSans font-light text-TextColor-0 prose prose-lg max-w-none text-left prose-p:leading-relaxed prose-p:overflow-wrap-anywhere"
                     dangerouslySetInnerHTML={{
                       __html:
                         blog.content ||

@@ -236,7 +236,7 @@ const DonasiManager = () => {
                   src={item.gambar_url ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${item.gambar_url}` : "/images/donation-4.png"}
                   alt={item.judul}
                   className="w-full h-full object-cover"
-                />
+                 loading="lazy" decoding="async" />
                 <div className="absolute top-2 right-2">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -267,7 +267,7 @@ const DonasiManager = () => {
                         src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${item.mitra_logo_url}`}
                         alt={item.mitra_nama}
                         className="w-8 h-8 object-contain rounded"
-                      />
+                       loading="lazy" decoding="async" />
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-TextColor-0 opacity-70">Mitra</p>

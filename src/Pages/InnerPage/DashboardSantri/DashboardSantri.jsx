@@ -11,6 +11,7 @@ import {
 import { kc } from "../../../Shared/kategoriWarna";
 import ModalBukti from "../../../Shared/ModalBukti/ModalBukti";
 import { AKSI_LABEL, parseTanamanInfo, parseTernakInfo } from "../../../Shared/tugasInfo";
+import { useAuth } from "../../../Context/AuthContext.jsx";
 
 const API = import.meta.env.VITE_PUBLIC_API;
 
@@ -644,12 +645,9 @@ const DashboardSantri = () => {
   const navigate = useNavigate();
 
   /* ── Auth ── */
-  const token = localStorage.getItem("santri_token");
-  let userData = null;
-  try {
-    const s = localStorage.getItem("santri_data");
-    if (s) userData = JSON.parse(s);
-  } catch (_) {}
+  // Pakai context, bukan localStorage mentah: jika storage gagal ditulis,
+  // sesi tetap ada di state dan pengguna tidak "kepental" ke halaman login.
+  const { santriToken: token, santri: userData, logoutSantri } = useAuth();
 
   useEffect(() => {
     if (!token) navigate("/login-santri", { replace: true });
@@ -798,8 +796,7 @@ const DashboardSantri = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("santri_token");
-    localStorage.removeItem("santri_data");
+    logoutSantri();
     navigate("/");
   };
 

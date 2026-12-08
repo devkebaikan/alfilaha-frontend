@@ -138,7 +138,7 @@ const Navbar = () => {
         },
         {
           keywords: ["donasi", "sumbangan"],
-          path: "https://beramalbersama.com/home",
+          path: "/donasi",
         },
         { keywords: ["blog", "artikel", "berita", "news"], path: "/blog_grid" },
         { keywords: ["admin", "dashboard", "panel"], path: "/admin" },
@@ -534,7 +534,7 @@ const Navbar = () => {
                       Pendaftaran
                     </Link>
                     <Link
-                      to={"/https://beramalbersama.com/home"}
+                      to={"/donasi"}
                       className="whitespace-nowrap px-[18px] 2xl:px-5 py-2.5 bg-[#0d806a] hover:bg-[#0a6658] text-white rounded-full text-[13px] 2xl:text-sm font-bold transition-all duration-150 shadow-lg active:scale-95 hover:shadow-md"
                     >
                       Donasi
@@ -750,7 +750,7 @@ const Navbar = () => {
                   Pendaftaran
                 </Link>
                 <Link
-                  to={"/https://beramalbersama.com/home"}
+                  to={"/donasi"}
                   className="flex justify-center w-full py-3.5 bg-[#0d806a] hover:bg-[#0a6658] text-white rounded-full font-bold transition-all duration-150 shadow-lg hover:-translate-y-0.5 active:scale-[0.995] hover:shadow-md"
                 >
                   Donasi

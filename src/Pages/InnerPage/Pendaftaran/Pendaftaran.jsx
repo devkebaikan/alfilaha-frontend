@@ -19,6 +19,7 @@ import {
   FiInfo,
 } from "react-icons/fi";
 import { useAuth } from "../../../Context/AuthContext.jsx";
+import { isProgramClosed } from "../../../utils/programStatus.js";
 
 const steps = [
   { id: 1, title: "Pilih Program", short: "Program" },
@@ -27,9 +28,53 @@ const steps = [
   { id: 4, title: "Konfirmasi", short: "Konfirmasi" },
 ];
 
+const DEFAULT_PROGRAM_IMAGE =
+  "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+
+const programImage = (poster) =>
+  poster ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${poster}` : DEFAULT_PROGRAM_IMAGE;
+
+const fallbackProgramImage = (event) => {
+  if (event.currentTarget.src !== DEFAULT_PROGRAM_IMAGE) {
+    event.currentTarget.src = DEFAULT_PROGRAM_IMAGE;
+  }
+};
+
 const truncateText = (text, max = 60) => {
   if (!text) return "";
   return text.length > max ? text.slice(0, max) + "…" : text;
+};
+
+const emptyForm = {
+  program_id: "",
+  nama: "",
+  tempat_lahir: "",
+  tanggal_lahir: "",
+  jenis_kelamin: "",
+  alamat: "",
+  no_wa: "",
+  email: "",
+  username: "",
+  password: "",
+  confirm_password: "",
+  terms1: false,
+  terms2: false,
+};
+
+// Draft dibaca sekali saat init. Memakai effect terpisah untuk load + save
+// membuat draft tertimpa state awal saat React StrictMode menjalankan effect
+// dua kali di mode dev, sehingga data yang sudah diisi hilang sebelum dipakai.
+const loadDraft = () => {
+  try {
+    const draft = localStorage.getItem("pendaftaran_draft");
+    if (!draft) return emptyForm;
+    const parsed = JSON.parse(draft);
+    const { password, confirm_password, ...safeDraft } = parsed || {};
+    return { ...emptyForm, ...safeDraft };
+  } catch (error) {
+    console.error("Failed to parse draft", error);
+    return emptyForm;
+  }
 };
 
 const Pendaftaran = () => {
@@ -47,21 +92,7 @@ const Pendaftaran = () => {
   const [programs, setPrograms] = useState([]);
   const [loadingPrograms, setLoadingPrograms] = useState(true);
 
-  const [formData, setFormData] = useState({
-    program_id: "",
-    nama: "",
-    tempat_lahir: "",
-    tanggal_lahir: "",
-    jenis_kelamin: "",
-    alamat: "",
-    no_wa: "",
-    email: "",
-    username: "",
-    password: "",
-    confirm_password: "",
-    terms1: false,
-    terms2: false,
-  });
+  const [formData, setFormData] = useState(loadDraft);
 
   useEffect(() => {
     const fetchPrograms = async () => {
@@ -85,29 +116,38 @@ const Pendaftaran = () => {
     fetchPrograms();
   }, []);
 
-  // Load Draft from LocalStorage
-  useEffect(() => {
-    const draft = localStorage.getItem("pendaftaran_draft");
-    if (draft) {
-      try {
-        const parsedDraft = JSON.parse(draft);
-        // Dont load passwords for security
-        delete parsedDraft.password;
-        delete parsedDraft.confirm_password;
-        setFormData((prev) => ({ ...prev, ...parsedDraft }));
-      } catch (e) {
-        console.error("Failed to parse draft", e);
-      }
-    }
-  }, []);
-
-  // Save Draft to LocalStorage whenever formData changes (except passwords)
+  // Save Draft to LocalStorage whenever formData changes (except passwords).
+  // Gagal menulis (quota penuh/private mode) tidak boleh melempar error ke
+  // React Router — nanti halaman berubah menjadi 404 saat pengguna mengetik.
+  // Data tetap ada di state form, jadi proses pendaftaran bisa dilanjutkan.
   useEffect(() => {
     const draft = { ...formData };
     delete draft.password;
     delete draft.confirm_password;
-    localStorage.setItem("pendaftaran_draft", JSON.stringify(draft));
+    try {
+      localStorage.setItem("pendaftaran_draft", JSON.stringify(draft));
+    } catch (error) {
+      console.warn("Gagal menyimpan draft pendaftaran:", error);
+    }
   }, [formData]);
+
+  // Draft boleh menyimpan program yang sudah lewat batas akhir. Setelah data
+  // program dimuat, pilihan itu dikosongkan. Jangan memaksa pindah ke tahap 1
+  // saat pengguna sedang mengisi tahap berikutnya — validasi di handleNext
+  // yang akan mengarahkan kembali jika program tidak valid.
+  useEffect(() => {
+    if (loadingPrograms || !formData.program_id || currentStep !== 1) return;
+    const chosen = programs.find(
+      (p) =>
+        p.id === formData.program_id || p.id === Number(formData.program_id),
+    );
+    if (!chosen || isProgramClosed(chosen)) {
+      setFormData((prev) => ({ ...prev, program_id: "" }));
+      setErrorMsg(
+        "Program pendaftaran yang tersimpan sudah ditutup. Silakan pilih program lain.",
+      );
+    }
+  }, [programs, loadingPrograms, formData.program_id, currentStep]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -133,12 +173,21 @@ const Pendaftaran = () => {
     return { label: "Sedang", color: "bg-blue-500", width: "w-3/4" };
   };
 
+  const getValidProgram = () =>
+    programs.find(
+      (p) =>
+        p.id === formData.program_id || p.id === Number(formData.program_id),
+    );
+
   const validateStep = (step) => {
     const errors = {};
 
     if (step === 1) {
-      if (!formData.program_id)
-        errors.program_id = "Silakan pilih salah satu program pendaftaran.";
+      const chosen = getValidProgram();
+      if (!formData.program_id || !chosen || isProgramClosed(chosen)) {
+        errors.program_id =
+          "Silakan pilih program pendaftaran yang masih dibuka.";
+      }
     } else if (step === 2) {
       if (!formData.nama) errors.nama = "Nama lengkap wajib diisi.";
       if (!formData.tempat_lahir)
@@ -157,7 +206,7 @@ const Pendaftaran = () => {
         formData.email &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
       ) {
-        errors.email = "Format email tidak dalif .";
+        errors.email = "Format email tidak valid.";
       }
     } else if (step === 3) {
       if (!formData.username) {
@@ -186,6 +235,16 @@ const Pendaftaran = () => {
   };
 
   const handleNext = () => {
+    const chosen = getValidProgram();
+    if (!chosen || isProgramClosed(chosen)) {
+      setCurrentStep(1);
+      setFieldErrors({
+        program_id: "Silakan pilih program pendaftaran yang masih dibuka.",
+      });
+      setErrorMsg("Program pendaftaran belum dipilih atau sudah ditutup.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -199,6 +258,15 @@ const Pendaftaran = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const chosen = getValidProgram();
+    if (!chosen || isProgramClosed(chosen)) {
+      setCurrentStep(1);
+      setFieldErrors({
+        program_id:
+          "Program pendaftaran sudah ditutup. Silakan pilih program lain.",
+      });
+      return;
+    }
     if (!validateStep(4)) return;
 
     setIsSubmitting(true);
@@ -213,15 +281,31 @@ const Pendaftaran = () => {
         },
       );
 
-      const data = await response.json();
+      // Jangan sampai response yang bukan JSON membuat error parse dan
+      // salah dilaporkan sebagai "Koneksi ke server gagal".
+      const teks = await response.text();
+      let data = {};
+      try {
+        data = teks ? JSON.parse(teks) : {};
+      } catch (_) {
+        data = { message: teks?.slice(0, 200) };
+      }
 
       if (response.ok) {
         // Simpan sesi via satu context autentikasi agar header langsung tampil benar
         simpanLoginSantri(data.token, data.user);
-        localStorage.removeItem("pendaftaran_draft"); // Clear draft on success
+        try {
+          localStorage.removeItem("pendaftaran_draft"); // Clear draft on success
+        } catch (error) {
+          console.warn("Gagal membersihkan draft pendaftaran:", error);
+        }
         setShowSuccessModal(true);
       } else {
-        setErrorMsg(data.message || "Terjadi kesalahan sistem");
+        setErrorMsg(
+          data.message ||
+            data.error ||
+            `Terjadi kesalahan sistem (${response.status})`,
+        );
       }
     } catch (error) {
       console.error("Error submitting pendaftaran:", error);
@@ -399,7 +483,7 @@ const Pendaftaran = () => {
                       </div>
                     ) : (
                       programs.map((program) => {
-                        const isClosed = program.status === "non_aktif";
+                        const isClosed = isProgramClosed(program);
                         const isSelected =
                           formData.program_id === program.id ||
                           formData.program_id === String(program.id);
@@ -430,11 +514,8 @@ const Pendaftaran = () => {
                             `}>
                               <div className="h-32 w-full bg-gray-200 dark:bg-gray-700 relative flex-shrink-0">
                                 <img loading="lazy" decoding="async"
-                                  src={
-                                    program.poster
-                                      ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${program.poster}`
-                                      : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                                  }
+                                  src={programImage(program.poster)}
+                                  onError={fallbackProgramImage}
                                   alt={program.judul}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
@@ -1075,11 +1156,8 @@ const Pendaftaran = () => {
               <div className="flex gap-4 items-start mb-6">
                 <div className="w-24 h-24 bg-surface2 rounded-xl overflow-hidden shrink-0 border border-line">
                   <img loading="lazy" decoding="async"
-                    src={
-                      selectedProgramDetail.poster
-                        ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${selectedProgramDetail.poster}`
-                        : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                    }
+                    src={programImage(selectedProgramDetail.poster)}
+                    onError={fallbackProgramImage}
                     alt={selectedProgramDetail.nama}
                     className="w-full h-full object-cover"
                   />
@@ -1149,7 +1227,7 @@ const Pendaftaran = () => {
               </button>
               <button
                 onClick={() => {
-                  if (selectedProgramDetail.status !== "non_aktif") {
+                  if (!isProgramClosed(selectedProgramDetail)) {
                     handleChange({
                       target: {
                         name: "program_id",
@@ -1159,10 +1237,10 @@ const Pendaftaran = () => {
                     setSelectedProgramDetail(null);
                   }
                 }}
-                disabled={selectedProgramDetail.status === "non_aktif"}
+                disabled={isProgramClosed(selectedProgramDetail)}
                 className="px-6 py-2.5 bg-[#16804B] hover:bg-[#14532D] disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all shadow-md flex items-center gap-2"
               >
-                {selectedProgramDetail.status === "non_aktif"
+                {isProgramClosed(selectedProgramDetail)
                   ? "Pendaftaran Ditutup"
                   : "Pilih & Daftar Sekarang"}
               </button>

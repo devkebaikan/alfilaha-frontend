@@ -21,6 +21,7 @@ import "react-quill/dist/quill.snow.css";
 import { getAdminHeaders } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 import ActionMenu from "../../../../Shared/ActionMenu";
+import { getStatusProgram } from "../../../../utils/programStatus.js";
 
 const PendaftaranManager = () => {
   const notif = useNotifikasi();
@@ -130,6 +131,7 @@ const PendaftaranManager = () => {
   const handleToggleStatusProgram = async (id) => {
     const prog = programs.find((p) => p.id === id);
     if (!prog) return;
+    const status = getStatusProgram(prog);
     const newStatus = prog.status === "aktif" ? "non_aktif" : "aktif";
     try {
       const response = await fetch(
@@ -142,7 +144,15 @@ const PendaftaranManager = () => {
       );
       if (response.ok) {
         fetchPrograms();
-        notif.success(`Program "${prog?.judul_program || ""}" diubah menjadi ${newStatus === "aktif" ? "aktif" : "non-aktif"}.`);
+        if (newStatus === "aktif" && status.batasLewat) {
+          notif.warning(
+            "Batas akhir sudah lewat, ubah tanggal agar pendaftaran terbuka.",
+          );
+        } else {
+          notif.success(
+            `Program "${prog.nama || prog.judul}" diubah menjadi ${newStatus === "aktif" ? "aktif" : "non-aktif"}.`,
+          );
+        }
       } else {
         notif.error("Gagal mengubah status program.");
       }
@@ -640,7 +650,9 @@ const PendaftaranManager = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {programs.map((prog) => (
+                {programs.map((prog) => {
+                  const status = getStatusProgram(prog);
+                  return (
                   <div
                     key={prog.id}
                     className="bg-card rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] overflow-hidden group hover:shadow-xl transition-all duration-300"
@@ -691,15 +703,30 @@ const PendaftaranManager = () => {
                               )
                             : "-"}
                         </span>
+                        {status.batasLewat && (
+                          <span
+                            title="Tanggal batas akhir pendaftaran sudah berlalu"
+                            className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300"
+                          >
+                            Batas lewat
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between pt-4 border-t border-line">
                         <div className="flex items-center gap-3">
-                          <label className="relative inline-flex items-center cursor-pointer hover:opacity-80 transition-opacity">
+                          <label
+                            className="relative inline-flex items-center cursor-pointer hover:opacity-80 transition-opacity"
+                            title={
+                              status.batasLewat
+                                ? "Pendaftaran ditutup otomatis karena batas akhir sudah lewat"
+                                : undefined
+                            }
+                          >
                             <input
                               type="checkbox"
                               className="sr-only peer"
-                              checked={prog.status === "aktif"}
+                              checked={status.terbuka}
                               onChange={() =>
                                 handleToggleStatusProgram(prog.id)
                               }
@@ -707,11 +734,11 @@ const PendaftaranManager = () => {
                             <div className="w-12 h-6 bg-gray-300 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#16804B]"></div>
                           </label>
                           <span
-                            className={`text-sm font-bold ${prog.status === "aktif" ? "text-[#16804B] dark:text-[#4ADE80]" : "text-muted"}`}
+                            className={`text-sm font-bold ${status.terbuka ? "text-[#16804B] dark:text-[#4ADE80]" : "text-muted"}`}
                           >
-                            {prog.status === "aktif"
-                              ? "Status: Aktif"
-                              : "Non-Aktif"}
+                            {status.label === "Non-Aktif"
+                              ? status.label
+                              : `Status: ${status.label}`}
                           </span>
                         </div>
 
@@ -743,7 +770,8 @@ const PendaftaranManager = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

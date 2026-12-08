@@ -1075,7 +1075,7 @@ const KelasDetail = () => {
                     src={sakitFotoPreview}
                     alt="Bukti sakit"
                     className="w-full h-44 object-cover"
-                  />
+                   loading="lazy" decoding="async" />
                   <button
                     onClick={() => {
                       setSakitFoto(null);

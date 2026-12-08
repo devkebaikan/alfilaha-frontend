@@ -54,7 +54,7 @@ const Donate = () => {
                 </button>
               </li>
             </ul>
-            <Link to={"/https://beramalbersama.com/home"}>
+            <Link to={"/donasi"}>
               <button className="primary-btn3">
                 {`Donate Now`}
                 <FaAnglesRight />
@@ -69,7 +69,7 @@ const Donate = () => {
               <h2 className="font-AlbertSans font-bold text-3xl sm:text-4xl lg:text-3xl xl:text-4xl text-white mt-2 mb-9">
                 Donate <br /> Manifesto 2024
               </h2>
-              <Link to={"/https://beramalbersama.com/home"}>
+              <Link to={"/donasi"}>
                 <button className="primary-btn3">
                   {`Donate Now`}
                   <FaAnglesRight />

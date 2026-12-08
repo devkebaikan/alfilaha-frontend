@@ -20,16 +20,32 @@ const bacaSantriDariStorage = () => {
   }
 };
 
+const bacaTokenDariStorage = () => {
+  try {
+    return localStorage.getItem("santri_token");
+  } catch (_) {
+    return null;
+  }
+};
+
+// Storage bisa gagal (quota penuh/private mode). Jangan sampai kegagalan
+// menyimpan sesi membuat pendaftaran yang sudah berhasil dianggap gagal.
+const simpanKeStorage = (kunci, nilai) => {
+  try {
+    localStorage.setItem(kunci, nilai);
+  } catch (error) {
+    console.warn(`Gagal menyimpan ${kunci}:`, error);
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [santriToken, setSantriToken] = useState(() =>
-    localStorage.getItem("santri_token"),
-  );
+  const [santriToken, setSantriToken] = useState(bacaTokenDariStorage);
   const [santri, setSantri] = useState(bacaSantriDariStorage);
 
   // Simpan identitas santri ke state + localStorage (satu sumber kebenaran)
   const simpanLoginSantri = useCallback((token, user) => {
     if (token) {
-      localStorage.setItem("santri_token", token);
+      simpanKeStorage("santri_token", token);
       setSantriToken(token);
     }
     if (user) {
@@ -41,15 +57,19 @@ export const AuthProvider = ({ children }) => {
         status: user.status || user.status_pendaftaran,
         status_pendaftaran: user.status_pendaftaran || user.status,
       };
-      localStorage.setItem("santri_data", JSON.stringify(data));
+      simpanKeStorage("santri_data", JSON.stringify(data));
       setSantri(data);
     }
     emitAuthChange();
   }, []);
 
   const logoutSantri = useCallback(() => {
-    localStorage.removeItem("santri_token");
-    localStorage.removeItem("santri_data");
+    try {
+      localStorage.removeItem("santri_token");
+      localStorage.removeItem("santri_data");
+    } catch (error) {
+      console.warn("Gagal menghapus sesi dari storage:", error);
+    }
     setSantriToken(null);
     setSantri(null);
     emitAuthChange();
@@ -75,7 +95,7 @@ export const AuthProvider = ({ children }) => {
           status: me.status || me.status_pendaftaran,
           status_pendaftaran: me.status_pendaftaran || me.status,
         };
-        localStorage.setItem("santri_data", JSON.stringify(data));
+        simpanKeStorage("santri_data", JSON.stringify(data));
         setSantri(data);
       })
       .catch(() => {});

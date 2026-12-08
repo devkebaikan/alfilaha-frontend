@@ -565,6 +565,8 @@ app.post("/api/pendaftaran", async (req, res, next) => {
     const existingUsers = await runQuery('SELECT id FROM pendaftar_santri WHERE username = ?', [username]);
     if (existingUsers.length) return res.status(400).json({ message: 'Username sudah digunakan.' });
 
+    // Program aktif tetap ditutup otomatis jika batas akhir sudah lewat,
+    // sesuai dengan label "Pendaftaran Ditutup" di halaman publik.
     const availablePrograms = await runQuery(
       "SELECT id FROM program_pendaftaran WHERE id = ? AND status = 'aktif' AND batas_akhir >= CURDATE()",
       [programId]
@@ -1008,11 +1010,181 @@ app.get('/api/donasi/:id', (req, res) => {
   });
 });
 
+// Helper: proses logo mitra — hapus background (flood-fill dari tepi) + trim + resize + PNG transparan
+async function prosesLogoMitra(inputPath) {
+  const cleanFilename = 'logo-clean-' + Date.now() + '.png';
+  const cleanPath = path.join(DIR_UPLOAD, cleanFilename);
+
+  const sharpInput = sharp(inputPath, { failOn: 'none' }).ensureAlpha();
+  const { data, info } = await sharpInput
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const { width, height, channels } = info;
+  const pxCount = width * height;
+  const alpha = new Uint8Array(pxCount);
+  const rgb = new Uint32Array(pxCount);
+
+  for (let i = 0; i < pxCount; i++) {
+    const o = i * channels;
+    alpha[i] = data[o + 3] !== undefined ? data[o + 3] : 255;
+    rgb[i] = (data[o] << 16) | (data[o + 1] << 8) | data[o + 2];
+  }
+
+  // Sample tepi 8px untuk warna dominan
+  const edgeSamples = new Map();
+  const border = Math.min(8, Math.floor(width / 2), Math.floor(height / 2));
+  const sampleEdgePixels = [];
+  for (let y = 0; y < border; y++) {
+    for (let x = 0; x < width; x += Math.max(1, Math.floor(width / 200))) {
+      sampleEdgePixels.push(y * width + x);
+      sampleEdgePixels.push((height - 1 - y) * width + x);
+    }
+  }
+  for (let x = 0; x < border; x++) {
+    for (let y = 0; y < height; y += Math.max(1, Math.floor(height / 200))) {
+      sampleEdgePixels.push(y * width + x);
+      sampleEdgePixels.push(y * width + (width - 1 - x));
+    }
+  }
+
+  for (const idx of sampleEdgePixels) {
+    if (alpha[idx] < 128) continue; // sudah transparan
+    const color = rgb[idx] & 0xFFFFFF;
+    edgeSamples.set(color, (edgeSamples.get(color) || 0) + 1);
+  }
+
+  let bgColors = new Set();
+  let totalEdge = 0;
+  for (const cnt of edgeSamples.values()) totalEdge += cnt;
+
+  if (totalEdge > 0) {
+    for (const [color, cnt] of edgeSamples) {
+      if (cnt / totalEdge > 0.03) bgColors.add(color);
+    }
+    if (bgColors.size === 0) {
+      const top = [...edgeSamples].sort((a, b) => b[1] - a[1]).slice(0, 3);
+      for (const [color] of top) bgColors.add(color);
+    }
+  } else {
+    // Tidak ada tepi terdeteksi, pakai warna corner
+    const corners = [0, width - 1, (height - 1) * width, (height - 1) * width + width - 1];
+    for (const c of corners) {
+      if (alpha[c] >= 128) bgColors.add(rgb[c] & 0xFFFFFF);
+    }
+  }
+
+  const TOLERANCE = 28;
+  const matchesBg = (color) => {
+    for (const bg of bgColors) {
+      const r = (color >> 16) & 0xFF;
+      const g = (color >> 8) & 0xFF;
+      const b = color & 0xFF;
+      const br = (bg >> 16) & 0xFF;
+      const bg2 = (bg >> 8) & 0xFF;
+      const bb = bg & 0xFF;
+      if (Math.abs(r - br) <= TOLERANCE && Math.abs(g - bg2) <= TOLERANCE && Math.abs(b - bb) <= TOLERANCE) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // Flood-fill dari semua tepi
+  const visited = new Uint8Array(pxCount);
+  const queue = [];
+  for (let x = 0; x < width; x++) {
+    queue.push(x);
+    queue.push((height - 1) * width + x);
+  }
+  for (let y = 0; y < height; y++) {
+    queue.push(y * width);
+    queue.push(y * width + width - 1);
+  }
+
+  while (queue.length > 0) {
+    const idx = queue.pop();
+    if (visited[idx]) continue;
+    visited[idx] = 1;
+    if (alpha[idx] < 128 || !matchesBg(rgb[idx] & 0xFFFFFF)) continue;
+    alpha[idx] = 0;
+    const x = idx % width;
+    const y = Math.floor(idx / width);
+    if (x > 0) queue.push(idx - 1);
+    if (x < width - 1) queue.push(idx + 1);
+    if (y > 0) queue.push(idx - width);
+    if (y < height - 1) queue.push(idx + width);
+  }
+
+  // Trim area transparan
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (alpha[y * width + x] > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  let outputSharp;
+  if (maxX >= 0 && maxY >= 0) {
+    const cropW = maxX - minX + 1;
+    const cropH = maxY - minY + 1;
+    const cropBuf = new Uint8Array(cropW * cropH * channels);
+    for (let y = 0; y < cropH; y++) {
+      for (let x = 0; x < cropW; x++) {
+        const srcIdx = ((minY + y) * width + (minX + x)) * channels;
+        const dstIdx = (y * cropW + x) * channels;
+        cropBuf[dstIdx] = data[srcIdx];
+        cropBuf[dstIdx + 1] = data[srcIdx + 1];
+        cropBuf[dstIdx + 2] = data[srcIdx + 2];
+        const flatIdx = (minY + y) * width + (minX + x);
+        cropBuf[dstIdx + 3] = alpha[flatIdx];
+      }
+    }
+    outputSharp = sharp(cropBuf, { raw: { width: cropW, height: cropH, channels } })
+      .resize({ width: 500, height: 500, fit: 'inside', withoutEnlargement: true })
+      .png({ quality: 90 });
+  } else {
+    // Seluruh gambar transparan — fallback: simpan asli
+    outputSharp = sharp(inputPath, { failOn: 'none' })
+      .resize({ width: 500, height: 500, fit: 'inside', withoutEnlargement: true })
+      .png({ quality: 90 });
+  }
+
+  await outputSharp.toFile(cleanPath);
+  return cleanFilename;
+}
+
+// POST upload-mitra-logo (admin only) - khusus proses & pratinjau logo mitra transparan
+app.post('/api/donasi/upload-mitra-logo', authenticateAdminToken, upload.single('logo'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'File logo wajib diunggah' });
+  
+  const originalFilename = req.file.filename;
+  const originalPath = req.file.path;
+  
+  try {
+    const cleanFilename = await prosesLogoMitra(originalPath);
+    
+    removeUpload(originalFilename);
+    const bagian = path.parse(originalFilename);
+    fs.unlink(path.join(DIR_UPLOAD, `${bagian.name}-thumb${bagian.ext}`), () => {});
+    
+    res.json({ filename: cleanFilename });
+  } catch (err) {
+    console.error('Gagal memproses logo mitra:', err.message);
+    res.status(500).json({ error: 'Gagal memproses logo mitra: ' + err.message });
+  }
+});
+
 // POST donasi (admin only)
 app.post('/api/donasi', authenticateAdminToken, upload.fields([
   { name: 'gambar', maxCount: 1 },
   { name: 'mitra_logo', maxCount: 1 }
-]), (req, res) => {
+]), async (req, res) => {
   const { judul, deskripsi, mitra_nama, terkumpul, target, mata_uang, link_donasi, status } = req.body;
   
   if (!judul || !String(judul).trim()) {
@@ -1026,10 +1198,24 @@ app.post('/api/donasi', authenticateAdminToken, upload.fields([
   }
   
   const gambarUrl = req.files?.gambar?.[0]?.filename || null;
-  const mitraLogoUrl = req.files?.mitra_logo?.[0]?.filename || null;
+  let mitraLogoUrl = req.files?.mitra_logo?.[0]?.filename || null;
   
   if (!gambarUrl) {
     return res.status(400).json({ error: 'Gambar utama wajib diunggah' });
+  }
+  
+  // Otomatis hapus background logo mitra (flood-fill)
+  if (mitraLogoUrl) {
+    try {
+      const originalPath = path.join(DIR_UPLOAD, mitraLogoUrl);
+      const cleanFilename = await prosesLogoMitra(originalPath);
+      removeUpload(mitraLogoUrl);
+      const bagian = path.parse(mitraLogoUrl);
+      fs.unlink(path.join(DIR_UPLOAD, `${bagian.name}-thumb${bagian.ext}`), () => {});
+      mitraLogoUrl = cleanFilename;
+    } catch (errClean) {
+      console.error('Gagal memproses logo mitra:', errClean.message);
+    }
   }
   
   const terkumpulValue = terkumpul ? parseFloat(terkumpul) : 0;
@@ -1055,7 +1241,7 @@ app.post('/api/donasi', authenticateAdminToken, upload.fields([
 app.put('/api/donasi/:id', authenticateAdminToken, upload.fields([
   { name: 'gambar', maxCount: 1 },
   { name: 'mitra_logo', maxCount: 1 }
-]), (req, res) => {
+]), async (req, res) => {
   const { judul, deskripsi, mitra_nama, terkumpul, target, mata_uang, link_donasi, status } = req.body;
   
   if (!judul || !String(judul).trim()) {
@@ -1079,33 +1265,57 @@ app.put('/api/donasi/:id', authenticateAdminToken, upload.fields([
     const oldLogo = rows[0].mitra_logo_url;
     
     const newGambar = req.files?.gambar?.[0]?.filename;
-    const newLogo = req.files?.mitra_logo?.[0]?.filename;
+    let newLogo = req.files?.mitra_logo?.[0]?.filename;
     
     const gambarUrl = newGambar || oldGambar;
     const mitraLogoUrl = newLogo || oldLogo;
     
-    const terkumpulValue = terkumpul ? parseFloat(terkumpul) : 0;
-    const mataUang = mata_uang || 'IDR';
-    const statusValue = status || 'aktif';
-    
-    db.query(
-      "UPDATE donasi SET judul = ?, deskripsi = ?, gambar_url = ?, mitra_nama = ?, mitra_logo_url = ?, terkumpul = ?, target = ?, mata_uang = ?, link_donasi = ?, status = ? WHERE id = ?",
-      [judul, deskripsi, gambarUrl, mitra_nama, mitraLogoUrl, terkumpulValue, target, mataUang, link_donasi, statusValue, req.params.id],
-      (err) => {
-        if (err) {
-          // Cleanup new uploaded files on error
-          if (newGambar) removeUpload(newGambar);
-          if (newLogo) removeUpload(newLogo);
-          return res.status(500).json({ error: err.message });
+    // Otomatis hapus background logo mitra baru
+    if (newLogo) {
+      (async () => {
+        try {
+          const originalPath = path.join(DIR_UPLOAD, newLogo);
+          const cleanFilename = await prosesLogoMitra(originalPath);
+          removeUpload(newLogo);
+          const bagian = path.parse(newLogo);
+          fs.unlink(path.join(DIR_UPLOAD, `${bagian.name}-thumb${bagian.ext}`), () => {});
+          newLogo = cleanFilename;
+          proceedUpdate(newLogo);
+        } catch (errClean) {
+          console.error('Gagal memproses logo mitra:', errClean.message);
+          proceedUpdate(newLogo);
         }
-        
-        // Cleanup old files if new ones were uploaded
-        if (newGambar && oldGambar) removeUpload(oldGambar);
-        if (newLogo && oldLogo) removeUpload(oldLogo);
-        
-        res.json({ message: 'Donasi berhasil diperbarui' });
-      }
-    );
+      })();
+    } else {
+      proceedUpdate(newLogo);
+    }
+    
+    function proceedUpdate(processedLogoUrl) {
+      const finalMitraLogoUrl = processedLogoUrl || oldLogo;
+      
+      const terkumpulValue = terkumpul ? parseFloat(terkumpul) : 0;
+      const mataUang = mata_uang || 'IDR';
+      const statusValue = status || 'aktif';
+      
+      db.query(
+        "UPDATE donasi SET judul = ?, deskripsi = ?, gambar_url = ?, mitra_nama = ?, mitra_logo_url = ?, terkumpul = ?, target = ?, mata_uang = ?, link_donasi = ?, status = ? WHERE id = ?",
+        [judul, deskripsi, gambarUrl, mitra_nama, finalMitraLogoUrl, terkumpulValue, target, mataUang, link_donasi, statusValue, req.params.id],
+        (err) => {
+          if (err) {
+            // Cleanup new uploaded files on error
+            if (newGambar) removeUpload(newGambar);
+            if (processedLogoUrl) removeUpload(processedLogoUrl);
+            return res.status(500).json({ error: err.message });
+          }
+          
+          // Cleanup old files if new ones were uploaded
+          if (newGambar && oldGambar) removeUpload(oldGambar);
+          if (processedLogoUrl && oldLogo) removeUpload(oldLogo);
+          
+          res.json({ message: 'Donasi berhasil diperbarui' });
+        }
+      );
+    }
   });
 });
 

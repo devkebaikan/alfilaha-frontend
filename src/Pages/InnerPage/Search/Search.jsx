@@ -94,8 +94,7 @@ const STATIC_PAGES = [
   },
   {
     title: "Donasi Lingkungan",
-    path: "https://beramalbersama.com/home",
-    external: true,
+    path: "/donasi",
     desc: "Berpartisipasi dalam program donasi lingkungan dan kemanusiaan",
     type: "Halaman",
   },
@@ -309,6 +308,7 @@ const Search = () => {
                               src={`${API}/uploads/${item.gambar}`}
                               alt={item.nama || "Tanaman"}
                               loading="lazy"
+                              decoding="async"
                               className="w-16 h-16 rounded-xl object-cover shrink-0"
                             />
                           )}
@@ -342,6 +342,7 @@ const Search = () => {
                               src={`${API}/uploads/${item.foto}`}
                               alt={item.nama_tampilan || item.nama || "Ternak"}
                               loading="lazy"
+                              decoding="async"
                               className="w-16 h-16 rounded-xl object-cover shrink-0"
                             />
                           )}
@@ -376,6 +377,7 @@ const Search = () => {
                               src={`${API}/uploads/${item.foto}`}
                               alt={item.nama || "Kelas"}
                               loading="lazy"
+                              decoding="async"
                               className="w-16 h-16 rounded-xl object-cover shrink-0"
                             />
                           )}

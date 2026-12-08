@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { FiArrowLeft } from "react-icons/fi";
 
-const InventarisForm = ({ initialData, onSubmit, onCancel }) => {
+const KONDISI_DB_TO_DISPLAY = {
+  baik: "Baik",
+  "rusak ringan": "Rusak Ringan",
+  "rusak berat": "Rusak Berat",
+  hilang: "Hilang",
+};
+
+const InventarisForm = ({ initialData, onSubmit, onCancel, showToast }) => {
   const [formData, setFormData] = useState({
     nama_barang: "",
     tanggal_pengadaan: "",
@@ -17,9 +24,10 @@ const InventarisForm = ({ initialData, onSubmit, onCancel }) => {
     if (initialData) {
       setFormData({
         nama_barang: initialData.nama_barang || "",
-        tanggal_pengadaan: initialData.tanggal_pengadaan || "",
+        tanggal_pengadaan: initialData.tanggal_pengadaan?.slice(0, 10) || "",
         lokasi_simpan: initialData.lokasi_simpan || "",
-        kondisi: initialData.kondisi || "Baik",
+        // Kondisi dari DB lowercase → map ke label display
+        kondisi: KONDISI_DB_TO_DISPLAY[String(initialData.kondisi || "").toLowerCase()] || "Baik",
         keterangan: initialData.keterangan || "",
       });
     }
@@ -69,7 +77,12 @@ const InventarisForm = ({ initialData, onSubmit, onCancel }) => {
     setSubmitting(true);
 
     try {
-      await onSubmit(formData);
+      const result = await onSubmit(formData);
+      if (result === false) {
+        // Simpan gagal — toast error sudah ditampilkan oleh handler parent
+      } else {
+        showToast("Barang berhasil disimpan!");
+      }
     } catch (err) {
       console.error("Error submitting form:", err);
     } finally {

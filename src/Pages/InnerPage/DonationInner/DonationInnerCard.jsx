@@ -91,7 +91,7 @@ const DonationInnerCard = ({
                 src={processedLogo}
                 alt={mitraNama}
                 className="w-10 h-10 object-contain rounded p-1"
-              />
+               loading="lazy" decoding="async" />
             )}
             <div className="min-w-0">
               <p className="text-xs text-TextColor-0 opacity-70">Mitra Galang Dana</p>

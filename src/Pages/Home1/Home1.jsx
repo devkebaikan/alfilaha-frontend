@@ -66,23 +66,26 @@ const Home1 = () => {
         <div className="absolute inset-0 z-0">
           <picture className="block w-full h-full animate-kenburns origin-center">
             <source
-              media="(min-width: 1280px)"
-              srcSet="/images/IMG_0615-1920.jpg"
-              type="image/jpeg"
+              media="(max-width: 768px)"
+              srcSet="/images/masjid-banner-800.webp"
+              type="image/webp"
+            />
+            <source
+              srcSet="/images/masjid-banner.webp"
+              type="image/webp"
             />
             <img
-              src="/images/IMG_0615.JPG"
-              srcSet="/images/IMG_0615-640.jpg 640w, /images/IMG_0615.JPG 1024w"
-              sizes="100vw"
-              width="1024"
-              height="682"
-              alt="Latar kawasan pertanian Alfilaha"
+              src="/images/masjid-banner.jpg"
+              alt="Masjid Alfilaha"
+              width="2000"
+              height="810"
               decoding="async"
               fetchPriority="high"
-              className="w-full h-full object-cover object-center"
+              loading="eager"
+              className="w-full h-full object-cover object-[center_top]"
             />
           </picture>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
         </div>
         <div className="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16 md:mt-20">
           <motion.div

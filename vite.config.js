@@ -62,7 +62,7 @@ export default defineConfig({
       webp: { quality: 80, lossless: false },
     }),
     VitePWA({
-      registerType: 'prompt', // tandai update tersedia; jangan auto-reload
+      registerType: 'autoUpdate',
       injectRegister: false, // registrasi dilakukan via useRegisterSW di UpdatePrompt
       // Service worker HANYA di build produksi. Di dev ia meng-cache modul &
       // respons /api secara agresif (StaleWhileRevalidate), sehingga perubahan
@@ -131,6 +131,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // jangan fallback ke index.html untuk endpoint API/file upload
         navigateFallbackDenylist: [/^\/api/, /^\/uploads/],
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
             // aset statis (js/css/font) — sajikan dari cache, perbarui di latar
@@ -147,7 +150,7 @@ export default defineConfig({
             options: {
               cacheName: 'images',
               expiration: {
-                maxEntries: 200,
+                maxEntries: 60,
                 maxAgeSeconds: 30 * 24 * 60 * 60, // 30 hari
               },
               cacheableResponse: { statuses: [0, 200] },

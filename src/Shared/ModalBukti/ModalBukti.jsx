@@ -217,7 +217,7 @@ const ModalBukti = ({ tugas, token, tanamanId, aksi, ternakId, aksiIds, inputAng
                 {preview ? (
                   /* Preview foto terpilih */
                   <div className="relative rounded-2xl overflow-hidden border-2 border-green-300 dark:border-green-500/40 shadow-sm">
-                    <img src={preview} alt="Preview bukti" className="w-full h-52 object-cover" />
+                    <img src={preview} alt="Preview bukti" className="w-full h-52 object-cover"  loading="lazy" decoding="async" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/60 text-white text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
                       <FiCheckCircle size={11} /> Foto dipilih — {foto?.name}

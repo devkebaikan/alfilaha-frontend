@@ -203,6 +203,8 @@ const RiwayatTimeline = ({
             src={lightbox}
             alt="Bukti perawatan"
             className="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain"
+            loading="lazy"
+            decoding="async"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

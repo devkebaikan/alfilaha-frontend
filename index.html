@@ -15,6 +15,22 @@
       content="Aplikasi Ecopesantren Alfilaha: jadwal aktivitas, tugas santri, dan informasi pondok."
     />
 
+    <!-- Preload hero banner (LCP) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/masjid-banner-800.webp"
+      media="(max-width: 768px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/masjid-banner.webp"
+      media="(min-width: 769px)"
+      fetchpriority="high"
+    />
+
     <!-- Font Albert Sans: preconnect + preload agar teks tidak menunggu CSS. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,6 +54,38 @@
     <meta name="mobile-web-app-capable" content="yes" />
 
     <title>Alfilaha - ecopesantren</title>
+
+    <!--
+      Dev only: service worker lama dari build produksi bisa meng-cache chunk
+      Vite yang sudah tidak ada lagi (404 → layar putih). Bersihkan lebih awal,
+      sebelum modul aplikasi dimuat, lalu muat ulang sekali.
+    -->
+    <script type="module">
+      (function () {
+        if (!import.meta.env.DEV || !("serviceWorker" in navigator)) return;
+        var flag = "sw_dev_dibuang";
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          var cleanup = Promise.resolve();
+          if (window.caches) {
+            cleanup = caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (key) {
+                return caches.delete(key);
+              }));
+            });
+          }
+          return cleanup.then(function () {
+            return Promise.all(regs.map(function (reg) {
+              return reg.unregister();
+            }));
+          }).then(function () {
+            if (regs.length && !sessionStorage.getItem(flag)) {
+              sessionStorage.setItem(flag, "1");
+              location.reload();
+            }
+          });
+        }).catch(function () { /* SW tidak bisa diakses — lanjutkan normal */ });
+      })();
+    </script>
 
     <!-- Terapkan tema sebelum React mount supaya tidak ada kedipan (FOUC) -->
     <script>

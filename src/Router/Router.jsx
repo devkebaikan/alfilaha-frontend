@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import Main from "../Main/Main";
 import Main2 from "../Main/Main2";
 import Main3 from "../Main/Main3";
@@ -210,8 +210,12 @@ const router = createBrowserRouter([
         element: page(ProjectDetails),
       },
       {
-        path: "/https://beramalbersama.com/home",
+        path: "/donasi",
         element: page(DonationInner),
+      },
+      {
+        path: "/donation_inner",
+        element: <Navigate to="/donasi" replace />,
       },
       {
         path: "/team_inner",

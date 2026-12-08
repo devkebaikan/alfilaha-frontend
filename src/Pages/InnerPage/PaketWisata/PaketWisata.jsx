@@ -48,6 +48,8 @@ const PaketWisata = () => {
               <img
                 src={`${import.meta.env.VITE_PUBLIC_API}/uploads/${paket.gambar}`}
                 alt={paket.nama_paket}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </div> 
@@ -191,6 +193,8 @@ const PaketWisata = () => {
                     : "/images/services-plant-4.jpg"
                 }
                 alt={selectedDetail.nama_paket}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">

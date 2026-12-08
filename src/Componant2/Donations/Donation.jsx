@@ -14,7 +14,7 @@ const DonationData = [
   {
     id: 1,
     donateImg: donateImg,
-    donateUrl: "/https://beramalbersama.com/home",
+    donateUrl: "/donasi",
     imgButton: "Donasi Sekarang",
     donateTitle: "Penggalangan Dana Penanaman Pohon 2024",
     donateDesc:
@@ -28,7 +28,7 @@ const DonationData = [
   {
     id: 2,
     donateImg: donateImg2,
-    donateUrl: "/https://beramalbersama.com/home",
+    donateUrl: "/donasi",
     imgButton: "Donasi Sekarang",
     donateTitle: "Dana Restorasi & Daur Ulang Hutan",
     donateDesc:
@@ -42,7 +42,7 @@ const DonationData = [
   {
     id: 3,
     donateImg: donateImg3,
-    donateUrl: "/https://beramalbersama.com/home",
+    donateUrl: "/donasi",
     imgButton: "Donasi Sekarang",
     donateTitle: "Pembersihan & Daur Ulang Lingkungan",
     donateDesc:
@@ -56,7 +56,7 @@ const DonationData = [
   {
     id: 4,
     donateImg: donateImg,
-    donateUrl: "/https://beramalbersama.com/home",
+    donateUrl: "/donasi",
     imgButton: "Donasi Sekarang",
     donateTitle: "Penggalangan Dana Penanaman Pohon 2024",
     donateDesc:
