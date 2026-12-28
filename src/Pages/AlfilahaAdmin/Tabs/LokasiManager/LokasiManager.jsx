@@ -133,7 +133,14 @@ const LokasiManager = () => {
 
   // Delete lokasi
   const deleteLokasi = async (id) => {
-    if (!confirm("Apakah Anda yakin ingin menghapus lokasi ini?")) return;
+    const confirmed = await notif.confirm({
+      judul: "Hapus Lokasi",
+      pesan: "Apakah Anda yakin ingin menghapus lokasi ini?",
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     setLoading(true);
     setError("");
@@ -189,7 +196,14 @@ const LokasiManager = () => {
 
   // Delete kegiatan lokasi
   const deleteKegiatan = async (kegiatanId) => {
-    if (!confirm("Apakah Anda yakin ingin menghapus kegiatan ini?")) return;
+    const confirmed = await notif.confirm({
+      judul: "Hapus Kegiatan",
+      pesan: "Apakah Anda yakin ingin menghapus kegiatan ini?",
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     setLoading(true);
     setError("");
@@ -379,7 +393,7 @@ const LokasiManager = () => {
                           e.stopPropagation();
                           openForm(lokasi);
                         }}
-                        className="p-2 hover:bg-blue-50 dark:hover:bg-blue-500/15 dark:bg-blue-500/15 rounded-lg text-blue-600 dark:text-blue-300 transition-colors"
+                        className="p-2 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 dark:bg-emerald-500/15 rounded-lg text-emerald-600 dark:text-emerald-300 transition-colors"
                       >
                         <FiEdit2 size={16} />
                       </button>
@@ -496,7 +510,7 @@ const LokasiManager = () => {
               </div>
               <button
                 onClick={() => openForm(selectedLokasi)}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold rounded-xl transition"
+                className="flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold rounded-xl transition"
               >
                 <FiEdit2 size={16} />
                 Edit

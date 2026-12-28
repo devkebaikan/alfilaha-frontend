@@ -29,23 +29,23 @@ const BlogGrid = ({ blogs, onAddClick, onEditClick, setDeleteBlogModal }) => {
   const [selectedBlog, setSelectedBlog] = useState(null);
 
   return (
-    <div className="bg-card rounded-[2rem] shadow-sm border border-line overflow-hidden animate-fade-in-up p-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="bg-card rounded-[2rem] shadow-sm border border-line overflow-hidden animate-fade-in-up p-5 sm:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-ink">Blog Grid View</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-ink">Blog Grid View</h2>
           <p className="text-sm text-muted mt-1">
             Tampilan visual grid untuk semua artikel blog.
           </p>
         </div>
         <button
           onClick={onAddClick}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center gap-2 whitespace-nowrap"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white h-11 px-5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap w-full sm:w-auto shrink-0"
         >
           + Tambah Post
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 xl:gap-8">
         {blogs.length > 0 ? (
           blogs.map((item) => (
             <div
@@ -161,7 +161,7 @@ const BlogGrid = ({ blogs, onAddClick, onEditClick, setDeleteBlogModal }) => {
                 {selectedBlog.title}
               </h4>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-sm font-bold mb-6">
-                <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 flex items-center gap-1">
+                <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
                   <FiCalendar /> {formatDate(selectedBlog.date)}
                 </span>
               </div>

@@ -37,7 +37,8 @@ const LoginSantri = () => {
       if (response.ok) {
         // Simpan sesi lewat satu context autentikasi (token + identitas)
         simpanLoginSantri(data.token, data.user);
-        console.log("Santri data saved:", data.user);
+        // Debug: data login (dimatikan sementara)
+        // console.log("Santri data saved:", data.user);
 
         // Redirect sesuai status pendaftaran
         if (

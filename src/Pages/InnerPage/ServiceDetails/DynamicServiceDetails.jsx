@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import { FaArrowRightLong, FaRegFolderOpen } from "react-icons/fa6";
 import icon from "/images/notice-icon.png";
 

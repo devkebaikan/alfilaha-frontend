@@ -2,8 +2,11 @@ import { useState, useEffect } from "react";
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiAlertCircle } from "react-icons/fi";
 import DonasiForm from "./DonasiForm";
 import { adminFetch } from "../../../../adminAuth";
+import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 
 const DonasiManager = () => {
+  const notif = useNotifikasi();
+
   const [donasi, setDonasi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -12,11 +15,26 @@ const DonasiManager = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ show: false, id: null, judul: "" });
-  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+
+  useEffect(() => {
+    if (!deleteModal.show) return;
+    const data = deleteModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Konfirmasi Hapus",
+        pesan: `Apakah Anda yakin ingin menghapus donasi "${data.judul}"? Tindakan ini tidak dapat dibatalkan.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await handleDelete(data.id);
+      else setDeleteModal({ show: false, id: null, judul: "" });
+    })();
+  }, [deleteModal.show]);
+
 
   const showToast = (message, type = "success") => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: "", type: "success" }), 3000);
+    if (type === "error") notif.error(message);
+    else notif.success(message);
   };
 
   const fetchDonasi = async () => {
@@ -143,18 +161,7 @@ const DonasiManager = () => {
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
-      {toast.show && (
-        <div
-          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${
-            toast.type === "success"
-              ? "bg-green-500 text-white"
-              : "bg-red-500 text-white"
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
+
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -224,7 +231,7 @@ const DonasiManager = () => {
 
       {/* Donation Cards Grid */}
       {!loading && !error && filteredDonasi.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {filteredDonasi.map((item) => (
             <div
               key={item.id}
@@ -298,7 +305,7 @@ const DonasiManager = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleEdit(item)}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    className="flex-1 h-10 flex items-center justify-center gap-2 px-3 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 transition-colors"
                   >
                     <FiEdit2 className="w-4 h-4" />
                     Edit
@@ -307,7 +314,7 @@ const DonasiManager = () => {
                     onClick={() =>
                       setDeleteModal({ show: true, id: item.id, judul: item.judul })
                     }
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                    className="flex-1 h-10 flex items-center justify-center gap-2 px-3 rounded-xl text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25 transition-colors"
                   >
                     <FiTrash2 className="w-4 h-4" />
                     Hapus
@@ -319,34 +326,6 @@ const DonasiManager = () => {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteModal.show && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-lg max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-HeadingColor-0 mb-4">
-              Konfirmasi Hapus
-            </h3>
-            <p className="text-TextColor-0 mb-6">
-              Apakah Anda yakin ingin menghapus donasi{" "}
-              <strong>{deleteModal.judul}</strong>? Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteModal({ show: false, id: null, judul: "" })}
-                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-HeadingColor-0 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => handleDelete(deleteModal.id)}
-                className="flex-1 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
-              >
-                Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

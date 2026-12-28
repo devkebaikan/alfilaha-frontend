@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { FaArrowRightLong } from "react-icons/fa6";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import EventCard from "./EventCard";
-import subTitleShape from "/images/sub-title-shape.png";
 
 const EventInner = () => {
   const [events, setEvents] = useState([]);

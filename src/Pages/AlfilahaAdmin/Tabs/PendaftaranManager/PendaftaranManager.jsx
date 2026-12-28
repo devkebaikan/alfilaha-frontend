@@ -18,15 +18,20 @@ import {
 } from "react-icons/fi";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { getAdminHeaders } from "../../../../adminAuth";
+import { adminFetch, getAdminHeaders } from "../../../../adminAuth";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
+import useMediaQuery from "../../../../utils/useMediaQuery";
 import ActionMenu from "../../../../Shared/ActionMenu";
 import { getStatusProgram } from "../../../../utils/programStatus.js";
+import { keTanggalInput } from "../../../../utils/tanggal";
 
 const PendaftaranManager = () => {
   const notif = useNotifikasi();
+
   const [activeTab, setActiveTab] = useState("pendaftar");
   const [menuTerbuka, setMenuTerbuka] = useState(null);
+  // Render satu layout saja (kartu < 1200px, tabel ≥ 1200px) agar menu ⋮ tidak terduplikasi
+  const layarLebar = useMediaQuery("(min-width: 1200px)");
 
   // States for Pendaftar Santri
   const [pendaftar, setPendaftar] = useState([]);
@@ -44,6 +49,21 @@ const PendaftaranManager = () => {
     id: null,
     type: null,
   });
+
+  useEffect(() => {
+    if (!deleteModal.isOpen) return;
+    const data = deleteModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Konfirmasi Hapus",
+        pesan: `Apakah Anda yakin ingin menghapus ${data.type === "pendaftar" ? "data santri" : "program pendaftaran"} ini? Tindakan ini tidak dapat dibatalkan.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await handleConfirmDelete();
+      else setDeleteModal({ isOpen: false, id: null, type: null });
+    })();
+  }, [deleteModal.isOpen]);
   const [formData, setFormData] = useState({
     judul_program: "",
     jenis: "pesantren",
@@ -61,7 +81,7 @@ const PendaftaranManager = () => {
 
   const fetchPrograms = async () => {
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `${import.meta.env.VITE_PUBLIC_API}/api/programs`,
       );
       if (response.ok) {
@@ -77,7 +97,7 @@ const PendaftaranManager = () => {
   const fetchPendaftar = async () => {
     setLoadingPendaftar(true);
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri`,
         { headers: getAdminHeaders() },
       );
@@ -96,7 +116,7 @@ const PendaftaranManager = () => {
 
   const handleUpdateStatusPendaftar = async (id, newStatus) => {
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri/${id}/status`,
         {
           method: "PUT",
@@ -134,7 +154,7 @@ const PendaftaranManager = () => {
     const status = getStatusProgram(prog);
     const newStatus = prog.status === "aktif" ? "non_aktif" : "aktif";
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `${import.meta.env.VITE_PUBLIC_API}/api/programs/${id}/status`,
         {
           method: "PUT",
@@ -153,8 +173,11 @@ const PendaftaranManager = () => {
             `Program "${prog.nama || prog.judul}" diubah menjadi ${newStatus === "aktif" ? "aktif" : "non-aktif"}.`,
           );
         }
+      } else if (response.status === 401 || response.status === 403) {
+        notif.error("Sesi login sudah berakhir. Silakan login ulang.");
       } else {
-        notif.error("Gagal mengubah status program.");
+        const data = await response.json().catch(() => ({}));
+        notif.error(data.error || "Gagal mengubah status program.");
       }
     } catch (err) {
       console.error(err);
@@ -172,7 +195,7 @@ const PendaftaranManager = () => {
 
     if (type === "pendaftar") {
       try {
-        const response = await fetch(
+        const response = await adminFetch(
           `${import.meta.env.VITE_PUBLIC_API}/api/pendaftar_santri/${id}`,
           { method: "DELETE", headers: getAdminHeaders() },
         );
@@ -188,7 +211,7 @@ const PendaftaranManager = () => {
       }
     } else if (type === "program") {
       try {
-        const response = await fetch(
+        const response = await adminFetch(
           `${import.meta.env.VITE_PUBLIC_API}/api/programs/${id}`,
           { method: "DELETE", headers: getAdminHeaders() },
         );
@@ -215,12 +238,8 @@ const PendaftaranManager = () => {
     fd.append("nama", formData.nama_program);
     fd.append("status", formData.status);
 
-    // Pastikan format tanggal_lahir atau batas_akhir YYYY-MM-DD
-    let formattedDate = formData.batas_akhir;
-    if (formattedDate && formattedDate.includes("T")) {
-      formattedDate = formattedDate.split("T")[0];
-    }
-    fd.append("batas_akhir", formattedDate);
+    // Pastikan format batas_akhir YYYY-MM-DD (tanggal lokal, bukan UTC)
+    fd.append("batas_akhir", keTanggalInput(formData.batas_akhir));
     fd.append("keterangan", formData.keterangan);
     if (formData.poster && typeof formData.poster !== "string") {
       fd.append("poster", formData.poster);
@@ -232,7 +251,7 @@ const PendaftaranManager = () => {
         : `${import.meta.env.VITE_PUBLIC_API}/api/programs`;
       const method = isEditing ? "PUT" : "POST";
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: getAdminHeaders(),
         body: fd,
@@ -264,10 +283,7 @@ const PendaftaranManager = () => {
   const handleEditProgram = (prog) => {
     setIsEditing(true);
     setEditId(prog.id);
-    let formattedDate = prog.batas_akhir;
-    if (formattedDate && formattedDate.includes("T")) {
-      formattedDate = formattedDate.split("T")[0];
-    }
+    const formattedDate = keTanggalInput(prog.batas_akhir);
     setFormData({
       judul_program: prog.judul,
       jenis: prog.jenis,
@@ -298,324 +314,305 @@ const PendaftaranManager = () => {
     (p) => p?.status_pendaftaran === "Ditolak" || p?.status_pendaftaran === "Tertolak",
   ).length;
 
+  /* ── Tampilan bersama (kartu HP & tabel) ── */
+  const labelKelamin = (p) =>
+    p?.jenis_kelamin === "L"
+      ? "Laki-Laki"
+      : p?.jenis_kelamin === "P"
+        ? "Perempuan"
+        : "Tidak Disebutkan";
+
+  const tanggalDaftar = (p) =>
+    p?.created_at
+      ? new Date(p.created_at).toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "-";
+
+  const avatarSantri = (p, ukuran) => (
+    <div
+      className={`${ukuran} shrink-0 rounded-full bg-[#16804B]/10 dark:bg-[#4ADE80]/15 text-[#14532D] dark:text-[#6EE7A0] flex items-center justify-center font-bold`}
+    >
+      {(p?.nama || "U").charAt(0).toUpperCase()}
+    </div>
+  );
+
+  // Hijau = diterima, merah = ditolak, kuning = menunggu verifikasi
+  const badgeStatus = (st, kecil = false) => {
+    const diterima = st === "Diterima";
+    const ditolak = st === "Ditolak" || st === "Tertolak";
+    const cls = diterima
+      ? "bg-[#16804B]/10 dark:bg-[#4ADE80]/15 text-[#14532D] dark:text-[#6EE7A0] border-[#16804B]/20 dark:border-[#4ADE80]/25"
+      : ditolak
+        ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30"
+        : "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30";
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full font-bold border whitespace-nowrap ${
+          kecil ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs"
+        } ${cls}`}
+      >
+        {diterima ? <FiCheck size={kecil ? 11 : 13} /> : ditolak ? <FiX size={kecil ? 11 : 13} /> : <FiClock size={kecil ? 11 : 13} />}
+        {st}
+      </span>
+    );
+  };
+
+  const menuPendaftar = (p) => (
+    <ActionMenu
+      terbuka={menuTerbuka === `pendaftar-${p.id}`}
+      onToggle={() =>
+        setMenuTerbuka((cur) =>
+          cur === `pendaftar-${p.id}` ? null : `pendaftar-${p.id}`,
+        )
+      }
+      onTutup={() => setMenuTerbuka(null)}
+      items={[
+        {
+          label: "Terima Santri",
+          icon: <FiCheck size={15} />,
+          onClick: () => handleUpdateStatusPendaftar(p.id, "Diterima"),
+        },
+        {
+          label: "Menunggu Verifikasi",
+          icon: <FiClock size={15} />,
+          onClick: () => handleUpdateStatusPendaftar(p.id, "Menunggu Verifikasi"),
+        },
+        {
+          label: "Tolak",
+          icon: <FiX size={15} />,
+          danger: true,
+          onClick: () => handleUpdateStatusPendaftar(p.id, "Ditolak"),
+        },
+        { type: "divider" },
+        {
+          label: "Hapus",
+          icon: <FiTrash2 size={15} />,
+          danger: true,
+          onClick: () => handleDeletePendaftar(p.id),
+        },
+      ]}
+    />
+  );
+
   return (
     <div className="space-y-6 animate-fade-in-up">
       {!isModalOpen && (
         <>
           {/* HEADER SECTION */}
-          <div className="bg-card rounded-2xl sm:rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] overflow-hidden">
-            <div className="bg-gradient-to-r from-[#14532D] to-[#16804B] p-6 sm:p-8 relative overflow-hidden">
-              {/* Decorative Pattern */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-card opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-              <div className="absolute bottom-0 left-0 w-40 h-40 bg-black opacity-10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
+          <div className="bg-gradient-to-r from-[#14532D] to-[#16804B] rounded-2xl sm:rounded-3xl p-5 sm:p-7 relative overflow-hidden shadow-sm">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+            <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
+              <div className="min-w-0">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  Pusat Pendaftaran
+                </h2>
+                <p className="text-green-100/90 font-medium text-sm sm:text-base mt-1">
+                  Kelola data pendaftaran santri dan program yang tersedia.
+                </p>
+              </div>
 
-              <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-                    Pusat Pendaftaran
-                  </h2>
-                  <p className="text-green-100 font-medium text-sm sm:text-base">
-                    Kelola data pendaftaran santri dan program yang tersedia.
-                  </p>
-                </div>
-
-                {/* Tabs / Segmented Control */}
-                <div className="flex bg-black/20 backdrop-blur-md p-1.5 rounded-2xl w-full md:w-auto">
+              {/* Tabs / Segmented Control */}
+              <div className="grid grid-cols-2 bg-black/20 p-1 rounded-2xl w-full md:w-auto shrink-0" role="tablist">
+                {[
+                  { id: "pendaftar", label: "Data Santri", Icon: FiUsers },
+                  { id: "program", label: "Program", Icon: FiFileText },
+                ].map(({ id, label, Icon }) => (
                   <button
-                    onClick={() => setActiveTab("pendaftar")}
-                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-[14px] font-bold transition-all duration-300 ${activeTab === "pendaftar" ? "bg-card dark:bg-[#eef4f2] text-[#14532D] shadow-lg" : "text-white/80 hover:text-[#D8E4E0] hover:bg-white/[0.06] dark:hover:bg-white/[0.06] dark:hover:text-[#C9D8D3] dark:bg-white/[0.06]"}`}
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === id}
+                    onClick={() => setActiveTab(id)}
+                    className={`flex items-center justify-center gap-2 h-11 px-4 sm:px-6 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap transition-all duration-300 ${
+                      activeTab === id
+                        ? "bg-white text-[#14532D] shadow-md"
+                        : "text-white/85 hover:text-white hover:bg-white/10"
+                    }`}
                   >
-                    <FiUsers size={18} /> Data Santri
+                    <Icon size={17} /> {label}
                   </button>
-                  <button
-                    onClick={() => setActiveTab("program")}
-                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-[14px] font-bold transition-all duration-300 ${activeTab === "program" ? "bg-card dark:bg-[#eef4f2] text-[#14532D] shadow-lg" : "text-white/80 hover:text-[#D8E4E0] hover:bg-white/[0.06] dark:hover:bg-white/[0.06] dark:hover:text-[#C9D8D3] dark:bg-white/[0.06]"}`}
-                  >
-                    <FiFileText size={18} /> Program
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
 
           {/* TAB CONTENT: PENDAFTAR */}
           {activeTab === "pendaftar" && (
-            <div className="space-y-6 animate-fade-in-up">
-              {/* STATS & TOOLBAR */}
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="lg:col-span-3 bg-card p-4 sm:p-6 rounded-2xl sm:rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] flex flex-col sm:flex-row gap-4 sm:gap-6 items-center">
-                  <div className="flex-1 w-full">
-                    <div className="relative">
-                      <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted">
-                        <FiSearch size={20} />
-                      </span>
-                      <input
-                        type="text"
-                        placeholder="Cari nama santri atau No. WA..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3.5 bg-surface2 border border-line rounded-2xl focus:bg-card focus:ring-2 focus:ring-[#16804B] focus:border-[#16804B] outline-none transition-all text-[#263238] dark:text-[#E2E8E6] font-medium"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex gap-3 w-full sm:w-auto flex-wrap">
-                    <div className="px-5 py-3 bg-surface2 dark:bg-surface2 border border-line rounded-2xl flex items-center gap-3 flex-1 sm:flex-none">
-                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-muted font-bold">
-                        <FiClock />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                          Menunggu
-                        </p>
-                        <p className="text-xl font-black leading-none text-ink">
-                          {totalMenunggu}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="px-5 py-3 bg-green-50 dark:bg-green-500/15 text-green-900 dark:text-green-300 rounded-2xl flex items-center gap-3 border border-green-200 dark:border-green-500/30 flex-1 sm:flex-none">
-                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-green-600 dark:text-green-300 font-bold">
-                        <FiCheck />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-green-600 dark:text-green-300">
-                          Diterima
-                        </p>
-                        <p className="text-xl font-black leading-none">
-                          {totalDiterima}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="px-5 py-3 bg-red-50 dark:bg-red-500/15 text-red-700 rounded-2xl flex items-center gap-3 border border-red-200 dark:border-red-500/30 flex-1 sm:flex-none">
-                      <div className="w-8 h-8 bg-card rounded-full flex items-center justify-center shadow-sm text-red-600 dark:text-red-300 font-bold">
-                        <FiX />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-300">
-                          Tertolak
-                        </p>
-                        <p className="text-xl font-black leading-none">
-                          {totalDitolak}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+            <div className="space-y-5 animate-fade-in-up">
+              {/* TOOLBAR: pencarian + ringkasan status dalam satu kartu */}
+              <div className="bg-card p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-line space-y-4">
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted">
+                    <FiSearch size={18} />
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Cari nama santri atau No. WA..."
+                    aria-label="Cari nama santri atau nomor WhatsApp"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full h-12 pl-11 pr-4 bg-surface2 border border-line rounded-2xl focus:bg-card focus:ring-2 focus:ring-[#16804B]/25 focus:border-[#16804B] outline-none transition-all text-ink placeholder:text-muted font-medium"
+                  />
                 </div>
-
-                <div className="bg-card p-4 sm:p-6 rounded-2xl sm:rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] flex flex-col justify-center items-center text-center">
-                  <p className="text-muted font-medium mb-1">
-                    Total Pendaftar
-                  </p>
-                  <h3 className="text-4xl font-black text-[#14532D] dark:text-[#6EE7A0]">
-                    {pendaftar.length}
-                  </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+                  {[
+                    { label: "Total Pendaftar", val: pendaftar.length, Icon: FiUsers, cls: "bg-[#16804B]/[0.07] dark:bg-[#4ADE80]/10 border-[#16804B]/20 dark:border-[#4ADE80]/20", ikon: "text-[#16804B] dark:text-[#4ADE80]" },
+                    { label: "Menunggu", val: totalMenunggu, Icon: FiClock, cls: "bg-surface2 border-line", ikon: "text-amber-600 dark:text-amber-300" },
+                    { label: "Diterima", val: totalDiterima, Icon: FiCheck, cls: "bg-surface2 border-line", ikon: "text-[#16804B] dark:text-[#4ADE80]" },
+                    { label: "Tertolak", val: totalDitolak, Icon: FiX, cls: "bg-surface2 border-line", ikon: "text-red-600 dark:text-red-300" },
+                  ].map(({ label, val, Icon, cls, ikon }) => (
+                    <div key={label} className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl border min-w-0 ${cls}`}>
+                      <div className={`w-9 h-9 shrink-0 rounded-xl bg-card border border-line flex items-center justify-center ${ikon}`}>
+                        <Icon size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted leading-tight">
+                          {label}
+                        </p>
+                        <p className="text-xl font-black leading-tight text-ink tabular-nums">{val}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* TABLE DATA */}
-              <div className="bg-card rounded-2xl sm:rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-[800px]">
-                    <thead>
-                      <tr className="bg-surface2 text-muted text-sm border-b border-line">
-                        <th className="py-5 px-6 font-bold w-[30%]">
-                          Profil Santri
-                        </th>
-                        <th className="py-5 px-6 font-bold">Kontak & Asal</th>
-                        <th className="py-5 px-6 font-bold">Tanggal Daftar</th>
-                        <th className="py-5 px-6 font-bold">
-                          Status Verifikasi
-                        </th>
-                        <th className="py-5 px-6 font-bold text-center">
-                          Aksi
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
-                      {loadingPendaftar ? (
-                        <tr>
-                          <td colSpan="5" className="p-12 text-center">
-                            <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#16804B]"></div>
-                            <p className="mt-2 text-muted font-medium">
-                              Memuat data pendaftar...
-                            </p>
-                          </td>
-                        </tr>
-                      ) : filteredPendaftar.length === 0 ? (
-                        <tr>
-                          <td colSpan="5" className="p-16 text-center">
-                            <div className="w-20 h-20 bg-surface2 rounded-full flex items-center justify-center mx-auto mb-4 text-muted">
-                              <FiUsers size={32} />
-                            </div>
-                            <p className="text-lg font-bold text-ink">
-                              Tidak ada data pendaftar
-                            </p>
-                            <p className="text-muted text-sm mt-1">
-                              Belum ada santri yang mendaftar atau cocok dengan
-                              pencarian.
-                            </p>
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredPendaftar.map((p) => (
-                          <tr
-                            key={p.id}
-                            onClick={() => setSelectedSantri(p)}
-                            className="group hover:bg-surface2 transition-colors cursor-pointer"
-                          >
-                            <td className="py-4 px-6">
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#DCFCE7] dark:from-[#12331F] to-green-100 dark:to-green-500/20 text-[#14532D] dark:text-[#6EE7A0] flex items-center justify-center font-bold text-lg shadow-sm border border-white">
-                                  {(p?.nama || "U").charAt(0).toUpperCase()}
-                                </div>
-                                <div>
-                                  <div className="font-bold text-[#263238] dark:text-[#E2E8E6] text-base">
-                                    {p?.nama || "Tanpa Nama"}
-                                  </div>
-                                  <div className="text-xs font-medium text-muted flex items-center gap-1 mt-0.5">
-                                    {p?.jenis_kelamin === "L" ? (
-                                      <span className="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
-                                    ) : (
-                                      <span className="w-2 h-2 rounded-full bg-pink-500 inline-block"></span>
-                                    )}
-                                    {p?.jenis_kelamin === "L"
-                                      ? "Laki-Laki"
-                                      : p?.jenis_kelamin === "P"
-                                        ? "Perempuan"
-                                        : "Tidak Disebutkan"}
-                                  </div>
-                                </div>
+              {/* DATA PENDAFTAR: kartu (<1200px) / tabel (≥1200px) */}
+              <div className="bg-card rounded-2xl sm:rounded-3xl shadow-sm border border-line overflow-hidden">
+                {loadingPendaftar ? (
+                  <div className="p-12 text-center">
+                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#16804B]"></div>
+                    <p className="mt-2 text-muted font-medium">Memuat data pendaftar...</p>
+                  </div>
+                ) : filteredPendaftar.length === 0 ? (
+                  <div className="p-12 sm:p-16 text-center">
+                    <div className="w-16 h-16 bg-surface2 border border-line rounded-2xl flex items-center justify-center mx-auto mb-4 text-muted">
+                      <FiUsers size={28} />
+                    </div>
+                    <p className="text-lg font-bold text-ink">Tidak ada data pendaftar</p>
+                    <p className="text-muted text-sm mt-1">
+                      Belum ada santri yang mendaftar atau cocok dengan pencarian.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Kartu: HP, tablet, laptop kecil */}
+                    {!layarLebar && (
+                    <ul className="xl:hidden divide-y divide-line">
+                      {filteredPendaftar.map((p) => (
+                        <li
+                          key={p.id}
+                          onClick={() => setSelectedSantri(p)}
+                          className="p-4 sm:px-5 hover:bg-surface2 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-start gap-3">
+                            {avatarSantri(p, "w-11 h-11 text-base")}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="font-bold text-ink leading-tight break-words">
+                                  {p?.nama || "Tanpa Nama"}
+                                </p>
+                                {badgeStatus(p.status_pendaftaran, true)}
                               </div>
-                            </td>
-                            <td className="py-4 px-6">
-                              <div className="font-bold text-ink text-sm">
-                                {p?.no_wa || "-"}
-                              </div>
-                              <div className="text-xs text-muted mt-1 flex items-center gap-1">
-                                <FiMapPin className="shrink-0" />{" "}
-                                <span className="truncate max-w-[150px]">
-                                  {p?.tempat_lahir || "-"}
+                              <p className="text-xs text-muted mt-0.5">{labelKelamin(p)}</p>
+                              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                                <span className="font-semibold text-ink">{p?.no_wa || "-"}</span>
+                                <span className="inline-flex items-center gap-1 min-w-0">
+                                  <FiMapPin className="shrink-0" size={12} />
+                                  <span className="truncate max-w-[140px]">{p?.tempat_lahir || "-"}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <FiCalendar size={12} /> {tanggalDaftar(p)}
                                 </span>
                               </div>
-                            </td>
-                            <td className="py-4 px-6">
-                              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface2 rounded-lg text-xs font-bold text-muted">
-                                <FiCalendar />{" "}
-                                {p?.created_at
-                                  ? new Date(p.created_at).toLocaleDateString(
-                                      "id-ID",
-                                      {
-                                        day: "2-digit",
-                                        month: "short",
-                                        year: "numeric",
-                                      },
-                                    )
-                                  : "-"}
-                              </div>
                               {p.program_judul && (
-                                <div
-                                  className="mt-2 text-[10px] font-bold text-[#16804B] dark:text-[#4ADE80] bg-[#DCFCE7] dark:bg-[#12331F] px-2 py-1 rounded w-max truncate max-w-[150px]"
+                                <p
+                                  className="mt-2 inline-block max-w-full truncate text-[11px] font-bold text-[#16804B] dark:text-[#4ADE80] bg-[#16804B]/[0.08] dark:bg-[#4ADE80]/10 px-2 py-0.5 rounded-md"
                                   title={p.program_judul}
                                 >
                                   {p.program_judul}
-                                </div>
+                                </p>
                               )}
-                            </td>
-                            <td
-                              className="py-4 px-6"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {(() => {
-                                const st = p.status_pendaftaran;
-                                const diterima = st === "Diterima";
-                                const ditolak =
-                                  st === "Ditolak" || st === "Tertolak";
-                                const cls = diterima
-                                  ? "bg-[#DCFCE7] dark:bg-[#12331F] text-[#14532D] dark:text-[#6EE7A0] border-[#16804B]/20"
-                                  : ditolak
-                                    ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30"
-                                    : "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30";
-                                return (
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border shadow-sm ${cls}`}
-                                  >
-                                    {diterima ? (
-                                      <FiCheck size={14} />
-                                    ) : ditolak ? (
-                                      <FiX size={14} />
-                                    ) : (
-                                      <FiClock size={14} />
-                                    )}
-                                    {st}
-                                  </span>
-                                );
-                              })()}
-                            </td>
-                            <td
-                              className="py-4 px-6 text-center"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="flex justify-center">
-                                <ActionMenu
-                                  terbuka={menuTerbuka === `pendaftar-${p.id}`}
-                                  onToggle={() =>
-                                    setMenuTerbuka((cur) =>
-                                      cur === `pendaftar-${p.id}`
-                                        ? null
-                                        : `pendaftar-${p.id}`,
-                                    )
-                                  }
-                                  onTutup={() => setMenuTerbuka(null)}
-                                  items={[
-                                    {
-                                      label: "Terima Santri",
-                                      icon: <FiCheck size={15} />,
-                                      onClick: () =>
-                                        handleUpdateStatusPendaftar(
-                                          p.id,
-                                          "Diterima",
-                                        ),
-                                    },
-                                    {
-                                      label: "Menunggu Verifikasi",
-                                      icon: <FiClock size={15} />,
-                                      onClick: () =>
-                                        handleUpdateStatusPendaftar(
-                                          p.id,
-                                          "Menunggu Verifikasi",
-                                        ),
-                                    },
-                                    {
-                                      label: "Tolak",
-                                      icon: <FiX size={15} />,
-                                      danger: true,
-                                      onClick: () =>
-                                        handleUpdateStatusPendaftar(
-                                          p.id,
-                                          "Ditolak",
-                                        ),
-                                    },
-                                    { type: "divider" },
-                                    {
-                                      label: "Hapus",
-                                      icon: <FiTrash2 size={15} />,
-                                      danger: true,
-                                      onClick: () =>
-                                        handleDeletePendaftar(p.id),
-                                    },
-                                  ]}
-                                />
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                            </div>
+                            <div className="shrink-0 -mr-1" onClick={(e) => e.stopPropagation()}>
+                              {menuPendaftar(p)}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    )}
 
-                {/* Pagination Footer Mock */}
-                <div className="px-6 py-4 border-t border-line bg-surface2 flex justify-between items-center text-sm text-muted">
-                  <span>Menampilkan {filteredPendaftar.length} pendaftar</span>
+                    {/* Tabel: layar lebar */}
+                    {layarLebar && (
+                    <div className="hidden xl:block overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-surface2 text-muted text-xs uppercase tracking-wider border-b border-line">
+                            <th className="py-4 px-6 font-bold w-[30%]">Profil Santri</th>
+                            <th className="py-4 px-6 font-bold">Kontak & Asal</th>
+                            <th className="py-4 px-6 font-bold">Tanggal Daftar</th>
+                            <th className="py-4 px-6 font-bold">Status Verifikasi</th>
+                            <th className="py-4 px-6 font-bold text-center">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-line">
+                          {filteredPendaftar.map((p) => (
+                            <tr
+                              key={p.id}
+                              onClick={() => setSelectedSantri(p)}
+                              className="group hover:bg-surface2 transition-colors cursor-pointer"
+                            >
+                              <td className="py-4 px-6">
+                                <div className="flex items-center gap-4">
+                                  {avatarSantri(p, "w-11 h-11 text-base")}
+                                  <div className="min-w-0">
+                                    <div className="font-bold text-ink text-[15px] truncate">
+                                      {p?.nama || "Tanpa Nama"}
+                                    </div>
+                                    <div className="text-xs font-medium text-muted mt-0.5">{labelKelamin(p)}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-4 px-6 whitespace-nowrap">
+                                <div className="font-bold text-ink text-sm">{p?.no_wa || "-"}</div>
+                                <div className="text-xs text-muted mt-1 flex items-center gap-1">
+                                  <FiMapPin className="shrink-0" />
+                                  <span className="truncate max-w-[150px]">{p?.tempat_lahir || "-"}</span>
+                                </div>
+                              </td>
+                              <td className="py-4 px-6">
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface2 border border-line rounded-lg text-xs font-bold text-muted whitespace-nowrap">
+                                  <FiCalendar /> {tanggalDaftar(p)}
+                                </div>
+                                {p.program_judul && (
+                                  <div
+                                    className="mt-2 text-[11px] font-bold text-[#16804B] dark:text-[#4ADE80] bg-[#16804B]/[0.08] dark:bg-[#4ADE80]/10 px-2 py-0.5 rounded-md w-max truncate max-w-[170px]"
+                                    title={p.program_judul}
+                                  >
+                                    {p.program_judul}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
+                                {badgeStatus(p.status_pendaftaran)}
+                              </td>
+                              <td className="py-4 px-6 text-center" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex justify-center">{menuPendaftar(p)}</div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    )}
+                  </>
+                )}
+
+                <div className="px-5 sm:px-6 py-3.5 border-t border-line bg-surface2 text-sm text-muted">
+                  Menampilkan {filteredPendaftar.length} pendaftar
                 </div>
               </div>
             </div>
@@ -624,8 +621,8 @@ const PendaftaranManager = () => {
           {/* TAB CONTENT: PROGRAM */}
           {activeTab === "program" && (
             <div className="animate-fade-in-up space-y-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-xl font-bold text-[#263238] dark:text-[#E2E8E6]">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                <h3 className="text-lg sm:text-xl font-bold text-ink">
                   Daftar Program Publik
                 </h3>
                 <button
@@ -643,19 +640,19 @@ const PendaftaranManager = () => {
                     });
                     setIsModalOpen(true);
                   }}
-                  className="bg-[#16804B] hover:bg-[#14532D] text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-green-900/20 hover:-translate-y-0.5"
+                  className="bg-[#16804B] hover:bg-[#14532D] text-white h-11 px-5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-green-900/20 hover:-translate-y-0.5"
                 >
-                  <FiPlus size={20} /> Buat Program Baru
+                  <FiPlus size={19} /> Buat Program Baru
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6">
                 {programs.map((prog) => {
                   const status = getStatusProgram(prog);
                   return (
                   <div
                     key={prog.id}
-                    className="bg-card rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5EEE8] dark:border-[#2A3530] overflow-hidden group hover:shadow-xl transition-all duration-300"
+                    className="bg-card rounded-2xl sm:rounded-3xl shadow-sm border border-line overflow-hidden group hover:shadow-lg transition-all duration-300"
                   >
                     <div className="h-32 bg-surface2 relative overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10"></div>
@@ -671,7 +668,7 @@ const PendaftaranManager = () => {
                       />
                       <div className="absolute top-4 left-4 z-20">
                         <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm ${prog.jenis === "pesantren" ? "bg-[#DCFCE7] dark:bg-[#12331F] text-[#14532D] dark:text-[#6EE7A0]" : "bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300"}`}
+                          className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm ${prog.jenis === "pesantren" ? "bg-[#DCFCE7] dark:bg-[#12331F] text-[#14532D] dark:text-[#6EE7A0]" : "bg-white/90 dark:bg-black/50 text-ink dark:text-white"}`}
                         >
                           {prog.jenis === "pesantren" ? "Pesantren" : "Event"}
                         </span>
@@ -683,12 +680,12 @@ const PendaftaranManager = () => {
                       </div>
                     </div>
 
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <p className="text-sm font-bold text-muted mb-4">
                         {prog?.nama}
                       </p>
 
-                      <div className="flex items-center gap-2 text-sm text-muted mb-6 bg-surface2 p-3 rounded-xl border border-line">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted mb-5 bg-surface2 p-3 rounded-xl border border-line">
                         <FiCalendar className="text-[#16804B] dark:text-[#4ADE80]" />
                         <span className="font-medium">Batas Akhir:</span>
                         <span className="font-bold text-ink">
@@ -1179,42 +1176,6 @@ const PendaftaranManager = () => {
         }}
       />
 
-      {/* DELETE MODAL */}
-      {deleteModal.isOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
-          <div className="bg-card rounded-[24px] p-8 max-w-md w-full shadow-2xl animate-fade-in-up text-center">
-            <div className="w-20 h-20 bg-red-50 dark:bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FiTrash2 className="w-10 h-10 text-red-500" />
-            </div>
-            <h2 className="text-2xl font-extrabold text-ink mb-2">
-              Konfirmasi Hapus
-            </h2>
-            <p className="text-muted mb-8 leading-relaxed">
-              Apakah Anda yakin ingin menghapus{" "}
-              {deleteModal.type === "pendaftar"
-                ? "data santri"
-                : "program pendaftaran"}{" "}
-              ini? Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="flex gap-4 w-full">
-              <button
-                onClick={() =>
-                  setDeleteModal({ isOpen: false, id: null, type: null })
-                }
-                className="flex-1 px-6 py-3.5 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.07] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="flex-1 px-6 py-3.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-lg hover:shadow-black/25 transition flex items-center justify-center gap-2"
-              >
-                <FiTrash2 size={18} /> Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

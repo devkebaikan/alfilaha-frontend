@@ -13,7 +13,7 @@ import {
   FiGrid,
   FiImage,
 } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
+import { Reveal } from "../../../utils/useReveal";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   KartuPerawatan,
@@ -379,9 +379,8 @@ const TanamanDetail = () => {
           </Link>
 
           {isLoggedIn && (internalUserData || santriData) && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <Reveal
+              variant="reveal-scale"
               className="bg-gradient-to-r from-surface2 to-card p-5 rounded-2xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between"
             >
               <div>
@@ -438,7 +437,7 @@ const TanamanDetail = () => {
                 <FiLogOut className="mr-2 group-hover:-translate-x-0.5 transition-transform" />
                 Logout
               </button>
-            </motion.div>
+            </Reveal>
           )}
         </div>
 
@@ -522,17 +521,9 @@ const TanamanDetail = () => {
               ))}
             </div>
 
-
             {/* Panel mode tugas — hanya muncul saat dibuka dari Dashboard Santri */}
-            <AnimatePresence>
             {canShowCareSection && taskMode && !panelTugasTersembunyi && (
-              <motion.div
-                className="mt-12 mb-6 overflow-hidden"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8, height: 0 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-              >
+              <Reveal variant="reveal-scale" className="mt-12 mb-6 overflow-hidden">
                 <div className="rounded-2xl border-2 border-green-200 dark:border-green-500/40 bg-green-50/70 dark:bg-green-500/10 p-5 shadow-sm">
                   <div className="flex items-start gap-3">
                     <div className="w-11 h-11 rounded-2xl bg-green-100 dark:bg-green-500/20 flex items-center justify-center shrink-0">
@@ -583,9 +574,8 @@ const TanamanDetail = () => {
                     <FiArrowLeft size={16} /> Kembali ke Dashboard
                   </button>
                 </div>
-              </motion.div>
+              </Reveal>
             )}
-            </AnimatePresence>
 
             {/* QR Code Section - tampil di bawah */}
             <div className="flex-1 flex flex-col justify-center pt-6 min-h-0 w-full">
@@ -783,106 +773,87 @@ const TanamanDetail = () => {
       )}
 
       {/* Modal kirim bukti tugas (mode ?tugas=) */}
-      <AnimatePresence>
-        {showTaskModal && tugas && (
-          <ModalBukti
-            tugas={tugas}
-            token={localStorage.getItem("santri_token")}
-            tanamanId={id}
-            aksi={aksiTugas[0]}
-            onClose={() => setShowTaskModal(false)}
-            onSuccess={handleTaskSuccess}
-          />
-        )}
-      </AnimatePresence>
+      {showTaskModal && tugas && (
+        <ModalBukti
+          tugas={tugas}
+          token={localStorage.getItem("santri_token")}
+          tanamanId={id}
+          aksi={aksiTugas[0]}
+          onClose={() => setShowTaskModal(false)}
+          onSuccess={handleTaskSuccess}
+        />
+      )}
 
-      <AnimatePresence>
-        {notification.isOpen && (
-          <div className="fixed top-6 left-0 right-0 z-[1000] flex justify-center pointer-events-none px-4">
-            <motion.div
-              initial={{ opacity: 0, y: -50, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -40, scale: 0.95 }}
-              transition={{ type: "spring", bounce: 0.4, duration: 0.6 }}
-              className="bg-card rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-line flex items-center p-2 pr-5 pointer-events-auto max-w-sm w-full sm:w-auto"
-            >
-              {/* Kiri: Ikon Animasi */}
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 20,
-                  delay: 0.1,
-                }}
-                className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 mr-3 shadow-sm bg-green-50 text-green-500"
+      {/* Notification Toast - native CSS transition */}
+      {notification.isOpen && (
+        <div className="fixed top-6 left-0 right-0 z-[1000] flex justify-center pointer-events-none px-4 animate-fadeIn">
+          <div className="bg-card rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-line flex items-center p-2 pr-5 pointer-events-auto max-w-sm w-full sm:w-auto transition-all duration-300 animate-fadeIn">
+            {/* Kiri: Ikon Animasi - CSS scale */}
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 mr-3 shadow-sm bg-green-50 text-green-500 animate-scaleIn">
+              <svg
+                className="w-5 h-5 animate-checkMark"
+                viewBox="0 0 50 50"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <motion.svg
-                  className="w-5 h-5"
-                  viewBox="0 0 50 50"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5"
+                <path
+                  d="M14,26 L22,33.5 L35,16"
+                  strokeDasharray="30"
+                  strokeDashoffset="30"
+                  className="animate-pathDraw"
+                />
+              </svg>
+            </div>
+
+            {/* Tengah: Teks */}
+            <div className="flex flex-col justify-center py-1">
+              <span className="text-sm font-bold text-ink leading-tight">
+                {notification.jenis === "siram"
+                  ? "Berhasil Disiram!"
+                  : notification.jenis === "panen"
+                    ? "Berhasil Dipanen!"
+                    : "Berhasil Dipupuk!"}
+              </span>
+              <span className="text-[11px] text-muted mt-0.5 font-medium">
+                {notification.jenis === "siram"
+                  ? "Tanaman segar kembali"
+                  : notification.jenis === "panen"
+                    ? "Hasil panen telah dicatat"
+                    : "Nutrisi bertambah"}{" "}
+                •{" "}
+                {notification.timestamp
+                  ? `${notification.timestamp.getHours().toString().padStart(2, "0")}:${notification.timestamp.getMinutes().toString().padStart(2, "0")} WIB`
+                  : ""}
+              </span>
+            </div>
+
+            {/* Kanan: Tombol Silang */}
+            <button
+              onClick={() =>
+                setNotification({ isOpen: false, jenis: "", timestamp: null })
+              }
+              className="ml-auto pl-6 text-muted hover:text-muted transition-colors focus:outline-none"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                >
-                  <motion.path
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2, ease: "easeOut" }}
-                    d="M14,26 L22,33.5 L35,16"
-                  />
-                </motion.svg>
-              </motion.div>
-
-              {/* Tengah: Teks */}
-              <div className="flex flex-col justify-center py-1">
-                <span className="text-sm font-bold text-ink leading-tight">
-                  {notification.jenis === "siram"
-                    ? "Berhasil Disiram!"
-                    : notification.jenis === "panen"
-                      ? "Berhasil Dipanen!"
-                      : "Berhasil Dipupuk!"}
-                </span>
-                <span className="text-[11px] text-muted mt-0.5 font-medium">
-                  {notification.jenis === "siram"
-                    ? "Tanaman segar kembali"
-                    : notification.jenis === "panen"
-                      ? "Hasil panen telah dicatat"
-                      : "Nutrisi bertambah"}{" "}
-                  •{" "}
-                  {notification.timestamp
-                    ? `${notification.timestamp.getHours().toString().padStart(2, "0")}:${notification.timestamp.getMinutes().toString().padStart(2, "0")} WIB`
-                    : ""}
-                </span>
-              </div>
-
-              {/* Kanan: Tombol Silang */}
-              <button
-                onClick={() =>
-                  setNotification({ isOpen: false, jenis: "", timestamp: null })
-                }
-                className="ml-auto pl-6 text-muted hover:text-muted transition-colors focus:outline-none"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.5"
-                    d="M6 18L18 6M6 6l12 12"
-                  ></path>
-                </svg>
-              </button>
-            </motion.div>
+                  strokeWidth="2.5"
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
+              </svg>
+            </button>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 };

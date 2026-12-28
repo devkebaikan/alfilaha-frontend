@@ -57,8 +57,8 @@ const DonationInnerCard = ({
   };
 
   return (
-    <div className="flex flex-col h-full group w-full">
-      <div className="relative z-10 overflow-hidden rounded-t-md h-[240px] sm:h-[280px] flex-shrink-0">
+    <div className="alfilaha-card rounded-2xl flex flex-col h-full group w-full">
+      <div className="relative z-10 overflow-hidden rounded-t-2xl h-[240px] sm:h-[280px] flex-shrink-0">
         <img
           decoding="async"
           loading="lazy"
@@ -66,6 +66,7 @@ const DonationInnerCard = ({
           alt={donateTitle}
           className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
         />
+        {/* Tombol "Donasi Sekarang" saat hover disembunyikan sementara.
         <a
           href={linkDonasi}
           target="_blank"
@@ -74,6 +75,7 @@ const DonationInnerCard = ({
         >
           Donasi Sekarang
         </a>
+        */}
       </div>
       <div className="px-5 sm:px-[30px] pb-6 sm:pb-8 pt-5 sm:pt-6 bg-card flex-1 flex flex-col">
         <h3 className="font-AlbertSans font-semibold text-left text-xl sm:text-2xl pb-3 text-HeadingColor-0 transition-all duration-500 group-hover:text-PrimaryColor-0 truncate">
@@ -90,7 +92,7 @@ const DonationInnerCard = ({
               <img
                 src={processedLogo}
                 alt={mitraNama}
-                className="w-10 h-10 object-contain rounded p-1"
+                className="w-10 h-10 object-contain rounded-lg p-1"
                loading="lazy" decoding="async" />
             )}
             <div className="min-w-0">

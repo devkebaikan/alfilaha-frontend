@@ -1,13 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import {
-  FiArrowLeft,
-  FiExternalLink,
-  FiInfo,
-  FiClock,
-  FiMapPin,
-} from "react-icons/fi";
-import { motion } from "framer-motion";
+import { FiArrowLeft, FiExternalLink, FiInfo, FiClock } from "react-icons/fi";
 import { optimizeImage } from "../../../utils/cloudinary";
 
 const API = import.meta.env.VITE_PUBLIC_API;
@@ -247,11 +240,8 @@ const LayananDetail = () => {
 
             {/* Kolom Kanan: Kartu Pengajuan */}
             <div className="md:w-1/2 p-6 sm:p-8 flex flex-col">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="flex flex-col h-full"
+              <div
+                className="flex flex-col h-full reveal"
               >
                 <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-500/5 dark:to-emerald-500/10 rounded-2xl border border-green-200 dark:border-green-500/20 p-6 flex-1">
                   <div className="flex items-center gap-4 mb-4">
@@ -320,7 +310,7 @@ const LayananDetail = () => {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>

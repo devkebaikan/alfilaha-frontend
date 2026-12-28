@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { FaLeaf, FaUsers, FaBalanceScale } from "react-icons/fa";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
-import subTitleShape from "/images/sub-title-shape.png";
 
 const KubusAlfilaha = () => {
   const pilarData = [
@@ -81,7 +79,7 @@ const KubusAlfilaha = () => {
                 <div
                   className={`${
                     index % 2 === 1 ? "lg:order-2" : ""
-                  } bg-card p-5 sm:p-7 lg:p-8 rounded-lg shadow-lg border border-line`}
+                  } alfilaha-card bg-card p-5 sm:p-7 lg:p-8 rounded-2xl border border-line`}
                 >
                   <div
                     className={`${pilar.color} w-20 h-20 rounded-full flex items-center justify-center text-white mb-6`}
@@ -100,7 +98,7 @@ const KubusAlfilaha = () => {
                 </div>
 
                 <div className={index % 2 === 1 ? "lg:order-1" : ""}>
-                  <div className="bg-gradient-to-br from-surface2 to-card p-5 sm:p-7 lg:p-8 rounded-lg border border-line">
+                  <div className="alfilaha-card bg-gradient-to-br from-surface2 to-card p-5 sm:p-7 lg:p-8 rounded-2xl border border-line">
                     <h3 className="font-AlbertSans font-semibold text-xl text-HeadingColor-0 mb-6">
                       Prinsip & Praktik:
                     </h3>
@@ -124,7 +122,7 @@ const KubusAlfilaha = () => {
           </div>
 
           {/* Call to Action */}
-          <div className="mt-12 sm:mt-20 text-center bg-PrimaryColor-0 text-white p-6 sm:p-9 lg:p-12 rounded-lg">
+          <div className="mt-12 sm:mt-20 text-center bg-PrimaryColor-0 text-white p-6 sm:p-9 lg:p-12 rounded-2xl">
             <h2 className="font-AlbertSans font-bold text-2xl sm:text-3xl mb-4">
               Mari Bergabung dengan Gerakan Kami
             </h2>

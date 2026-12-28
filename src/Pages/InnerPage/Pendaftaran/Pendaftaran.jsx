@@ -20,6 +20,7 @@ import {
 } from "react-icons/fi";
 import { useAuth } from "../../../Context/AuthContext.jsx";
 import { isProgramClosed } from "../../../utils/programStatus.js";
+import { hariIniLokal } from "../../../utils/tanggal";
 
 const steps = [
   { id: 1, title: "Pilih Program", short: "Program" },
@@ -315,7 +316,7 @@ const Pendaftaran = () => {
     }
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = hariIniLokal();
   const pwdStrength = getPasswordStrength(formData.password);
   const selectedProgram = programs.find(
     (p) =>
@@ -324,37 +325,70 @@ const Pendaftaran = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-surface2 to-surface pt-24 pb-20 font-sans">
-      {/* Hero Header */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8 bg-card p-8 md:p-12 rounded-[24px] shadow-[0_4px_20px_rgba(20,83,45,0.04)] border border-line relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-[#DCFCE7] dark:bg-[#14532D]/50 rounded-full blur-3xl opacity-40 translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-
-          <div className="flex-1 space-y-4 relative z-10 text-center md:text-left">
-            <span className="inline-block px-3 py-1 bg-[#DCFCE7] dark:bg-[#14532D]/50 text-[#16804B] dark:text-[#4ADE80] text-xs font-bold rounded-full mb-2">
-              Penerimaan Santri Baru
-            </span>
-            <h1 className="text-[28px] sm:text-4xl md:text-5xl font-extrabold text-ink tracking-tight leading-[1.25] px-1 sm:px-2">
-              Pendaftaran Santri Baru
-            </h1>
-            <p className="text-muted text-base md:text-lg leading-[1.8] px-1 sm:px-2">
-              Lengkapi data di bawah ini, lalu pilih program dan buat akun
-              untuk melanjutkan proses pendaftaran.
-            </p>
-
-            <div className="pt-2 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-              <Link
-                to="/login-santri"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-card border-2 border-[#16804B] text-[#16804B] dark:text-[#4ADE80] hover:bg-[#16804B] hover:text-white rounded-[14px] font-bold transition-all shadow-sm hover:shadow-lg hover:-translate-y-0.5"
-              >
-                <FiUser size={18} /> Sudah Daftar? Login Akun Santri
-              </Link>
-            </div>
-          </div>
-
+      {/* Hero pendaftaran: kartu selebar konten (sejajar formulir).
+          - ≥992px (laptop/desktop): banner lebar (2158×729).
+          - <992px (HP & tablet): banner 16:9 (1672×941) agar lebih tinggi
+            dan teks di gambar tetap terbaca.
+          Sumber & skrip olah gambar: design/banner-pendaftaran/. */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 sm:mb-8">
+        <h1 className="sr-only">Pendaftaran Santri Baru Alfilaha</h1>
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-[24px] border border-line shadow-sm bg-[#1f603e]">
+          <picture>
+            <source
+              media="(min-width: 992px)"
+              type="image/webp"
+              srcSet="/images/pendaftaran/banner-pendaftaran-lebar-1440.webp 1440w, /images/pendaftaran/banner-pendaftaran-lebar-2158.webp 2158w"
+              sizes="(min-width: 1440px) 1376px, calc(100vw - 64px)"
+            />
+            <source
+              media="(min-width: 992px)"
+              srcSet="/images/pendaftaran/banner-pendaftaran-lebar-1440.jpg 1440w, /images/pendaftaran/banner-pendaftaran-lebar-2158.jpg 2158w"
+              sizes="(min-width: 1440px) 1376px, calc(100vw - 64px)"
+            />
+            <source
+              type="image/webp"
+              srcSet="/images/pendaftaran/banner-pendaftaran-960.webp 960w, /images/pendaftaran/banner-pendaftaran-1672.webp 1672w"
+              sizes="(min-width: 576px) calc(100vw - 48px), calc(100vw - 32px)"
+            />
+            <img
+              src="/images/pendaftaran/banner-pendaftaran-960.jpg"
+              srcSet="/images/pendaftaran/banner-pendaftaran-960.jpg 960w, /images/pendaftaran/banner-pendaftaran-1672.jpg 1672w"
+              sizes="(min-width: 576px) calc(100vw - 48px), calc(100vw - 32px)"
+              alt="Pendaftaran Santri Baru Alfilaha: bergabunglah bersama kami untuk menuntut ilmu dan meraih masa depan mulia"
+              width="1672"
+              height="941"
+              decoding="async"
+              className="block w-full h-auto aspect-[1672/941] lg:aspect-[2158/729]"
+            />
+          </picture>
+          {/* Area klik tepat di atas tombol "Daftar Sekarang" yang ada di gambar
+              (posisi dalam persen; beda untuk gambar HP dan gambar lebar). */}
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("form-pendaftaran")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            aria-label="Daftar sekarang, menuju formulir pendaftaran"
+            className="absolute rounded-full transition-colors left-[66.2%] top-[58.4%] w-[25.7%] h-[10.1%] lg:left-[60.6%] lg:top-[64.3%] lg:w-[22.5%] lg:h-[13.7%] [@media(hover:hover)]:hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          />
         </div>
+
+        <p className="mt-3 sm:mt-4 flex justify-center lg:justify-end text-sm">
+          <Link
+            to="/login-santri"
+            className="inline-flex items-center gap-2 px-4 py-2 border-2 border-[#16804B] text-[#16804B] dark:text-[#4ADE80] hover:bg-[#16804B] hover:text-white rounded-xl font-bold transition-all"
+          >
+            <FiUser size={16} /> Login Akun Santri
+          </Link>
+        </p>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div
+        id="form-pendaftaran"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24"
+      >
         {errorMsg && (
           <div className="mb-8 bg-red-50 dark:bg-red-500/10 text-red-600 p-4 rounded-xl flex items-start gap-3 border border-red-100 animate-fade-in-up">
             <FiAlertCircle size={20} className="shrink-0 mt-0.5" />
@@ -376,7 +410,7 @@ const Pendaftaran = () => {
 
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* Stepper Sidebar (Desktop) / Top (Mobile) */}
-          <div className="w-full lg:w-72 shrink-0 bg-card rounded-[24px] shadow-[0_4px_20px_rgba(20,83,45,0.04)] border border-line p-6 lg:p-8 lg:sticky lg:top-32">
+          <div className="w-full lg:w-72 shrink-0 alfilaha-card bg-card rounded-[24px] border border-line p-6 lg:p-8 lg:sticky lg:top-32">
             <h3 className="font-bold text-ink mb-6 hidden lg:block">
               Tahapan Pendaftaran
             </h3>
@@ -452,7 +486,7 @@ const Pendaftaran = () => {
           </div>
 
           {/* Form Content */}
-          <div className="flex-1 w-full bg-card rounded-[24px] shadow-[0_4px_20px_rgba(20,83,45,0.04)] border border-line overflow-hidden">
+          <div className="alfilaha-card flex-1 w-full bg-card rounded-[24px] border border-line overflow-hidden">
             <div className="p-6 md:p-10">
               {/* STEP 1: PILIH PROGRAM */}
               {currentStep === 1 && (

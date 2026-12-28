@@ -4,8 +4,10 @@ import { FiPhoneCall } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import shape from "/images/appointment-shape.png";
 import shape2 from "/images/appointment-shape2.png";
+import { useNotifikasi } from "../../Context/NotifikasiContext";
 
 const Appointment = () => {
+  const notif = useNotifikasi();
   const [formData, setFormData] = useState({
     name: "",
     number: "",
@@ -33,7 +35,7 @@ const Appointment = () => {
       );
 
       if (response.ok) {
-        alert("Appointment berhasil dikirim!");
+        notif.success("Appointment berhasil dikirim!");
         setFormData({
           name: "",
           number: "",
@@ -42,11 +44,11 @@ const Appointment = () => {
           message: "",
         });
       } else {
-        alert("Gagal mengirim appointment.");
+        notif.error("Gagal mengirim appointment.");
       }
     } catch (error) {
       console.error("Error submitting appointment:", error);
-      alert("Terjadi kesalahan sistem.");
+      notif.error("Terjadi kesalahan sistem.");
     }
   };
 

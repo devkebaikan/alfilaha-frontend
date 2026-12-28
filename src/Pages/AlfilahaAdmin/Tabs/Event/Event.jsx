@@ -29,7 +29,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
 
   return (
     <div className="bg-card rounded-[2rem] shadow-sm border border-line overflow-hidden animate-fade-in-up">
-      <div className="p-8 border-b border-line flex justify-between items-center bg-card">
+      <div className="p-5 sm:p-8 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card">
         <div>
           <h2 className="text-xl font-bold text-ink">
             Daftar Event & Kegiatan
@@ -40,13 +40,13 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
         </div>
         <button
           onClick={() => onAdd()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white h-11 px-5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap w-full sm:w-auto shrink-0"
         >
           + Tambah Event
         </button>
       </div>
-      <div className="p-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="p-5 sm:p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 xl:gap-8">
           {events.length > 0 ? (
             events.map((item) => (
               <div
@@ -168,7 +168,7 @@ const Event = ({ events, onAdd, onEdit, onDelete }) => {
                 <span className="px-3 py-1 rounded-full bg-[#DCFCE7] dark:bg-[#12331F] text-[#14532D] dark:text-[#6EE7A0] border border-green-200 dark:border-green-500/30 flex items-center gap-1">
                   <FiTag /> {selectedEvent.category}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 flex items-center gap-1">
+                <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
                   <FiCalendar />{" "}
                   {selectedEvent.date &&
                   selectedEvent.date.includes("-") &&

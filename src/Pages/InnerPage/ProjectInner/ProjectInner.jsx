@@ -1,5 +1,5 @@
 import { FaArrowRightLong } from "react-icons/fa6";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import projectThumb from "/images/project-new-1.jpg";
 import projectThumb2 from "/images/project-new-2.jpg";
 import projectThumb3 from "/images/project-new-3.jpg";
@@ -8,7 +8,7 @@ import projectThumb5 from "/images/project-img5.jpg";
 import projectThumb6 from "/images/project-img6.jpg";
 import projectShape from "/images/project-shape.png";
 import projectContentShape from "/images/project-content-shape.png";
-import subTitleShape from "/images/sub-title-shape.png";
+
 import ProjectCard from "./ProjectCard";
 
 const ProjectData = [

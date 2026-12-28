@@ -2,7 +2,9 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import Footer from "../Shared/Footer/Footer";
 import Navbar from "../Shared/Navbar/Navbar";
+import BottomNav from "../Shared/Navbar/BottomNav";
 import ScrollToTop from "../Shared/ScrollToTop/ScrollToTop";
+import InstallPrompt from "../Components/PWA/InstallPrompt";
 
 const Main = () => {
   const { pathname } = useLocation();
@@ -19,11 +21,13 @@ const Main = () => {
   return (
     <>
       <Navbar />
+      <BottomNav />
       <ScrollToTop />
       <div>
         <Outlet />
       </div>
       <Footer />
+      <InstallPrompt />
     </>
   );
 };

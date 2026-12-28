@@ -19,6 +19,8 @@ import {
 } from "react-icons/fi";
 import { FaMosque } from "react-icons/fa";
 import { isProgramClosed } from "../../../utils/programStatus.js";
+import { useNotifikasi } from "../../../Context/NotifikasiContext";
+import { useAuth } from "../../../Context/AuthContext.jsx";
 
 const DEFAULT_PROGRAM_IMAGE =
   "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80";
@@ -31,9 +33,10 @@ const fallbackProgramImage = (event) => {
 
 const StatusPendaftaran = () => {
   const navigate = useNavigate();
+  const notif = useNotifikasi();
+  const { logoutSantri } = useAuth();
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [programs, setPrograms] = useState([]);
 
   useEffect(() => {
@@ -90,8 +93,19 @@ const StatusPendaftaran = () => {
   }, [navigate]);
 
   const handleConfirmLogout = () => {
-    localStorage.removeItem("santri_token");
+    // logoutSantri menghapus token + data dan memperbarui Navbar
+    logoutSantri();
     navigate("/pendaftaran");
+  };
+
+  const handleLogout = async () => {
+    const yakin = await notif.confirm({
+      judul: "Keluar",
+      pesan: "Yakin ingin keluar dari akun santri?",
+      confirmText: "Ya, Keluar",
+      tone: "danger",
+    });
+    if (yakin) handleConfirmLogout();
   };
 
   const formatDate = (dateStr) => {
@@ -245,7 +259,7 @@ const StatusPendaftaran = () => {
                   <FiCheckCircle /> Daftar Program Lain
                 </button>
                 <button
-                  onClick={() => setShowLogoutModal(true)}
+                  onClick={handleLogout}
                   className="px-5 py-3 bg-card border-2 border-line hover:border-red-200 hover:bg-red-50 text-muted hover:text-red-600 font-bold rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
                 >
                   <FiLogOut /> Keluar
@@ -555,37 +569,6 @@ const StatusPendaftaran = () => {
         </div>
       </div>
 
-      {/* LOGOUT CONFIRMATION MODAL */}
-      {showLogoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-card rounded-[24px] w-full max-w-sm p-8 text-center shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="mx-auto w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6 border-4 border-white shadow-sm ring-1 ring-red-100">
-              <FiLogOut size={32} className="ml-1" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink mb-2 tracking-tight">
-              Yakin Ingin Keluar?
-            </h3>
-            <p className="text-muted mb-8 text-sm">
-              Sesi Anda akan diakhiri. Anda perlu memasukkan username dan
-              password kembali untuk mengecek status pendaftaran.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowLogoutModal(false)}
-                className="flex-1 py-3 bg-surface2 hover:bg-gray-200 dark:bg-gray-700 text-ink font-bold rounded-xl transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleConfirmLogout}
-                className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-lg shadow-red-500/30 transition-colors"
-              >
-                Ya, Keluar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

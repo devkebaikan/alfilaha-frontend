@@ -1,17 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-const DISMISS_KEY = "pwa-install-dismissed-at";
-const DISMISS_DURASI = 7 * 24 * 60 * 60 * 1000; // tunda 7 hari setelah ditutup
+/**
+ * Membaca status pemasangan PWA.
+ *
+ * Event `beforeinstallprompt` ditangkap di src/main.jsx (sebelum React mount)
+ * dan disimpan di `window.__deferredInstallPrompt`, lalu diumumkan lewat
+ * CustomEvent `pwa-installable` / `pwa-installed`. Hook ini membaca nilai
+ * window tersebut saat mount (bila event datang lebih dulu) dan berlangganan
+ * ke CustomEvent-nya (bila event datang belakangan).
+ */
 
-const deteksiIOS = () => {
+const EVENTS = ["pwa-installable", "pwa-installed", "pwa-install-consumed"];
+
+const ambilEvent = () =>
+  typeof window === "undefined" ? null : window.__deferredInstallPrompt ?? null;
+
+let snapshot = { canInstall: false, installed: false };
+const getSnapshot = () => {
+  const canInstall = Boolean(ambilEvent());
+  const installed = typeof window !== "undefined" && window.__pwaInstalled === true;
+  if (canInstall !== snapshot.canInstall || installed !== snapshot.installed) {
+    snapshot = { canInstall, installed };
+  }
+  return snapshot;
+};
+
+const subscribe = (cb) => {
+  EVENTS.forEach((n) => window.addEventListener(n, cb));
+  return () => EVENTS.forEach((n) => window.removeEventListener(n, cb));
+};
+
+export const deteksiIOS = () => {
   if (typeof navigator === "undefined") return false;
   return (
     /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    // iPadOS 13+ mengaku sebagai Mac
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
 };
 
-const deteksiStandalone = () => {
+export const deteksiStandalone = () => {
   if (typeof window === "undefined") return false;
   return (
     window.matchMedia?.("(display-mode: standalone)").matches ||
@@ -19,89 +47,20 @@ const deteksiStandalone = () => {
   );
 };
 
-/**
- * Kelola peluang pemasangan PWA.
- * - Android/Chrome/Edge: memakai event `beforeinstallprompt`.
- * - iOS/Safari: tidak ada event tersebut, jadi kita tampilkan panduan manual.
- */
 export function useInstallPrompt() {
-  const deferred = useRef(null);
-  const [isInstallable, setIsInstallable] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [dismissed, setDismissed] = useState(true);
+  const { canInstall, installed } = useSyncExternalStore(subscribe, getSnapshot);
 
-  useEffect(() => {
-    const standalone = deteksiStandalone();
-    const ios = deteksiIOS();
-    setIsStandalone(standalone);
-    setIsIOS(ios);
-
-    let terakhir = 0;
-    try {
-      terakhir = Number(localStorage.getItem(DISMISS_KEY)) || 0;
-    } catch {
-      terakhir = 0;
-    }
-    const belumKadaluarsa = Date.now() - terakhir <= DISMISS_DURASI;
-
-    const onBeforeInstall = (e) => {
-      e.preventDefault();
-      deferred.current = e;
-      if (!standalone && !belumKadaluarsa) {
-        setIsInstallable(true);
-        setDismissed(false);
-      }
-    };
-
-    const onInstalled = () => {
-      deferred.current = null;
-      setIsInstallable(false);
-      setDismissed(true);
-      try {
-        localStorage.setItem(DISMISS_KEY, String(Date.now()));
-      } catch {
-        /* abaikan */
-      }
-    };
-
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
-
-    // iOS tidak memicu beforeinstallprompt — tampilkan panduan selama belum dipasang
-    if (ios && !standalone && !belumKadaluarsa) {
-      setIsInstallable(true);
-      setDismissed(false);
-    } else if (standalone || belumKadaluarsa) {
-      setDismissed(true);
-    }
-    if (standalone) setIsInstallable(false);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
-
+  /** Tampilkan dialog instal bawaan browser. Mengembalikan true bila diterima. */
   const promptInstall = useCallback(async () => {
-    const ev = deferred.current;
+    const ev = ambilEvent();
     if (!ev) return false;
     ev.prompt();
     const pilihan = await ev.userChoice;
-    deferred.current = null;
-    setIsInstallable(false);
-    setDismissed(true);
+    // Event hanya bisa dipakai sekali.
+    window.__deferredInstallPrompt = null;
+    window.dispatchEvent(new CustomEvent("pwa-install-consumed"));
     return pilihan?.outcome === "accepted";
   }, []);
 
-  const dismiss = useCallback(() => {
-    setDismissed(true);
-    try {
-      localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {
-      /* abaikan */
-    }
-  }, []);
-
-  return { isInstallable, isIOS, isStandalone, dismissed, promptInstall, dismiss };
+  return { canInstall, installed, promptInstall };
 }

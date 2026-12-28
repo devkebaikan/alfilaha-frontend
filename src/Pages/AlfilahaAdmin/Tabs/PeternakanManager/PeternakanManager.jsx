@@ -1,22 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  FiArrowLeft,
-  FiSave,
-  FiCamera,
-  FiUploadCloud,
-  FiTrash2,
-  FiEdit2,
-  FiPlus,
-  FiImage,
-  FiAlertTriangle,
-  FiPlusCircle,
-  FiX,
-  FiPower,
-  FiEyeOff,
-  FiDownload,
-  FiGrid,
-  FiSearch,
-} from "react-icons/fi";
+import { FiArrowLeft, FiSave, FiCamera, FiUploadCloud, FiTrash2, FiEdit2, FiPlus, FiImage, FiAlertTriangle, FiPlusCircle, FiX, FiPower, FiEyeOff, FiSearch } from "react-icons/fi";
 import { QRCodeCanvas } from "qrcode.react";
 import WebcamCapture from "../../../../Components/WebcamCapture";
 import { adminFetch, getAdminHeaders } from "../../../../adminAuth";
@@ -48,6 +31,7 @@ const warnaAksi = (nama) => ikonAksiUntuk(nama, "ternak").warna;
 
 const PeternakanManager = () => {
   const notif = useNotifikasi();
+
   const [ternakList, setTernakList] = useState([]);
   const [jenisTersedia, setJenisTersedia] = useState([]);
   const [lokasiList, setLokasiList] = useState([]);
@@ -75,6 +59,36 @@ const PeternakanManager = () => {
   const [aksiSaving, setAksiSaving] = useState(false);
   const [hapusKonfirmasi, setHapusKonfirmasi] = useState(null);
   const [hapusTernak, setHapusTernak] = useState(null);
+
+  useEffect(() => {
+    if (!hapusKonfirmasi) return;
+    const data = hapusKonfirmasi;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Aksi",
+        pesan: `Aksi "${data.label}" akan dihapus permanen. Aksi ini belum punya riwayat tercatat, jadi aman dihapus.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusAksi();
+      else setHapusKonfirmasi(null);
+    })();
+  }, [hapusKonfirmasi]);
+
+  useEffect(() => {
+    if (!hapusTernak) return;
+    const data = hapusTernak;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Data Object",
+        pesan: `Data "${data.nama_tampilan || data.jenis}" (${data.jenis}) akan dihapus permanen. Seluruh riwayat perawatan dan aktivitas terjadwalnya juga ikut terhapus.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusTernak();
+      else setHapusTernak(null);
+    })();
+  }, [hapusTernak]);
   const [hapusTernakSaving, setHapusTernakSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [form, setForm] = useState({
@@ -182,7 +196,6 @@ const PeternakanManager = () => {
     setCreatedAt(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
-
 
   const handleAdd = () => {
     resetForm();
@@ -521,43 +534,7 @@ const PeternakanManager = () => {
     },
   };
 
-  const hapusTernakModal = hapusTernak ? (
-    <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-card rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center">
-        <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-500/20 text-red-500 dark:text-red-400 flex items-center justify-center mx-auto mb-4">
-          <FiAlertTriangle size={24} />
-        </div>
-        <h3 className="text-xl font-bold text-ink mb-2">Hapus Data Object?</h3>
-        <p className="text-sm text-muted">
-          Data{" "}
-          <strong className="text-ink">
-            {hapusTernak.nama_tampilan || hapusTernak.jenis}
-          </strong>{" "}
-          ({hapusTernak.jenis}) akan dihapus permanen dan tidak bisa
-          dikembalikan. Seluruh riwayat perawatan dan aktivitas terjadwalnya
-          juga ikut terhapus.
-        </p>
-        <div className="flex items-center gap-4 mt-8">
-          <button
-            type="button"
-            onClick={() => setHapusTernak(null)}
-            className="flex-1 py-3.5 px-4 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={confirmHapusTernak}
-            disabled={hapusTernakSaving}
-            className="flex-1 py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <FiTrash2 size={16} />
-            {hapusTernakSaving ? "Menghapus..." : "Ya, Hapus"}
-          </button>
-        </div>
-      </div>
-    </div>
-  ) : null;
+
 
   if (isFormOpen) {
     return (
@@ -765,7 +742,7 @@ const PeternakanManager = () => {
                   >
                     <FiCamera size={18} /> Ambil Foto (Kamera)
                   </button>
-                  <label className="flex-1 cursor-pointer bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 py-3 px-4 rounded-xl border border-blue-200 dark:border-blue-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
+                  <label className="flex-1 cursor-pointer bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
                     <FiUploadCloud size={18} /> Pilih dari Galeri
                     <input
                       type="file"
@@ -880,13 +857,13 @@ const PeternakanManager = () => {
                     const w = warnaAksi(a.nama_aksi);
                     const wIcon = {
                       green: "bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-300",
-                      blue: "bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-300",
-                      orange: "bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-300",
+                      blue: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300",
+                      orange: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300",
                       amber: "bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300",
-                      purple: "bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-300",
+                      purple: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300",
                       red: "bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-300",
-                      teal: "bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300",
-                      lime: "bg-lime-100 dark:bg-lime-500/20 text-lime-600 dark:text-lime-300",
+                      teal: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300",
+                      lime: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300",
                     }[w] || "bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-300";
                     return (
                       <div
@@ -939,7 +916,7 @@ const PeternakanManager = () => {
                           <button
                             type="button"
                             onClick={() => openAksiEdit(a)}
-                            className="p-2.5 rounded-xl border border-line bg-surface2 text-muted hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition text-sm font-bold"
+                            className="p-2.5 rounded-xl border border-line bg-surface2 text-muted hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition text-sm font-bold"
                             title="Edit aksi"
                           >
                             <FiEdit2 size={15} />
@@ -1123,40 +1100,7 @@ const PeternakanManager = () => {
           </div>
         )}
 
-        {hapusKonfirmasi && (
-          <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-card rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center">
-              <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-500/20 text-red-500 dark:text-red-400 flex items-center justify-center mx-auto mb-4">
-                <FiAlertTriangle size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-ink mb-2">Hapus Aksi?</h3>
-              <p className="text-sm text-muted">
-                Aksi <strong className="text-ink">{hapusKonfirmasi.label}</strong>{" "}
-                akan dihapus permanen. Aksi ini belum punya riwayat tercatat,
-                jadi aman dihapus.
-              </p>
-              <div className="flex items-center gap-4 mt-8">
-                <button
-                  type="button"
-                  onClick={() => setHapusKonfirmasi(null)}
-                  className="flex-1 py-3.5 px-4 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  onClick={confirmHapusAksi}
-                  disabled={aksiSaving}
-                  className="flex-1 py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  <FiTrash2 size={16} />
-                  {aksiSaving ? "Menghapus..." : "Ya, Hapus"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-        {hapusTernakModal}
+
       </div>
     );
   }
@@ -1317,13 +1261,13 @@ const PeternakanManager = () => {
                     <div className="grid grid-cols-3 gap-2 w-full">
                       <button
                         onClick={() => handleEdit(t)}
-                        className="col-span-3 text-sm font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="col-span-3 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         Lihat Detail
                       </button>
                       <button
                         onClick={() => handleEdit(t)}
-                        className="text-xs font-bold bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 hover:bg-orange-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         Edit
                       </button>
@@ -1331,7 +1275,7 @@ const PeternakanManager = () => {
                         onClick={() =>
                           downloadQR(t.id, t.nama_tampilan || t.nama)
                         }
-                        className="text-xs font-bold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 hover:bg-green-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                         disabled={isDraft}
                       >
                         Unduh
@@ -1339,7 +1283,7 @@ const PeternakanManager = () => {
                       <button
                         onClick={() => mintaHapusTernak(t)}
                         title="Hapus data object"
-                        className="text-xs font-bold bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-500/30 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="text-xs font-bold bg-card border border-line text-red-600 dark:text-red-400 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-500/10 dark:hover:border-red-500/30 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         Hapus
                       </button>
@@ -1362,7 +1306,6 @@ const PeternakanManager = () => {
           onCancel={() => setIsCameraOpen(false)}
         />
       )}
-      {hapusTernakModal}
     </div>
   );
 };

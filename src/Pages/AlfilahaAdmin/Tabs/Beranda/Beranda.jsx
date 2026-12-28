@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { adminFetch } from "../../../../adminAuth";
 import { useTheme } from "../../../../Context/ThemeContext";
 import {
@@ -27,6 +27,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { keTanggalInput } from "../../../../utils/tanggal";
 
 const STATUS_COLORS = {
   Diterima: "#10b981",
@@ -53,22 +54,18 @@ const BULAN = [
 
 // Satu template dipakai semua panel supaya radius, padding, border, dan
 // bayangan konsisten dari atas sampai bawah halaman.
+// Gaya mode terang (border tegas + bayangan) diatur terpusat untuk semua
+// kartu admin di index.css (.admin-konten).
 const KARTU =
-  "bg-card rounded-3xl border border-line shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-5 sm:p-8";
+  "bg-card rounded-3xl border border-line shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-5 sm:p-6 lg:p-8";
 
 const kunciTanggal = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
   ).padStart(2, "0")}`;
 
-// "YYYY-MM-DD HH:MM" maupun "YYYY-MM-DDTHH:MM" -> "YYYY-MM-DD"
-const potongTanggal = (mentah) => {
-  if (!mentah) return null;
-  const bagian = String(mentah)
-    .split(" ")[0]
-    .split("T")[0];
-  return /^\d{4}-\d{2}-\d{2}$/.test(bagian) ? bagian : null;
-};
+// "YYYY-MM-DD HH:MM", "YYYY-MM-DDTHH:MM" maupun ISO UTC ("...Z") -> "YYYY-MM-DD" lokal
+const potongTanggal = (mentah) => keTanggalInput(mentah) || null;
 
 const bagianTanggalEvent = (mentah) => {
   const kunci = potongTanggal(mentah);
@@ -200,10 +197,10 @@ const Beranda = ({
   const seriLegend = [
     {
       nama: "Pendaftar Santri",
-      warna: "#3b82f6",
+      warna: "#10b981",
       nilai: totalPeriode.Pendaftar,
     },
-    { nama: "Reservasi", warna: "#10b981", nilai: totalPeriode.Reservasi },
+    { nama: "Reservasi", warna: "#f59e0b", nilai: totalPeriode.Reservasi },
   ];
 
   const jamUpdate = waktuUpdate.toLocaleTimeString("id-ID", {
@@ -298,32 +295,32 @@ const Beranda = ({
       Ikon: FiUsers,
       tab: "pendaftaran",
       warna:
-        "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 [@media(hover:hover)]:hover:bg-blue-600 [@media(hover:hover)]:hover:text-white",
-      garis: "border-blue-100/60 shadow-blue-500/10",
+        "bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 [@media(hover:hover)]:hover:bg-[#16804B] [@media(hover:hover)]:hover:text-white dark:[@media(hover:hover)]:hover:bg-emerald-500 dark:[@media(hover:hover)]:hover:text-[#062615]",
+      garis: "border-emerald-200/70 dark:border-emerald-500/20",
     },
     {
       title: "Kelola Galeri",
       Ikon: FiImage,
       tab: "galeri-semua",
       warna:
-        "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 [@media(hover:hover)]:hover:bg-emerald-600 [@media(hover:hover)]:hover:text-white",
-      garis: "border-emerald-100/60 shadow-emerald-500/10",
+        "bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 [@media(hover:hover)]:hover:bg-[#16804B] [@media(hover:hover)]:hover:text-white dark:[@media(hover:hover)]:hover:bg-emerald-500 dark:[@media(hover:hover)]:hover:text-[#062615]",
+      garis: "border-emerald-200/70 dark:border-emerald-500/20",
     },
     {
       title: "Tambah Event",
       Ikon: FiCalendar,
       tab: "event",
       warna:
-        "bg-purple-50 dark:bg-purple-500/15 text-purple-600 dark:text-purple-300 [@media(hover:hover)]:hover:bg-purple-600 [@media(hover:hover)]:hover:text-white",
-      garis: "border-purple-100/60 shadow-purple-500/10",
+        "bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 [@media(hover:hover)]:hover:bg-[#16804B] [@media(hover:hover)]:hover:text-white dark:[@media(hover:hover)]:hover:bg-emerald-500 dark:[@media(hover:hover)]:hover:text-[#062615]",
+      garis: "border-emerald-200/70 dark:border-emerald-500/20",
     },
     {
       title: "Kotak Pesan Masuk",
       Ikon: FiMessageSquare,
       tab: "appointment",
       warna:
-        "bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 [@media(hover:hover)]:hover:bg-orange-600 [@media(hover:hover)]:hover:text-white",
-      garis: "border-orange-100/60 shadow-orange-500/10",
+        "bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 [@media(hover:hover)]:hover:bg-[#16804B] [@media(hover:hover)]:hover:text-white dark:[@media(hover:hover)]:hover:bg-emerald-500 dark:[@media(hover:hover)]:hover:text-[#062615]",
+      garis: "border-emerald-200/70 dark:border-emerald-500/20",
     },
   ];
 
@@ -337,27 +334,28 @@ const Beranda = ({
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-in-up pb-4">
+    <div className="space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in-up pb-4">
       {/* HEADER */}
       <div
-        className={`${KARTU} relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-5`}
+        className={`${KARTU} relative overflow-hidden flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 sm:gap-x-6 sm:gap-y-5`}
       >
         <div className="pointer-events-none hidden"></div>
 
-        <div className="relative z-10">
-          <h1 className="text-3xl md:text-4xl font-black text-ink tracking-tight">
+        {/* Basis 20rem: tab periode ikut di samping judul hanya bila muat. */}
+        <div className="relative z-10 min-w-0 sm:flex-[1_1_20rem]">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight">
             Dashboard Overview
           </h1>
-          <p className="text-muted mt-2 font-medium">
+          <p className="text-sm sm:text-base text-muted mt-1.5 sm:mt-2 font-medium">
             Ringkasan aktivitas dan performa pendaftaran Alfilaha.
           </p>
-          <span className="inline-flex items-center gap-2 mt-4 bg-green-100 dark:bg-green-500/15 text-green-800 dark:text-green-300 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wide">
+          <span className="inline-flex items-center gap-2 mt-3 sm:mt-4 bg-green-100 dark:bg-green-500/15 text-green-800 dark:text-green-300 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wide">
             <FiCalendar size={13} className="shrink-0" />
             {today}
           </span>
         </div>
 
-        <div className="relative z-10 flex bg-surface2 rounded-2xl p-1.5 border border-line w-full sm:w-auto sm:self-start">
+        <div className="relative z-10 flex bg-surface2 rounded-2xl p-1.5 border border-line w-full sm:w-auto shrink-0">
           {Object.keys(PERIOD_HARI).map((p) => (
             <button
               key={p}
@@ -377,70 +375,69 @@ const Beranda = ({
       </div>
 
       {/* KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
         {/* Kartu utama */}
-        <div className="bg-gradient-to-br from-[#14532D] via-[#16804B] to-[#10b981] rounded-3xl p-5 sm:p-8 shadow-[0_20px_40px_rgba(22,128,75,0.25)] relative overflow-hidden group [@media(hover:hover)]:hover:-translate-y-1.5 transition-all duration-300">
+        <button
+          type="button"
+          onClick={() => handleTabChange("pendaftaran")}
+          aria-label="Total santri terdaftar, buka data pendaftaran"
+          className="text-left bg-gradient-to-br from-[#14532D] via-[#16804B] to-[#10b981] rounded-3xl p-4 sm:p-6 flex flex-col shadow-[0_20px_40px_rgba(22,128,75,0.25)] relative overflow-hidden group [@media(hover:hover)]:hover:-translate-y-1.5 transition-all duration-300">
           <div className="pointer-events-none absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-black/10"></div>
 
-          <div className="relative z-10 flex justify-between items-start gap-4">
-            <div>
-              <p className="text-xs font-black text-white/70 uppercase tracking-widest">
+          <div className="relative z-10 flex justify-between items-start gap-3 sm:gap-4">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-black text-white/70 uppercase tracking-wider sm:tracking-widest leading-snug">
                 Total Santri Terdaftar
               </p>
-              <p className="text-4xl sm:text-5xl font-black text-white mt-2 drop-shadow-lg">
+              <p className="text-3xl sm:text-5xl font-black text-white mt-1.5 sm:mt-2 drop-shadow-lg">
                 {totalPendaftar}
               </p>
             </div>
-            <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0 border border-white/20 transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-110">
+            {/* HP: panah penanda di pojok kanan atas, menggantikan ikon. */}
+            <FiArrowRight aria-hidden="true" className="sm:hidden shrink-0 w-5 h-5 text-white/90" />
+            <span className="hidden sm:flex w-14 h-14 rounded-2xl bg-white/20 text-white items-center justify-center shrink-0 border border-white/20 transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-110">
               <FiUsers className="text-2xl sm:text-3xl drop-shadow-sm" />
             </span>
           </div>
 
-          <div className="relative z-10 mt-4 sm:mt-6 flex justify-between items-center gap-3">
-            <span className="flex items-center text-xs font-black text-green-50 bg-black/25 px-4 py-2 rounded-full border border-white/10">
-              <FiTrendingUp className="mr-2" size={14} /> Pendaftaran Aktif
+          <div className="relative z-10 mt-auto pt-3 sm:pt-6 flex">
+            <span className="flex items-start min-w-0 text-[11px] sm:text-xs leading-snug font-black text-green-50 bg-black/25 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl border border-white/10">
+              <FiTrendingUp className="mr-1.5 sm:mr-2 shrink-0 mt-px" size={14} />
+              <span>Pendaftaran Aktif</span>
             </span>
-            <button
-              type="button"
-              aria-label="Buka data pendaftaran"
-              onClick={() => handleTabChange("pendaftaran")}
-              className="text-white [@media(hover:hover)]:hover:text-green-200 [@media(hover:hover)]:hover:bg-white/10 p-2.5 rounded-full transition-colors"
-            >
-              <FiArrowRight className="w-5 h-5" />
-            </button>
           </div>
-        </div>
+        </button>
 
         {kartuKpi.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={() => handleTabChange(item.tab)}
-            className={`${KARTU} relative overflow-hidden text-left group transition-all duration-300 [@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-[0_20px_40px_rgba(15,23,42,0.08)]`}
+            className={`${KARTU} !p-4 sm:!p-6 flex flex-col relative overflow-hidden text-left group transition-all duration-300 [@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-[0_20px_40px_rgba(15,23,42,0.08)]`}
           >
             <div
               className={`pointer-events-none hidden`}
             ></div>
 
-            <div className="relative z-10 flex justify-between items-start gap-4">
-              <div>
-                <p className="text-xs font-black text-muted uppercase tracking-widest">
+            <div className="relative z-10 flex justify-between items-start gap-3 sm:gap-4 w-full mb-3 sm:mb-6">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs font-black text-muted uppercase tracking-wider sm:tracking-widest leading-snug">
                   {item.label}
                 </p>
-                <p className="text-3xl sm:text-4xl font-black text-ink mt-2">{item.nilai}</p>
+                <p className="text-3xl sm:text-4xl font-black text-ink mt-1.5 sm:mt-2">{item.nilai}</p>
               </div>
               <span
-                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-300 [@media(hover:hover)]:group-hover:scale-110 [@media(hover:hover)]:group-hover:-rotate-3 ${item.kotak}`}
+                className={`hidden sm:flex w-12 h-12 rounded-2xl items-center justify-center shrink-0 transition-all duration-300 [@media(hover:hover)]:group-hover:scale-110 [@media(hover:hover)]:group-hover:-rotate-3 ${item.kotak}`}
               >
                 <item.Ikon className="w-6 h-6" />
               </span>
             </div>
 
             <span
-              className={`relative z-10 mt-4 sm:mt-6 flex items-center gap-2 text-xs font-black w-max px-4 py-2 rounded-full ${item.chip}`}
+              className={`relative z-10 mt-auto flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs leading-snug font-black w-fit max-w-full px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl ${item.chip}`}
             >
-              {item.peringatan && <FiAlertCircle size={14} />}
-              {item.ket}
+              {item.peringatan && <FiAlertCircle size={14} className="shrink-0 mt-px" />}
+              <span>{item.ket}</span>
             </span>
           </button>
         ))}
@@ -451,8 +448,8 @@ const Beranda = ({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-green-50/40 dark:to-green-500/5"></div>
 
         <div className="relative z-10">
-          <div className="mb-5 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+          <div className="mb-5 sm:mb-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
+            <div className="min-w-0 sm:flex-[1_1_18rem]">
               <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
                 Tren Aktivitas Keseluruhan
               </h2>
@@ -461,9 +458,9 @@ const Beranda = ({
                 <span className="font-bold text-ink">{period}</span> terakhir.
               </p>
             </div>
-            <div className="self-start sm:self-auto flex flex-col items-start sm:items-end gap-2.5">
+            <div className="self-start sm:self-auto shrink-0 flex flex-col items-start sm:items-end gap-2.5">
               {/* Legend seri — warnanya sama persis dengan garis di chart */}
-              <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+              <ul className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-1.5 text-xs whitespace-nowrap">
                 {seriLegend.map((s) => (
                   <li key={s.nama} className="flex items-center gap-2">
                     <span
@@ -494,7 +491,7 @@ const Beranda = ({
             </div>
           </div>
 
-          <div className="w-full h-[280px] sm:h-[340px]">
+          <div className="w-full h-[220px] sm:h-[280px] lg:h-[340px]">
             {adaDataTren ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
@@ -503,12 +500,12 @@ const Beranda = ({
                 >
                   <defs>
                     <linearGradient id="colorResNew" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="colorPenNew" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -551,13 +548,13 @@ const Beranda = ({
                     type="monotone"
                     name="Pendaftar Santri"
                     dataKey="Pendaftar"
-                    stroke="#3b82f6"
+                    stroke="#10b981"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorPenNew)"
                     dot={{
                       r: 3,
-                      stroke: "#3b82f6",
+                      stroke: "#10b981",
                       strokeWidth: 2,
                       fill: isDark ? "#0f172a" : "#ffffff",
                     }}
@@ -568,13 +565,13 @@ const Beranda = ({
                     type="monotone"
                     name="Reservasi Wisata"
                     dataKey="Reservasi"
-                    stroke="#10b981"
+                    stroke="#f59e0b"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorResNew)"
                     dot={{
                       r: 3,
-                      stroke: "#10b981",
+                      stroke: "#f59e0b",
                       strokeWidth: 2,
                       fill: isDark ? "#0f172a" : "#ffffff",
                     }}
@@ -603,8 +600,8 @@ const Beranda = ({
         {/* INSIGHT CERDAS */}
         <div className={KARTU}>
           <div className="flex items-start gap-4 mb-6">
-            <span className="p-3 bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-500/20 dark:to-amber-500/20 rounded-2xl shrink-0">
-              <FiZap className="text-orange-600 dark:text-orange-300 text-xl w-6 h-6" />
+            <span className="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl shrink-0">
+              <FiZap className="text-emerald-600 dark:text-emerald-400 text-xl w-6 h-6" />
             </span>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
@@ -618,9 +615,9 @@ const Beranda = ({
 
           <div className="space-y-4">
             {/* Pendaftaran */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-blue-50 dark:from-blue-500/20 to-indigo-50 border border-blue-100/50 relative group transition-shadow [@media(hover:hover)]:hover:shadow-md">
+            <div className="p-4 sm:p-5 rounded-3xl bg-emerald-50/60 dark:bg-emerald-500/[0.08] border border-emerald-200/60 dark:border-emerald-500/20 relative group transition-shadow [@media(hover:hover)]:hover:shadow-md">
               <div className="relative z-10 flex items-start gap-3">
-                <FiUsers className="text-blue-600 dark:text-blue-300 w-5 h-5 shrink-0 mt-1" />
+                <FiUsers className="text-emerald-600 dark:text-emerald-400 w-5 h-5 shrink-0 mt-1" />
                 <div>
                   <h4 className="font-black text-ink text-base">
                     Gelombang Pendaftaran
@@ -636,18 +633,18 @@ const Beranda = ({
 
             {/* Reservasi */}
             <div
-              className={`p-5 rounded-3xl border relative group transition-shadow [@media(hover:hover)]:hover:shadow-md ${
+              className={`p-4 sm:p-5 rounded-3xl border relative group transition-shadow [@media(hover:hover)]:hover:shadow-md ${
                 pendingReservasi > 0
-                  ? "bg-gradient-to-br from-orange-50 dark:from-orange-500/20 to-amber-50 border-orange-100/50"
-                  : "bg-gradient-to-br from-green-50 dark:from-green-500/20 to-emerald-50 border-green-100/50"
+                  ? "bg-amber-50/70 dark:bg-amber-500/[0.08] border-amber-200/70 dark:border-amber-500/20"
+                  : "bg-emerald-50/60 dark:bg-emerald-500/[0.08] border-emerald-200/60 dark:border-emerald-500/20"
               }`}
             >
               <div className="relative z-10 flex items-start gap-3">
                 <FiClock
                   className={`w-5 h-5 shrink-0 mt-1 ${
                     pendingReservasi > 0
-                      ? "text-orange-600 dark:text-orange-300"
-                      : "text-green-600 dark:text-green-300"
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-emerald-600 dark:text-emerald-400"
                   }`}
                 />
                 <div>
@@ -677,7 +674,7 @@ const Beranda = ({
           </div>
 
           <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-6 py-6 sm:py-8">
-            <div className="w-[200px] h-[200px] shrink-0">
+            <div className="w-[160px] h-[160px] sm:w-[190px] sm:h-[190px] shrink-0">
               {statusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -685,8 +682,8 @@ const Beranda = ({
                       data={statusData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={65}
-                      outerRadius={95}
+                      innerRadius="66%"
+                      outerRadius="98%"
                       paddingAngle={5}
                       dataKey="value"
                       stroke="none"
@@ -711,7 +708,7 @@ const Beranda = ({
                 statusData.map((s) => (
                   <div
                     key={s.name}
-                    className="flex items-center justify-between gap-4 bg-surface2 p-4 rounded-2xl border border-line"
+                    className="flex items-center justify-between gap-4 bg-surface2 px-4 py-3 rounded-2xl border border-line"
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <span
@@ -835,13 +832,13 @@ const Beranda = ({
             Jalan pintas ke fitur yang paling sering Anda gunakan.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-2 gap-3 sm:gap-4">
             {aksiCepat.map((action) => (
               <button
                 key={action.title}
                 type="button"
                 onClick={() => handleTabChange(action.tab)}
-                className={`p-4 sm:p-6 rounded-3xl border transition-all duration-300 group flex flex-col items-center justify-center gap-3 text-center ${action.warna} ${action.garis}`}
+                className={`p-4 sm:p-6 md:px-3 md:py-5 xl:p-6 rounded-3xl border transition-all duration-300 group flex flex-col items-center justify-center gap-3 text-center ${action.warna} ${action.garis}`}
               >
                 <action.Ikon className="w-7 h-7 sm:w-8 sm:h-8 transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-110 [@media(hover:hover)]:group-hover:-translate-y-1" />
                 <span className="text-sm font-black leading-snug">

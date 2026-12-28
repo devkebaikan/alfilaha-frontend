@@ -141,9 +141,13 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
 
   const handleDelete = async (foto) => {
     if (deletingId !== null) return;
-    const confirmed = window.confirm(
-      `Hapus foto "${foto.title || "tanpa judul"}"?\n\nTindakan ini tidak dapat dibatalkan.`,
-    );
+    const confirmed = await notif.confirm({
+      judul: "Hapus Foto",
+      pesan: `Hapus foto "${foto.title || "tanpa judul"}"? Tindakan ini tidak dapat dibatalkan.`,
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
     if (!confirmed) return;
 
     setDeletingId(foto.id);
@@ -288,7 +292,7 @@ const GaleriManager = ({ galeriList, activeCategory, fetchGaleri }) => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             {filteredGaleri.map((foto) => (
               <div
                 key={foto.id}

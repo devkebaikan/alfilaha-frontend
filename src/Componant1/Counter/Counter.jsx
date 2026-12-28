@@ -35,9 +35,9 @@ const counterData = [
   },
 ];
 
-const Counter = () => {
+const Counter = ({ transparentBg = false }) => {
   return (
-    <section className="relative z-10 py-14 sm:py-20 lg:py-28 bg-[url('/images/counter-bg-new.jpg')] bg-no-repeat bg-cover bg-center before:absolute before:inset-0 before:bg-black/60 before:-z-10">
+    <section className={`relative z-10 py-10 sm:py-14 lg:py-16 ${transparentBg ? "bg-transparent" : "bg-surface"}`}>
       <div className="Container">
         <div className="grid grid-cols-2 md:grid-cols-2 gap-x-4 gap-y-8 sm:gap-7 lg:gap-0 lg:grid-cols-4 items-center justify-center">
           {counterData.map(

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaUser, FaLock, FaIdCard, FaUserTag } from "react-icons/fa";
 import { FiCheckCircle } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
+import { ModalMasuk } from "../../../utils/useReveal";
 
 const RegisterInternal = () => {
   const [formData, setFormData] = useState({
@@ -173,26 +173,19 @@ const RegisterInternal = () => {
         </div>
       </div>
 
-      <AnimatePresence>
-        {showSuccess && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-card rounded-3xl p-8 max-w-sm w-full shadow-2xl flex flex-col items-center text-center"
-            >
-              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-green-500 mb-5">
-                <FiCheckCircle size={40} />
-              </div>
-              <h3 className="text-2xl font-bold text-ink mb-2">
-                Registrasi Berhasil!
-              </h3>
-              <p className="text-muted">Mengarahkan ke halaman login...</p>
-            </motion.div>
+      <ModalMasuk buka={showSuccess}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+          <div className="bg-card rounded-3xl p-8 max-w-sm w-full shadow-2xl flex flex-col items-center text-center">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-green-500 mb-5">
+              <FiCheckCircle size={40} />
+            </div>
+            <h3 className="text-2xl font-bold text-ink mb-2">
+              Registrasi Berhasil!
+            </h3>
+            <p className="text-muted">Mengarahkan ke halaman login...</p>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      </ModalMasuk>
     </div>
   );
 };

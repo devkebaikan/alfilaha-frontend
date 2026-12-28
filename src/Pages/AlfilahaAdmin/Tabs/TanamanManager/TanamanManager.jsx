@@ -175,7 +175,14 @@ const TanamanManager = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Yakin ingin menghapus tanaman ini?")) return;
+    const confirmed = await notif.confirm({
+      judul: "Hapus Tanaman",
+      pesan: "Yakin ingin menghapus tanaman ini?",
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       const res = await adminFetch(
         `${import.meta.env.VITE_PUBLIC_API}/api/tanaman/${id}`,
@@ -392,7 +399,7 @@ const TanamanManager = () => {
                   >
                     <FiCamera size={18} /> Ambil Foto (Kamera)
                   </button>
-                  <label className="flex-1 cursor-pointer bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 py-3 px-4 rounded-xl border border-blue-200 dark:border-blue-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
+                  <label className="flex-1 cursor-pointer bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
                     <FiUploadCloud size={18} /> Pilih dari Galeri
                     <input
                       type="file"
@@ -564,25 +571,25 @@ const TanamanManager = () => {
                   <div className="grid grid-cols-3 gap-2 w-full">
                     <button
                       onClick={() => setSelectedTanaman(t)}
-                      className="col-span-3 text-sm font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                      className="col-span-3 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                     >
                       Lihat Detail
                     </button>
                     <button
                       onClick={() => handleEdit(t)}
-                      className="text-xs font-bold bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 hover:bg-orange-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                      className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => downloadQR(t.id, t.nama)}
-                      className="text-xs font-bold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 hover:bg-green-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                      className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                     >
                       Unduh
                     </button>
                     <button
                       onClick={() => handleDelete(t.id)}
-                      className="text-xs font-bold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 dark:bg-red-500/20 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                      className="text-xs font-bold bg-card border border-line text-red-600 dark:text-red-400 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-500/10 dark:hover:border-red-500/30 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                     >
                       Hapus
                     </button>

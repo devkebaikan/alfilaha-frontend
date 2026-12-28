@@ -1,9 +1,7 @@
 import FaqAccordion from "./FaqAccordion";
-import subTitleShape from "/images/sub-title-shape.png";
+
 import faqIcon from "/images/faq-icon.png";
 import faqThumb from "/images/faq-thumb.png";
-import BreadCrumb from "../../../../Shared/BreadCrumb/BreadCrumb";
-import { FaArrowRightLong } from "react-icons/fa6";
 
 const FaqInner = () => {
   //  All Faqs and  answers.

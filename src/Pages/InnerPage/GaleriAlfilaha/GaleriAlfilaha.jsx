@@ -1,13 +1,6 @@
-import React, { useState, useEffect } from "react";
-import {
-  FiImage,
-  FiFilter,
-  FiMaximize2,
-  FiChevronLeft,
-  FiChevronRight,
-} from "react-icons/fi";
+import { useState, useEffect } from "react";
+import { FiImage, FiMaximize2, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import subTitleShape from "/images/sub-title-shape.png";
 
 const GaleriAlfilaha = ({ isHome = false }) => {
@@ -98,7 +91,7 @@ const GaleriAlfilaha = ({ isHome = false }) => {
       className={
         isHome
           ? "py-16 sm:py-20 lg:py-[120px] bg-surface2 relative overflow-hidden"
-          : "py-14 sm:py-16 md:py-24 bg-gradient-to-b from-card to-surface2 relative overflow-hidden"
+          : "py-4 sm:py-6 md:py-8 bg-card relative overflow-hidden"
       }
     >
       <div
@@ -127,8 +120,19 @@ const GaleriAlfilaha = ({ isHome = false }) => {
               <h2 className="text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25]">
                 Galeri <span className="text-PrimaryColor-0">Al-Filaha</span>
               </h2>
-              <p className="text-TextColor-0 text-[16px] sm:text-[17px] mt-5 leading-[1.8] max-w-xl">
-Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret keseharian santri, kegiatan belajar dan eduwisata, serta suasana asri kebun, peternakan, dan area pondok. Setiap foto adalah cerita kecil tentang tumbuh, belajar, dan hidup selaras dengan alam. </p>
+              {/* Mobile: versi ringkas agar tidak memanjang. Tablet ke atas: lengkap. */}
+              <p className="sm:hidden text-TextColor-0 text-[15px] mt-3 leading-[1.7]">
+                Potret keseharian santri, kegiatan belajar, dan suasana asri
+                kebun serta pondok{" "}
+                <span className="whitespace-nowrap">Al-Filaha.</span>
+              </p>
+              <p className="hidden sm:block text-TextColor-0 text-[17px] mt-5 leading-[1.8] max-w-xl">
+                Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan
+                potret keseharian santri, kegiatan belajar dan eduwisata, serta
+                suasana asri kebun, peternakan, dan area pondok. Setiap foto
+                adalah cerita kecil tentang tumbuh, belajar, dan hidup selaras
+                dengan alam.
+              </p>
             </div>
             <Link
               to="/galeri"
@@ -144,10 +148,19 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
             >
               Galeri <span className="text-PrimaryColor-0">Al-Filaha</span>
             </h2>
-            <p
-              className="text-muted text-base md:text-lg leading-[1.8] max-w-xl mx-auto"
-            >
-Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret keseharian santri, kegiatan belajar dan eduwisata, serta suasana asri kebun, peternakan, dan area pondok yang kami rawat bersama. Setiap foto menjadi cerita kecil tentang tumbuh, belajar, dan hidup selaras dengan alam.            </p>
+            {/* Mobile: versi ringkas agar tidak memanjang. Tablet ke atas: lengkap. */}
+            <p className="sm:hidden text-muted text-[15px] leading-[1.7] max-w-xs mx-auto">
+              Potret keseharian santri, kegiatan belajar, dan suasana asri
+              kebun serta pondok{" "}
+              <span className="whitespace-nowrap">Al-Filaha.</span>
+            </p>
+            <p className="hidden sm:block text-muted text-base md:text-lg leading-[1.8] max-w-xl mx-auto">
+              Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan
+              potret keseharian santri, kegiatan belajar dan eduwisata, serta
+              suasana asri kebun, peternakan, dan area pondok yang kami rawat
+              bersama. Setiap foto menjadi cerita kecil tentang tumbuh, belajar,
+              dan hidup selaras dengan alam.
+            </p>
           </div>
         )}
 
@@ -180,26 +193,23 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
           </div>
         ) : filteredGaleri.length > 0 ? (
           <>
-            <motion.div
-              layout
+            <div
               className={`grid ${
                 isHome
                   ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10"
                   : "gap-6 sm:gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
               }`}
             >
-              <AnimatePresence mode="popLayout">
-                {filteredGaleri.map((item, index) => (
-                  <motion.div
-                    layout
-                    key={item.id}
-                    className={`group overflow-hidden cursor-pointer relative w-full bg-card border border-line shadow-sm transition-transform hover:shadow-lg active:scale-[0.98] ${
-                      isHome
-                        ? "rounded-[2rem] transition-all duration-300"
-                        : "rounded-2xl"
-                    }`}
-                    onClick={() => setSelectedImageIndex(index)}
-                  >
+              {filteredGaleri.map((item, index) => (
+                <div
+                  key={item.id}
+                  className={`alfilaha-card group cursor-pointer relative w-full border border-line active:scale-[0.98] ${
+                    isHome
+                      ? "rounded-[2rem] transition-all duration-300"
+                      : "rounded-2xl"
+                  }`}
+                  onClick={() => setSelectedImageIndex(index)}
+                >
                     <div
                       className={`relative overflow-hidden ${
                         isHome
@@ -251,13 +261,12 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
                         {item.title}
                       </h3>
                     </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+                </div>
+              ))}
+            </div>
           </>
         ) : (
-          <div className="text-center py-24 bg-surface2 rounded-3xl border border-line shadow-sm">
+          <div className="text-center py-24 alfilaha-card bg-surface2 rounded-3xl border border-line">
             <div className="w-20 h-20 bg-green-50 text-PrimaryColor-0 rounded-full flex items-center justify-center mx-auto mb-6">
               <FiImage size={32} />
             </div>
@@ -273,20 +282,15 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
       </div>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {selectedImageIndex !== null && filteredGaleri[selectedImageIndex] && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 md:p-8 overflow-y-auto"
-            style={{
-              background: "rgba(0, 0, 0, 0.88)",
-              backdropFilter: "blur(6px)",
-            }}
-            onClick={() => setSelectedImageIndex(null)}
-          >
+      {selectedImageIndex !== null && filteredGaleri[selectedImageIndex] && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 md:p-8 overflow-y-auto animasi-modal-masuk"
+          style={{
+            background: "rgba(0, 0, 0, 0.88)",
+            backdropFilter: "blur(6px)",
+          }}
+          onClick={() => setSelectedImageIndex(null)}
+        >
             {/* Close Button */}
             <button
               className="fixed top-3 right-3 sm:top-4 sm:right-4 md:top-6 md:right-6 w-11 h-11 flex items-center justify-center text-white hover:text-white transition-colors bg-black/50 hover:bg-black/70 rounded-full z-[10000]"
@@ -329,11 +333,7 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
             )}
 
             {/* Modal Image Container */}
-            <motion.div
-              initial={{ scale: 0.96 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.96 }}
-              transition={{ duration: 0.3 }}
+            <div
               className="relative flex flex-col items-center w-full max-w-5xl my-auto"
               onClick={(e) => e.stopPropagation()}
             >
@@ -383,10 +383,9 @@ Dokumentasi kegiatan, edukasi, dan lingkungan Al-Filaha. Temukan potret kesehari
                   </button>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </section>
   );
 };

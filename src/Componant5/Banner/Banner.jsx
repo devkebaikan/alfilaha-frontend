@@ -1,13 +1,12 @@
 import { useState } from "react";
-import FsLightbox from "fslightbox-react";
+
 import { Link } from "react-router-dom";
-import { FaAnglesRight, FaLocationDot } from "react-icons/fa6";
+import { FaAnglesRight } from "react-icons/fa6";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "./banner.css";
 import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
-import { IoIosSend, IoMdPlay } from "react-icons/io";
 
 const Banner = () => {
   const [toggler, setToggler] = useState(false);

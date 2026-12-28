@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   FaLeaf,
   FaBookOpen,
@@ -13,23 +12,28 @@ import {
 import { BsArrowRight } from "react-icons/bs";
 import { FaArrowRightLong } from "react-icons/fa6";
 import GaleriAlfilaha from "../InnerPage/GaleriAlfilaha/GaleriAlfilaha";
+import { Reveal, RevealGroup } from "../../utils/useReveal";
 
 import subTitleShape from "/images/sub-title-shape.png";
 import buttonShape from "/images/button-shape-1.png";
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
-  },
+// Ripple tombol Al-Qur'an: lingkaran putih transparan menyebar dari titik
+// klik. Dibuat di lapisan .btn-quran__fx lalu dihapus saat animasinya selesai.
+const rippleQuran = (e) => {
+  const tombol = e.currentTarget;
+  const lapisan = tombol.querySelector(".btn-quran__fx");
+  if (!lapisan) return;
+  const kotak = tombol.getBoundingClientRect();
+  // getBoundingClientRect ikut membesar saat hover (scale), offsetWidth tidak.
+  const skala = tombol.offsetWidth / kotak.width || 1;
+  const ukuran = Math.max(tombol.offsetWidth, tombol.offsetHeight) * 2;
+  const ripple = document.createElement("span");
+  ripple.className = "btn-quran__ripple";
+  ripple.style.width = ripple.style.height = `${ukuran}px`;
+  ripple.style.left = `${(e.clientX - kotak.left) * skala - ukuran / 2}px`;
+  ripple.style.top = `${(e.clientY - kotak.top) * skala - ukuran / 2}px`;
+  lapisan.appendChild(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
 };
 
 const Home1 = () => {
@@ -87,57 +91,45 @@ const Home1 = () => {
           </picture>
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
         </div>
-        <div className="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16 md:mt-20">
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div
-              variants={fadeInUp}
-              className="flex justify-center mb-4 md:mb-6"
-            >
-              <span className="bg-PrimaryColor-0 text-white px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold tracking-wider flex items-center gap-2 shadow-md shadow-black/20">
-                <FaLeaf /> SELAMAT DATANG DI ALFILAHA
-              </span>
-            </motion.div>
-            <motion.div variants={fadeInUp}>
+        <div className="relative z-10 text-center px-4 max-w-5xl mx-auto mt-12 md:mt-16">
+          <RevealGroup step={0.2} className="block">
+            <div className="reveal-stagger-item">
               <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-[76px] font-extrabold tracking-tight mb-4 md:mb-8 text-white font-AlbertSans leading-tight md:leading-tight">
                 Belajar, Bertani, dan <br className="hidden md:block" />
                 <span className="text-[#a5d15a]">Bertumbuh Bersama Alam</span>
               </h1>
-            </motion.div>
-            <motion.p
-              variants={fadeInUp}
-              className="text-base sm:text-lg md:text-xl text-gray-200 mb-8 md:mb-12 max-w-2xl mx-auto leading-relaxed px-2"
-            >
+            </div>
+            <p className="reveal-stagger-item text-base sm:text-lg md:text-xl text-gray-200 mb-8 md:mb-12 max-w-2xl mx-auto leading-relaxed px-2">
               Kawasan pertanian dan edukasi berbasis pesantren yang
               menghubungkan ilmu, alam, dan kemandirian, lengkap dengan program
               pembelajaran, produksi pangan, serta eduwisata.
-            </motion.p>
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5 w-full sm:w-auto px-4 sm:px-0"
-            >
-              <a
-                href="#empat-pilar"
-                className="w-full sm:w-auto inline-flex justify-center items-center rounded-md uppercase text-[15px] px-8 sm:px-9 py-4 font-AlbertSans font-medium bg-PrimaryColor-0 border border-PrimaryColor-0 text-white shadow-md shadow-PrimaryColor-0/20 hover:bg-[#0a6658] hover:border-[#0a6658] hover:shadow-PrimaryColor-0/10 dark:hover:bg-[#085448] dark:hover:border-[#085448] dark:hover:shadow-black/20 hover:-translate-y-0.5 transition-all duration-300"
+            </p>
+            <div className="reveal-stagger-item flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5 w-full sm:w-auto px-4 sm:px-0">
+              <Link
+                to="/service"
+                className="w-full sm:w-auto inline-flex justify-center items-center rounded-xl uppercase text-[15px] px-8 sm:px-9 py-4 font-AlbertSans font-medium bg-PrimaryColor-0 border border-PrimaryColor-0 text-white shadow-md shadow-PrimaryColor-0/20 hover:bg-[#0a6658] hover:border-[#0a6658] hover:shadow-PrimaryColor-0/10 dark:hover:bg-[#085448] dark:hover:border-[#085448] dark:hover:shadow-black/20 hover:-translate-y-0.5 transition-all duration-300"
               >
                 Jelajahi Alfilaha
-                <img loading="lazy" decoding="async"
-                  src={buttonShape}
-                  alt="shape"
-                  className="ml-2 w-4 h-4 object-contain filter brightness-0 invert"
-                />
-              </a>
+              </Link>
               <a
-                href="#kegiatan"
-                className="w-full sm:w-auto px-6 md:px-8 py-3.5 md:py-[17px] bg-white/10 hover:bg-white/15 dark:hover:bg-white/10 backdrop-blur-md border border-white/25 hover:border-white/40 dark:hover:border-white/30 text-white font-medium rounded-md uppercase text-sm md:text-[15px] transition-all duration-300 flex items-center justify-center gap-2 hover:-translate-y-0.5"
+                href={
+                  import.meta.env.VITE_QURAN_URL ||
+                  "https://ecopesantren.alfilaha.id/"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerDown={rippleQuran}
+                className="btn-quran w-full sm:w-auto px-6 md:px-8 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-medium rounded-xl uppercase text-sm md:text-[15px] inline-flex items-center justify-center gap-2"
               >
-                Kegiatan Kami <BsArrowRight className="text-lg" />
+                {/* Lapisan efek (kilau + ripple), dipotong mengikuti sudut tombol. */}
+                <span className="btn-quran__fx" aria-hidden="true" />
+                <FaBookOpen className="btn-quran__ikon text-lg" />
+                <span className="btn-quran__teks" style={{ "--huruf": 9 }}>
+                  Al-Qur'an
+                </span>
               </a>
-            </motion.div>
-          </motion.div>
+            </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -154,15 +146,16 @@ const Home1 = () => {
                 Pilar Alfilaha
               </h5>
             </div>
-            <h2 className="text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] max-w-2xl mx-auto px-1 sm:px-2">
-              Menanam Ilmu, Menumbuhkan Kemandirian.
+            <h2 className="text-[24px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] max-w-2xl mx-auto px-1 sm:px-2 text-balance">
+              Menanam Ilmu, Tumbuh Mandiri.
             </h2>
-            <p className="text-TextColor-0 text-[16px] sm:text-[17px] mt-5 sm:mt-6 leading-[1.8] max-w-xl mx-auto px-1 sm:px-2">
-              Sebuah ruang yang mempertemukan pendidikan, pertanian, ketahanan
-              pangan, dan pengalaman belajar di alam dalam lingkungan pesantren.
+            <p className="text-TextColor-0 text-[15px] sm:text-[17px] mt-4 sm:mt-6 leading-[1.7] sm:leading-[1.8] max-w-xl mx-auto px-1 sm:px-2">
+              Ruang yang mempertemukan pendidikan, pertanian, ketahanan pangan,
+              dan belajar di alam dalam lingkungan pesantren.
             </p>
           </div>
 
+          <RevealGroup step={0.1}>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
             {[
               {
@@ -194,21 +187,9 @@ const Home1 = () => {
                 bg: "bg-[#f3e8ff] dark:bg-[#9333ea]/20",
               },
             ].map((pilar, idx) => (
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                variants={{
-                  hidden: { opacity: 0, y: 30 },
-                  visible: {
-                    opacity: 1,
-                    y: 0,
-                    transition: { delay: idx * 0.1, duration: 0.5 },
-                  },
-                }}
-                whileHover={{ y: -10 }}
+              <div
                 key={idx}
-                className="bg-card rounded-2xl px-5 py-6 sm:px-6 sm:py-7 lg:px-7 lg:py-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] border border-line group transition-all duration-300 relative overflow-hidden flex flex-col items-center text-center"
+                className="reveal-stagger-item alfilaha-card rounded-2xl px-5 py-6 sm:px-6 sm:py-7 lg:px-7 lg:py-8 border border-line group hover:border-PrimaryColor-0/60 relative flex flex-col items-center text-center hover:-translate-y-2.5 transition-transform"
               >
                 <div
                   className={`w-[80px] h-[80px] rounded-[24px] flex items-center justify-center mb-6 transition-all duration-500 ${pilar.bg} ${pilar.color} group-hover:bg-[#0a6658] group-hover:text-white dark:group-hover:bg-PrimaryColor-0/25 dark:group-hover:text-PrimaryColor-0 transform group-hover:scale-105`}
@@ -224,9 +205,10 @@ const Home1 = () => {
                 <div className="absolute -bottom-10 -right-10 text-9xl opacity-[0.03] group-hover:scale-110 transition-transform duration-700">
                   {pilar.icon}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -235,13 +217,7 @@ const Home1 = () => {
         <div className="absolute top-0 left-0 w-1/3 h-full bg-PrimaryColor-0/5 rounded-r-full blur-3xl -z-10"></div>
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-14 lg:gap-16 items-center">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="relative"
-            >
+            <Reveal className="relative">
               <div className="relative rounded-[2rem] overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.10)] h-[320px] sm:h-[440px] lg:h-[600px] border-[6px] sm:border-[10px] border-white/50 dark:border-white/10 z-10">
                 <img loading="lazy" decoding="async"
                   src="/images/kurikulum-2.jpg"
@@ -249,15 +225,7 @@ const Home1 = () => {
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                 />
               </div>
-              <motion.div
-                animate={{ y: [0, -20, 0] }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 4,
-                  ease: "easeInOut",
-                }}
-                className="absolute -bottom-6 sm:-bottom-10 right-2 sm:right-10 bg-card p-4 sm:p-6 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 border-l-[6px] border-PrimaryColor-0 z-20"
-              >
+              <div className="animasi-float-lembut absolute -bottom-6 sm:-bottom-10 right-2 sm:right-10 bg-card p-4 sm:p-6 rounded-2xl shadow-xl flex items-center gap-3 sm:gap-4 border-l-[6px] border-PrimaryColor-0 z-20">
                 <div className="bg-[#e6f2f0] dark:bg-PrimaryColor-0/20 p-4 rounded-full text-PrimaryColor-0">
                   <FaBookOpen className="text-2xl sm:text-3xl" />
                 </div>
@@ -269,40 +237,28 @@ const Home1 = () => {
                     Ruang kelas yang terbuka, langsung di lahan
                   </p>
                 </div>
-              </motion.div>
+              </div>
               <div className="hidden lg:block absolute top-1/2 -left-10 w-32 h-32 bg-[url('/images/about-shape-1.png')] bg-contain bg-no-repeat animate-zoomInOut opacity-50"></div>
-            </motion.div>
+            </Reveal>
 
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="lg:pl-8 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pr-0"
-            >
-              <motion.div variants={fadeInUp} className="flex mb-4">
+            <RevealGroup className="lg:pl-8 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pr-0">
+              <div className="reveal-stagger-item flex mb-4">
                 <h5 className="font-AlbertSans font-semibold text-PrimaryColor-0 flex items-center gap-2 uppercase tracking-[0.1em]">
                   <img decoding="async" loading="lazy" src={subTitleShape} draggable="false" />
                   Tentang Kami
                 </h5>
-              </motion.div>
-              <motion.h2
-                variants={fadeInUp}
-                className="text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] mb-4 sm:mb-5"
-              >
+              </div>
+              <h2 className="reveal-stagger-item text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] mb-4 sm:mb-5">
                 Ruang Belajar Antara Pendidikan, Pertanian, dan Kehidupan
-              </motion.h2>
-              <motion.p
-                variants={fadeInUp}
-                className="text-TextColor-0 text-[16px] sm:text-[17px] mb-8 leading-[1.8] max-w-xl"
-              >
+              </h2>
+              <p className="reveal-stagger-item text-TextColor-0 text-[16px] sm:text-[17px] mb-8 leading-[1.8] max-w-xl">
                 Alfilaha hadir sebagai ruang belajar yang mempertemukan
                 pendidikan, pertanian, dan kehidupan. Di sini, lahan bukan hanya
                 tempat menghasilkan pangan, tetapi juga menjadi ruang untuk
                 belajar, berkarya, dan membangun kemandirian.
-              </motion.p>
+              </p>
 
-              <motion.div variants={fadeInUp} className="space-y-7">
+              <div className="reveal-stagger-item space-y-7">
                 {[
                   {
                     title: "Keislaman",
@@ -334,9 +290,9 @@ const Home1 = () => {
                     </div>
                   </div>
                 ))}
-              </motion.div>
+              </div>
 
-              <motion.div variants={fadeInUp} className="mt-12">
+              <div className="reveal-stagger-item mt-12">
                 <Link
                   to="/about"
                   className="group/btn inline-flex items-center gap-2 rounded-full bg-PrimaryColor-0 text-white font-medium font-AlbertSans text-[15px] sm:text-[16px] px-7 sm:px-9 py-3.5 border border-PrimaryColor-0 shadow-md shadow-PrimaryColor-0/15 hover:bg-[#0a6658] hover:border-[#0a6658] hover:shadow-PrimaryColor-0/10 dark:hover:bg-[#085448] dark:hover:border-[#085448] dark:hover:shadow-black/20 transition-all duration-300"
@@ -348,8 +304,8 @@ const Home1 = () => {
                     className="ml-2 w-4 h-4 object-contain filter brightness-0 invert"
                   />
                 </Link>
-              </motion.div>
-            </motion.div>
+              </div>
+            </RevealGroup>
           </div>
         </div>
       </section>
@@ -360,14 +316,8 @@ const Home1 = () => {
         <div className="absolute top-20 right-10 w-64 h-64 bg-PrimaryColor-0 rounded-full blur-[100px] opacity-20 -z-0"></div>
         <div className="Container relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="order-2 lg:order-1 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pl-0 lg:pr-0"
-            >
-              <motion.div variants={fadeInUp} className="flex mb-4">
+            <RevealGroup className="order-2 lg:order-1 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pl-0 lg:pr-0">
+              <div className="reveal-stagger-item flex mb-4">
                 <h5 className="font-AlbertSans font-semibold text-[#a5d15a] flex items-center gap-2 uppercase tracking-[0.1em]">
                   <img decoding="async"
                     loading="lazy"
@@ -377,35 +327,23 @@ const Home1 = () => {
                   />
                   Program Unggulan
                 </h5>
-              </motion.div>
-              <motion.h3
-                variants={fadeInUp}
-                className="text-[28px] sm:text-[34px] md:text-[44px] font-bold mb-5 sm:mb-6 leading-[1.25]"
-              >
+              </div>
+              <h3 className="reveal-stagger-item text-[28px] sm:text-[34px] md:text-[44px] font-bold mb-5 sm:mb-6 leading-[1.25]">
                 Pertanian Edukasi
-              </motion.h3>
-              <motion.div
-                variants={fadeInUp}
-                className="bg-white/5 p-5 sm:p-6 rounded-2xl border-l-4 border-[#a5d15a] mb-6 sm:mb-8 backdrop-blur-sm"
-              >
+              </h3>
+              <div className="reveal-stagger-item bg-white/5 p-5 sm:p-6 rounded-2xl border-l-4 border-[#a5d15a] mb-6 sm:mb-8 backdrop-blur-sm">
                 <p className="text-white/90 text-[16px] sm:text-[19px] leading-relaxed italic font-serif">
                   &quot;Belajar pertanian tidak hanya dari buku, tetapi langsung
                   dari tanah dan prosesnya.&quot;
                 </p>
-              </motion.div>
-              <motion.p
-                variants={fadeInUp}
-                className="text-TextColor2-0 mb-8 leading-[1.8] text-[16px] sm:text-[17px] max-w-xl"
-              >
+              </div>
+              <p className="reveal-stagger-item text-TextColor2-0 mb-8 leading-[1.8] text-[16px] sm:text-[17px] max-w-xl">
                 Bersama fasilitator berpengalaman dan para santri, kami membuka
                 pintu bagi anak-anak, pelajar, mahasiswa, hingga masyarakat umum
                 untuk terjun langsung melalui:
-              </motion.p>
+              </p>
 
-              <motion.ul
-                variants={fadeInUp}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 sm:gap-y-4"
-              >
+              <ul className="reveal-stagger-item grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 sm:gap-y-4">
                 {[
                   "Praktik budidaya tanaman",
                   "Teknik pembibitan & persemaian",
@@ -414,26 +352,21 @@ const Home1 = () => {
                   "Sukacita panen",
                   "Workshop pertanian",
                 ].map((item, idx) => (
-                  <motion.li
+                  <li
                     key={idx}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97, y: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="flex items-center gap-3 bg-white/5 px-4 py-3 rounded-lg border border-white/10 hover:bg-white/10 hover:border-white/25 dark:hover:bg-white/[0.07] dark:hover:border-white/20 transition-colors duration-300 select-none touch-manipulation cursor-default group"
+                    className="flex items-center gap-3 bg-white/5 px-4 py-3 rounded-lg border border-white/10 hover:bg-white/10 hover:border-white/25 dark:hover:bg-white/[0.07] dark:hover:border-white/20 transition-all duration-300 select-none touch-manipulation cursor-default group hover:-translate-y-0.5 active:scale-[0.97]"
                   >
                     <span className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 text-[#a5d15a] group-active:scale-90 transition-transform duration-200">
                       <BsArrowRight className="text-sm" />
                     </span>
                     <span className="text-white/90 font-medium">{item}</span>
-                  </motion.li>
+                  </li>
                 ))}
-              </motion.ul>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
+              </ul>
+            </RevealGroup>
+            <Reveal
+              as="div"
+              variant="reveal-x"
               className="order-1 lg:order-2 relative h-[300px] sm:h-[420px] lg:h-[550px] rounded-[2rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-[6px] sm:border-[8px] border-white/10"
             >
               <img loading="lazy" decoding="async"
@@ -442,7 +375,7 @@ const Home1 = () => {
                 className="w-full h-full object-cover opacity-90 transition-transform duration-700 hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-            </motion.div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -468,11 +401,9 @@ const Home1 = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+            <Reveal
+              as="div"
+              variant="reveal-scale"
               className="relative h-[300px] sm:h-[420px] lg:h-[550px] rounded-[2rem] overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.10)] group"
             >
               <img loading="lazy" decoding="async"
@@ -491,14 +422,8 @@ const Home1 = () => {
                   </p>
                 </div>
               </div>
-            </motion.div>
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="space-y-6"
-            >
+            </Reveal>
+            <RevealGroup className="space-y-6" step={0.1}>
               {[
                 {
                   title: "Kemandirian Pangan Pesantren",
@@ -516,13 +441,9 @@ const Home1 = () => {
                   icon: <FaCampground />,
                 },
               ].map((item, idx) => (
-                <motion.div
-                  variants={fadeInUp}
+                <div
                   key={idx}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.98, y: 0 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="p-5 sm:p-6 lg:p-8 bg-card rounded-[2rem] border border-line flex gap-4 sm:gap-6 items-start shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-none hover:border-PrimaryColor-0/30 select-none touch-manipulation transition-shadow duration-300 group"
+                  className="reveal-stagger-item p-5 sm:p-6 lg:p-8 alfilaha-card rounded-[2rem] border border-line flex gap-4 sm:gap-6 items-start hover:border-PrimaryColor-0/40 select-none touch-manipulation group hover:-translate-y-1 active:scale-[0.98]"
                 >
                   <div className="w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] bg-[#e6f2f0] dark:bg-PrimaryColor-0/20 text-PrimaryColor-0 rounded-[18px] flex items-center justify-center flex-shrink-0 text-[24px] sm:text-[28px] group-hover:bg-PrimaryColor-0/12 group-hover:text-PrimaryColor-0/80 dark:group-hover:bg-PrimaryColor-0/15 dark:group-hover:text-PrimaryColor-0/80 group-active:scale-95 transition-colors duration-300">
                     {item.icon}
@@ -535,9 +456,9 @@ const Home1 = () => {
                       {item.desc}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </RevealGroup>
           </div>
         </div>
       </section>
@@ -569,24 +490,13 @@ const Home1 = () => {
             </Link>
           </div>
 
+          <RevealGroup>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {wisata.length > 0
               ? wisata.map((paket, idx) => (
-                  <motion.div
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={{
-                      hidden: { opacity: 0, y: 30 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { delay: idx * 0.1, duration: 0.5 },
-                      },
-                    }}
-                    whileHover={{ y: -10 }}
+                  <div
                     key={paket.id || idx}
-                    className="bg-card rounded-[2rem] overflow-hidden shadow-sm border border-line flex flex-col group hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-none transition-all duration-300"
+                    className="reveal-stagger-item alfilaha-card rounded-[2rem] border border-line flex flex-col group hover:border-PrimaryColor-0/60 hover:-translate-y-2.5 transition-all duration-300"
                   >
                     <div
                       className="cursor-pointer flex-1 flex flex-col"
@@ -602,7 +512,7 @@ const Home1 = () => {
                           alt={paket.nama_paket}
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
-                        <div className="absolute top-3 right-3 sm:top-5 sm:right-5 bg-card border border-line px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-PrimaryColor-0 text-sm sm:text-base font-bold shadow-sm flex items-center gap-2">
+                        <div className="absolute top-3 right-3 sm:top-5 sm:right-5 bg-card border border-line px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-PrimaryColor-0 text-sm sm:text-base font-bold shadow-[var(--shadow-badge)] flex items-center gap-2">
                           <FaStore className="text-sm" /> {paket.harga}
                         </div>
                       </div>
@@ -623,18 +533,18 @@ const Home1 = () => {
                       <Link
                         to="/pesan-tempat"
                         state={{ selectedPaket: paket.nama_paket }}
-                        className="w-full py-3.5 sm:py-4 px-5 text-center rounded-xl border border-PrimaryColor-0/30 text-PrimaryColor-0 font-semibold text-[15px] sm:text-base hover:bg-PrimaryColor-0/10 hover:border-PrimaryColor-0/50 dark:hover:bg-PrimaryColor-0/15 transition-colors duration-300 flex justify-center items-center gap-2"
+                        className="w-full py-3.5 sm:py-4 px-5 text-center rounded-xl font-AlbertSans font-semibold text-[15px] sm:text-base bg-white dark:bg-card border border-PrimaryColor-0 text-[#0c7f6e] dark:text-PrimaryColor-0 hover:bg-PrimaryColor-0 hover:text-white active:bg-[#0a6658] active:text-white flex justify-center items-center gap-2 transition-colors duration-200"
                       >
                         Pesan Sekarang
                         <FaArrowRightLong className="text-sm" />
                       </Link>
                     </div>
-                  </motion.div>
+                  </div>
                 ))
               : [1, 2, 3].map((_, idx) => (
                   <div
                     key={idx}
-                    className="bg-card rounded-[2rem] overflow-hidden border border-line animate-pulse flex flex-col"
+                    className="reveal-stagger-item alfilaha-card rounded-[2rem] overflow-hidden border border-line animate-pulse flex flex-col"
                   >
                     <div className="h-[200px] sm:h-[240px] bg-surface2 flex-shrink-0"></div>
                     <div className="px-5 sm:px-8 pt-5 sm:pt-7 pb-4 sm:pb-5 flex flex-col flex-1">
@@ -650,6 +560,7 @@ const Home1 = () => {
                   </div>
                 ))}
           </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -690,23 +601,13 @@ const Home1 = () => {
             </Link>
           </div>
 
+          <RevealGroup>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {blogs.length > 0 ? (
               blogs.map((blog, idx) => (
-                <motion.div
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={{
-                    hidden: { opacity: 0, y: 30 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { delay: idx * 0.1, duration: 0.5 },
-                    },
-                  }}
+                <div
                   key={blog.id}
-                  className="bg-card rounded-[2rem] overflow-hidden shadow-sm border border-line hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-none transition-all group flex flex-col"
+                  className="reveal-stagger-item alfilaha-card rounded-[2rem] overflow-hidden border border-line group hover:border-PrimaryColor-0/60 hover:-translate-y-2.5 transition-all duration-300 flex flex-col"
                 >
                   <div className="h-[200px] sm:h-[260px] overflow-hidden relative">
                     <img loading="lazy" decoding="async"
@@ -734,17 +635,17 @@ const Home1 = () => {
                         : ""}
                         
                     </p>
-                    <div className="pt-6 border-t border-BorderColor2-0">
+                    <div className="pt-6 border-t border-gray-200 dark:border-line">
                       <Link
                         to={`/blog_details/${blog.id}`}
-                        className="inline-flex items-center gap-2 text-PrimaryColor-0 font-bold hover:gap-3 transition-all text-[15px] uppercase tracking-wide"
+                        className="w-full py-3 px-5 rounded-xl font-AlbertSans font-semibold bg-white dark:bg-card border border-PrimaryColor-0 text-[#0c7f6e] dark:text-PrimaryColor-0 hover:bg-PrimaryColor-0 hover:text-white active:bg-[#0a6658] active:text-white flex justify-center items-center gap-2 transition-colors duration-200"
                       >
-                        Baca Selengkapnya{" "}
-                        <FaArrowRightLong className="text-lg" />
+                        Baca Selengkapnya
+                        <FaArrowRightLong className="text-sm" />
                       </Link>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))
             ) : (
               <p className="text-TextColor-0 col-span-3 text-center">
@@ -752,6 +653,7 @@ const Home1 = () => {
               </p>
             )}
           </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -760,35 +662,23 @@ const Home1 = () => {
         <div className="absolute top-0 right-0 w-1/2 h-full bg-surface2 -z-10 hidden lg:block rounded-l-[4rem]"></div>
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-14 lg:gap-16 items-center">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="lg:pr-10 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pl-0 lg:pr-0"
-            >
-              <motion.div variants={fadeInUp} className="flex mb-4">
+            <RevealGroup className="lg:pr-10 pl-4 pr-2 sm:pl-7 sm:pr-4 lg:pl-0 lg:pr-0">
+              <div className="reveal-stagger-item flex mb-4">
                 <h5 className="font-AlbertSans font-semibold text-PrimaryColor-0 flex items-center gap-2 uppercase tracking-[0.1em]">
                   <img decoding="async" loading="lazy" src={subTitleShape} draggable="false" />
                   Hubungi Kami
                 </h5>
-              </motion.div>
-              <motion.h2
-                variants={fadeInUp}
-                className="text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] mb-4 sm:mb-5"
-              >
+              </div>
+              <h2 className="reveal-stagger-item text-[28px] sm:text-[34px] md:text-[44px] font-bold text-HeadingColor-0 leading-[1.25] mb-4 sm:mb-5">
                 Pintu Kami Selalu Terbuka
-              </motion.h2>
-              <motion.p
-                variants={fadeInUp}
-                className="text-TextColor-0 mb-8 sm:mb-10 text-[16px] sm:text-[17px] leading-[1.8] max-w-xl"
-              >
+              </h2>
+              <p className="reveal-stagger-item text-TextColor-0 mb-8 sm:mb-10 text-[16px] sm:text-[17px] leading-[1.8] max-w-xl">
                 Rencanakan kunjungan Anda hari ini atau diskusikan ide
                 kolaborasi bersama kami. Kami selalu menyambut siapa saja yang
                 ingin bertumbuh bersama alam.
-              </motion.p>
+              </p>
 
-              <motion.div variants={fadeInUp} className="space-y-6">
+              <div className="reveal-stagger-item space-y-6">
                 {[
                   {
                     icon: <FaMapMarkerAlt />,
@@ -818,7 +708,7 @@ const Home1 = () => {
                 ].map((info, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6 bg-card rounded-2xl shadow-sm border border-line hover:border-[#0a6658] hover:shadow-sm transition-all duration-300 group"
+                    className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6 alfilaha-card rounded-2xl border border-line hover:border-[#0a6658] group"
                   >
                     <div className="w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] bg-[#e6f2f0] dark:bg-PrimaryColor-0/20 rounded-full flex items-center justify-center flex-shrink-0 text-PrimaryColor-0 text-xl sm:text-2xl group-hover:bg-[#0a6658] group-hover:text-white dark:group-hover:bg-PrimaryColor-0/25 dark:group-hover:text-PrimaryColor-0 transition-colors duration-300">
                       {info.icon}
@@ -833,9 +723,9 @@ const Home1 = () => {
                     </div>
                   </div>
                 ))}
-              </motion.div>
+              </div>
 
-              <motion.div variants={fadeInUp} className="mt-12">
+              <div className="reveal-stagger-item mt-12">
                 <a
                   href="https://wa.me/6282135191782"
                   target="_blank"
@@ -844,14 +734,12 @@ const Home1 = () => {
                 >
                   <FaWhatsapp className="text-[22px]" /> Hubungi via WhatsApp
                 </a>
-              </motion.div>
-            </motion.div>
+              </div>
+            </RevealGroup>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
+            <Reveal
+              as="div"
+              variant="reveal-scale"
               className="h-[320px] sm:h-[450px] lg:h-[700px] rounded-[2.5rem] overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.10)] border-[6px] sm:border-[10px] border-white/50 dark:border-white/10 relative z-10"
             >
               <iframe
@@ -863,7 +751,7 @@ const Home1 = () => {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               ></iframe>
-            </motion.div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -871,7 +759,7 @@ const Home1 = () => {
       {/* Modal Detail Paket */}
       {selectedDetail && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
-          <div className="bg-card rounded-2xl w-full max-w-2xl max-h-[90svh] overflow-y-auto shadow-2xl relative">
+          <div className="animasi-modal-masuk bg-card rounded-2xl w-full max-w-2xl max-h-[90svh] overflow-y-auto shadow-2xl border border-line relative">
             {/* Close button */}
             <button
               onClick={() => setSelectedDetail(null)}

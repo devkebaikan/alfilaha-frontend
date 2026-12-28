@@ -12,7 +12,6 @@ import {
   FiDownload,
   FiGrid,
 } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeCanvas } from "qrcode.react";
 import ModalBukti from "../../../Shared/ModalBukti/ModalBukti";
 import { parseTernakInfo } from "../../../Shared/tugasInfo";
@@ -382,10 +381,8 @@ const TernakDetail = () => {
           </Link>
 
           {isLoggedIn && (internalUserData || santriData) && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-r from-surface2 to-card p-5 rounded-2xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between"
+            <div
+              className="bg-gradient-to-r from-surface2 to-card p-5 rounded-2xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between reveal"
             >
               <div>
                 <div className="flex items-center gap-3 mb-1">
@@ -441,7 +438,7 @@ const TernakDetail = () => {
                 <FiLogOut className="mr-2 group-hover:-translate-x-0.5 transition-transform" />
                 Logout
               </button>
-            </motion.div>
+            </div>
           )}
         </div>
 
@@ -499,14 +496,10 @@ const TernakDetail = () => {
 
           <div className="md:w-1/2 p-6 sm:p-8 bg-surface2 flex flex-col border-l border-line">
             {/* Panel mode tugas — hanya muncul saat dibuka dari Dashboard Santri */}
-            <AnimatePresence>
             {canShowCareSection && taskMode && !panelTugasTersembunyi && (
-              <motion.div
-                className="mb-6 overflow-hidden"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8, height: 0 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
+              <div
+                className="mb-6 reveal"
+                style={{ animation: "reveal 0.35s ease-out forwards" }}
               >
                 <div className="rounded-2xl border-2 border-green-200 dark:border-green-500/40 bg-green-50/70 dark:bg-green-500/10 p-5 shadow-sm">
                   <div className="flex items-start gap-3">
@@ -558,9 +551,8 @@ const TernakDetail = () => {
                     <FiArrowLeft size={16} /> Kembali ke Dashboard
                   </button>
                 </div>
-              </motion.div>
+              </div>
             )}
-            </AnimatePresence>
 
             <div className="bg-card rounded-xl border border-line shadow-sm overflow-hidden">
               <GridAksiTernak aksi={ternak.aksi || []} />
@@ -731,8 +723,7 @@ const TernakDetail = () => {
       </div>
 
       {/* Modal kirim bukti tugas (mode ?tugas=) */}
-      <AnimatePresence>
-        {showTaskModal && tugas && (
+      {showTaskModal && tugas && (
           <ModalBukti
             tugas={tugas}
             token={localStorage.getItem("santri_token")}
@@ -741,22 +732,17 @@ const TernakDetail = () => {
             onClose={() => setShowTaskModal(false)}
             onSuccess={handleTaskSuccess}
           />
-        )}
-      </AnimatePresence>
+      )}
 
-      <AnimatePresence>
-        {zoomFoto && (
+      {zoomFoto && (
+        <div
+          className="fixed inset-0 z-[1100] bg-black/85 flex items-center justify-center p-4 backdrop-blur-sm"
+          onClick={() => setZoomFoto(null)}
+        >
           <div
-            className="fixed inset-0 z-[1100] bg-black/85 flex items-center justify-center p-4 backdrop-blur-sm"
-            onClick={() => setZoomFoto(null)}
+            className="relative max-w-4xl w-full bg-black rounded-3xl p-3 shadow-2xl animasi-modal-masuk"
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              className="relative max-w-4xl w-full bg-black rounded-3xl p-3 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
               <img
                 src={zoomFoto}
                 alt="Foto perawatan"
@@ -770,10 +756,9 @@ const TernakDetail = () => {
               >
                 ×
               </button>
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
     </div>
   );
 };

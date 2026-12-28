@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { FiUpload, FiX, FiArrowLeft } from "react-icons/fi";
-import { adminFetch } from "../../../../adminAuth";
+
 import { clipLogo } from "../../../../utils/clipLogo";
 
 const DonasiForm = ({ initialData, onSubmit, onCancel }) => {

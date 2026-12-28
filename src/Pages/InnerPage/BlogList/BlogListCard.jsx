@@ -17,7 +17,7 @@ const BlogListCard = ({
   blogListBtnIcon,
 }) => {
   return (
-    <div className="border border-line rounded-md overflow-hidden group">
+    <div className="alfilaha-card border border-line rounded-md overflow-hidden group">
       <div className="relative overflow-hidden">
         <img decoding="async"
           loading="lazy"
