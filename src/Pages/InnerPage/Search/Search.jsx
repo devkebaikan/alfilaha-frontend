@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { IoSearch } from "react-icons/io5";
-import { motion } from "framer-motion";
 import BlogCard from "../BlogGrid/BlogCard";
 
 const API = import.meta.env.VITE_PUBLIC_API;
@@ -252,11 +251,8 @@ const Search = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {filteredPages.map((page, index) => {
                         const content = (
-                          <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: index * 0.05 }}
-                            className="bg-card p-5 rounded-2xl border border-line shadow-sm hover:shadow-md hover:border-PrimaryColor-0 transition-all h-full"
+                          <div
+                            className="alfilaha-card bg-card p-5 rounded-2xl border border-line hover:border-PrimaryColor-0 transition-all h-full reveal"
                           >
                             <div className="flex justify-between items-start gap-3 mb-2">
                               <h4 className="font-bold text-lg text-HeadingColor-0 group-hover:text-PrimaryColor-0 transition-colors">
@@ -269,7 +265,7 @@ const Search = () => {
                             <p className="text-sm text-TextColor-0 line-clamp-2">
                               {page.desc}
                             </p>
-                          </motion.div>
+                          </div>
                         );
 
                         return page.external ? (
@@ -301,7 +297,7 @@ const Search = () => {
                         <Link
                           key={item.id}
                           to={`/tanaman/${item.id}`}
-                          className="group bg-card rounded-2xl border border-line p-4 shadow-sm hover:shadow-md hover:border-PrimaryColor-0 transition-all flex gap-4"
+                          className="alfilaha-card group bg-card rounded-2xl border border-line p-4 hover:border-PrimaryColor-0 transition-all flex gap-4"
                         >
                           {item.gambar && (
                             <img
@@ -335,7 +331,7 @@ const Search = () => {
                         <Link
                           key={item.id}
                           to={`/peternakan/${item.id}`}
-                          className="group bg-card rounded-2xl border border-line p-4 shadow-sm hover:shadow-md hover:border-PrimaryColor-0 transition-all flex gap-4"
+                          className="alfilaha-card group bg-card rounded-2xl border border-line p-4 hover:border-PrimaryColor-0 transition-all flex gap-4"
                         >
                           {item.foto && (
                             <img
@@ -370,7 +366,7 @@ const Search = () => {
                         <Link
                           key={item.id}
                           to={`/kelas/${item.id}`}
-                          className="group bg-card rounded-2xl border border-line p-4 shadow-sm hover:shadow-md hover:border-PrimaryColor-0 transition-all flex gap-4"
+                          className="alfilaha-card group bg-card rounded-2xl border border-line p-4 hover:border-PrimaryColor-0 transition-all flex gap-4"
                         >
                           {item.foto && (
                             <img
@@ -401,12 +397,7 @@ const Search = () => {
                     {sectionTitle("Artikel Blog", filteredBlogs.length)}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                       {filteredBlogs.map((item, index) => (
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: index * 0.1 }}
-                          key={item.id}
-                        >
+                        <div key={item.id} className="reveal">
                           <BlogCard
                             blogThumb={
                               item.image
@@ -420,7 +411,7 @@ const Search = () => {
                             btnContent={"Baca Selengkapnya"}
                             btnIcon={<FaArrowRightLong />}
                           />
-                        </motion.div>
+                        </div>
                       ))}
                     </div>
                   </div>

@@ -18,7 +18,7 @@ import {
   FiX,
   FiRefreshCw,
 } from "react-icons/fi";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import { useNotifikasi } from "../../../Context/NotifikasiContext";
 
 const BagianJudul = ({ ikon, judul }) => (
@@ -310,7 +310,7 @@ const PesanTempat = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const fieldClass = "w-full py-3.5 pl-11 pr-4 rounded-xl bg-surface border border-line text-ink placeholder:text-muted/60 text-sm font-medium shadow-sm outline-none transition-all duration-300 focus:border-PrimaryColor-0 focus:ring-4 focus:ring-PrimaryColor-0/15";
+  const fieldClass = "w-full py-3.5 pl-11 pr-4 rounded-xl bg-surface border border-line text-ink placeholder:text-muted/60 text-sm font-medium outline-none transition-all duration-300 focus:border-PrimaryColor-0 focus:ring-4 focus:ring-PrimaryColor-0/15";
 
   return (
     <>
@@ -445,7 +445,7 @@ const PesanTempat = () => {
             {/* ── FORM CARD ─────────────────────────────────────────── */}
             <div
               ref={formRef}
-              className="bg-card rounded-3xl p-6 sm:p-10 shadow-xl shadow-black/5 border border-line scroll-mt-8"
+              className="alfilaha-card bg-card rounded-3xl p-6 sm:p-10 border border-line scroll-mt-8"
             >
               <form onSubmit={handleSubmit} className="space-y-10">
                 {/* Informasi Kontak */}
@@ -646,21 +646,24 @@ const PesanTempat = () => {
                 </div>
 
                 {/* Catatan Tambahan */}
-                <div className="border-t border-line pt-10">
+                <div className="border-t border-line pt-6 sm:pt-10">
                   <BagianJudul
                     ikon={<FiMessageSquare size={20} />}
                     judul="Catatan Tambahan"
                   />
                   <div className="relative">
-                    <IconBungkus isi={<FiMessageSquare size={16} />} />
+                    {/* Ikon sejajar dengan baris pertama teks (bukan di tengah textarea) */}
+                    <span className="pointer-events-none absolute left-4 top-4 text-muted">
+                      <FiMessageSquare size={16} />
+                    </span>
                     <textarea
                       name="message"
                       id="message"
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="Tambahkan catatan atau permintaan khusus (opsional)"
-                      rows="5"
-                      className="w-full py-3.5 pl-11 pr-4 rounded-xl bg-surface border border-line text-ink placeholder:text-muted/60 text-sm font-medium shadow-sm outline-none transition-all duration-300 focus:border-PrimaryColor-0 focus:ring-4 focus:ring-PrimaryColor-0/15 resize-none"
+                      rows="4"
+                      className="w-full py-3.5 pl-11 pr-4 rounded-xl bg-surface border border-line text-ink placeholder:text-muted/60 text-[16px] sm:text-sm leading-relaxed font-medium outline-none transition-all duration-300 focus:border-PrimaryColor-0 focus:ring-4 focus:ring-PrimaryColor-0/15 min-h-[120px] resize-y"
                     ></textarea>
                   </div>
                 </div>
@@ -685,7 +688,7 @@ const PesanTempat = () => {
             {/* ── SIDEBAR ───────────────────────────────────────────── */}
             <aside className="space-y-6 lg:sticky lg:top-8">
               {/* Kontak */}
-              <div className="bg-card rounded-3xl p-6 border border-line shadow-lg shadow-black/5">
+              <div className="alfilaha-card bg-card rounded-3xl p-6 border border-line">
                 <h3 className="font-AlbertSans font-bold text-lg text-HeadingColor-0 mb-5 flex items-center gap-2">
                   <span className="w-8 h-8 rounded-lg bg-PrimaryColor-0/10 text-PrimaryColor-0 grid place-items-center">
                     <FiPhone size={15} />

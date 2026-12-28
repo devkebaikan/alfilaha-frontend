@@ -1,7 +1,7 @@
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import projectDetailsThumb from "/images/project-details-thumb.jpg";
 import projectDetailsListThumb from "/images/project-details-item-images.jpg";
-import { FaArrowRightLong, FaCircleCheck } from "react-icons/fa6";
+import { FaCircleCheck } from "react-icons/fa6";
 
 const ProjectDetails = () => {
   return (

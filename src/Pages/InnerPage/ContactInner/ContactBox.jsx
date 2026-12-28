@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+
 import { FaLocationDot, FaPhoneVolume } from "react-icons/fa6";
 import { BiSupport } from "react-icons/bi";
 
@@ -12,7 +12,7 @@ const ContactBox = () => {
               <FaLocationDot size={"30"} />
             </div>
             <h5 className="font-AlbertSans font-medium text-[22px] text-white mt-6 mb-3">
-              Office Address
+              Alamat Kantor
             </h5>
             <p className="font-AlbertSans text-white hover:text-SecondaryColor-0 transition-colors text-[15px] sm:text-base leading-[1.7]">
               <a
@@ -30,7 +30,7 @@ const ContactBox = () => {
               <FaPhoneVolume size={"30"} />
             </div>
             <h5 className="font-AlbertSans font-medium text-[22px] text-white mt-6 mb-3">
-              Make A Call / Chat
+              Telepon / Percakapan
             </h5>
             <ul>
               <li>
@@ -51,7 +51,7 @@ const ContactBox = () => {
               <BiSupport size={"30"} />
             </div>
             <h5 className="font-AlbertSans font-medium text-[22px] text-white mt-6 mb-3">
-              Online Support
+              Bantuan Daring
             </h5>
             <ul>
               <li>

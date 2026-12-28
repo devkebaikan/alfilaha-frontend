@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
-import subTitleShape from "/images/sub-title-shape.png";
+
 import { ikonAksiUntuk } from "../../../Shared/ikonAksi";
 
 const LABEL_AKSI_LAMPAU = {
@@ -80,7 +79,7 @@ const CekTanaman = () => {
           <div className="max-w-2xl mx-auto mb-16">
             <form
               onSubmit={handleSearch}
-              className="bg-card p-8 rounded-lg shadow-lg border border-line"
+              className="alfilaha-card bg-card p-8 rounded-2xl border border-line"
             >
               <div className="mb-6">
                 <label
@@ -112,7 +111,7 @@ const CekTanaman = () => {
             </form>
 
             {errorMsg && (
-              <div className="mt-6 p-4 bg-red-50 text-red-600 rounded-lg border border-red-100 text-center font-semibold">
+              <div className="mt-6 p-4 bg-red-50 text-red-600 rounded-2xl border border-red-100 text-center font-semibold">
                 {errorMsg}
               </div>
             )}
@@ -121,7 +120,7 @@ const CekTanaman = () => {
           {/* History Section */}
           {showHistory && tanamanData && (
             <div className="max-w-4xl mx-auto">
-              <div className="bg-card p-8 rounded-lg shadow-lg border border-line mb-8 flex flex-col md:flex-row gap-8">
+              <div className="alfilaha-card bg-card p-8 rounded-2xl border border-line mb-8 flex flex-col md:flex-row gap-8">
                 {tanamanData.gambar && (
                   <div className="md:w-1/3 shrink-0 rounded-xl overflow-hidden shadow-inner">
                     <img loading="lazy" decoding="async"
@@ -171,7 +170,7 @@ const CekTanaman = () => {
               </h3>
 
               {historyData.length === 0 ? (
-                <div className="bg-card p-8 rounded-lg shadow border border-line text-center">
+                <div className="alfilaha-card bg-card p-8 rounded-2xl border border-line text-center">
                   <p className="text-muted">
                     Belum ada catatan perawatan untuk tanaman ini.
                   </p>
@@ -181,7 +180,7 @@ const CekTanaman = () => {
                   {historyData.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-card p-6 rounded-lg shadow border border-line transition-all duration-300 hover:shadow-lg"
+                      className="alfilaha-card bg-card p-6 rounded-2xl border border-line transition-all duration-300"
                     >
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
                         <h4 className="font-AlbertSans font-semibold text-xl text-HeadingColor-0 flex items-center gap-2">

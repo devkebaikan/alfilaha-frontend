@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
-import subTitleShape from "/images/sub-title-shape.png";
 
 const PaketWisata = () => {
   const [paketList, setPaketList] = useState([]);
@@ -27,14 +25,14 @@ const PaketWisata = () => {
 
   const PricingCard = ({ paket }) => (
     <div
-      className={`bg-card rounded-lg overflow-hidden transition-all duration-500 hover:shadow-xl ${
+      className={`alfilaha-card rounded-2xl overflow-hidden transition-all duration-300 ${
         paket.isPopular
-          ? "border-2 border-PrimaryColor-0 relative"
-          : "border border-BorderColor2-0"
+          ? "border-[1.5px] border-PrimaryColor-0 shadow-[0_4px_24px_rgba(12,127,110,.12)]"
+          : "border border-line hover:border-PrimaryColor-0/60"
       }`}
     >
       {paket.isPopular && (
-        <div className="bg-PrimaryColor-0 text-white text-center py-2 font-AlbertSans font-semibold">
+        <div className="bg-PrimaryColor-0 text-white text-center py-2 font-AlbertSans font-semibold text-sm">
           Paling Populer
         </div>
       )}
@@ -52,12 +50,12 @@ const PaketWisata = () => {
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-            </div> 
+            </div>
           )}
-          <h3 className="font-AlbertSans font-bold text-2xl text-ink mb-4 group-hover:text-PrimaryColor-0 transition-colors">
+          <h3 className="font-AlbertSans font-bold text-2xl text-ink mb-4 transition-colors">
             {paket.nama_paket}
           </h3>
-          <div className="flex items-baseline gap-2 mb-6 border-b border-BorderColor2-0 pb-6">
+          <div className="flex items-baseline gap-2 mb-6 border-b border-gray-200 pb-6">
             <span className="font-AlbertSans font-bold text-2xl sm:text-3xl text-PrimaryColor-0">
               {paket.harga}
             </span>
@@ -72,10 +70,10 @@ const PaketWisata = () => {
         <div className="mt-4">
           <Link to="/pesan-tempat" state={{ selectedPaket: paket.nama_paket }}>
             <button
-              className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-md transition-all duration-300 font-AlbertSans font-semibold ${
+              className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-AlbertSans font-semibold transition-colors duration-200 ${
                 paket.isPopular
-                  ? "bg-PrimaryColor-0 text-white hover:bg-opacity-90"
-                  : "border-2 border-PrimaryColor-0 text-PrimaryColor-0 hover:bg-PrimaryColor-0 hover:text-white"
+                  ? "bg-PrimaryColor-0 text-white hover:bg-[#0a6658] active:bg-[#085448] focus-visible:ring-2 focus-visible:ring-PrimaryColor-0 focus-visible:ring-offset-2"
+                  : "bg-white dark:bg-card border border-PrimaryColor-0 text-[#0c7f6e] dark:text-PrimaryColor-0 hover:bg-PrimaryColor-0 hover:text-white active:bg-[#0a6658] active:text-white focus-visible:ring-2 focus-visible:ring-PrimaryColor-0 focus-visible:ring-offset-2"
               }`}
             >
               Pesan Sekarang
@@ -125,7 +123,7 @@ const PaketWisata = () => {
           </div>
 
           {/* Info Tambahan */}
-          <div className="mt-16 bg-gradient-to-br from-surface2 to-card dark:from-slate-800/60 dark:to-slate-900/40 p-8 rounded-lg border border-BorderColor2-0">
+          <div className="mt-16 alfilaha-card bg-gradient-to-br from-surface2 to-card dark:from-slate-800/60 dark:to-slate-900/40 p-8 rounded-2xl border border-gray-200 dark:border-line">
             <h3 className="font-AlbertSans font-bold text-2xl text-ink mb-4">
               Informasi Penting
             </h3>
@@ -209,7 +207,7 @@ const PaketWisata = () => {
 
             {/* Modal Content */}
             <div className="p-8">
-              <h3 className="text-xl font-bold text-ink mb-4 border-b pb-2 border-BorderColor2-0">
+              <h3 className="text-xl font-bold text-ink mb-4 border-b pb-2 border-gray-200 dark:border-line">
                 Detail Fasilitas & Kegiatan
               </h3>
               <div
@@ -217,7 +215,7 @@ const PaketWisata = () => {
                 dangerouslySetInnerHTML={{ __html: selectedDetail.deskripsi }}
               />
 
-              <div className="flex gap-4 pt-4 border-t border-BorderColor2-0">
+              <div className="flex gap-4 pt-4 border-t border-gray-200 dark:border-line">
                 <button
                   onClick={() => setSelectedDetail(null)}
                   className="flex-1 py-3 px-6 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors"
@@ -229,7 +227,7 @@ const PaketWisata = () => {
                   state={{ selectedPaket: selectedDetail.nama_paket }}
                   className="flex-1"
                 >
-                  <button className="w-full py-3 px-6 rounded-xl bg-PrimaryColor-0 text-white font-semibold hover:bg-opacity-90 flex items-center justify-center gap-2 transition-colors">
+                  <button className="w-full py-3 px-6 rounded-xl bg-PrimaryColor-0 text-white font-semibold hover:bg-[#0a6658] active:bg-[#085448] flex items-center justify-center gap-2 transition-colors">
                     Pesan Sekarang <FaArrowRightLong />
                   </button>
                 </Link>

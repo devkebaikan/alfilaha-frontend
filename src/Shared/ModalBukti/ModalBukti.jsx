@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 import {
   FiCheckCircle, FiCamera, FiX, FiAlertCircle,
   FiUpload, FiFileText,
@@ -164,13 +163,7 @@ const ModalBukti = ({ tugas, token, tanamanId, aksi, ternakId, aksiIds, inputAng
 
   return (
     <div className="fixed inset-0 z-[999] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <motion.div
-        initial={{ opacity:0, y:60 }}
-        animate={{ opacity:1, y:0  }}
-        exit={{   opacity:0, y:60  }}
-        transition={{ type:"spring", damping:25, stiffness:300 }}
-        className="bg-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[95vh] flex flex-col"
-      >
+      <div className="bg-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[95vh] flex flex-col animasi-modal-masuk">
         {/* Accent bar atas */}
         <div className={`h-1.5 w-full flex-shrink-0 ${colors.dot}`} />
 
@@ -329,7 +322,7 @@ const ModalBukti = ({ tugas, token, tanamanId, aksi, ternakId, aksiIds, inputAng
             </form>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -5,16 +5,32 @@ import aboutIcon from "/images/about2-icon.png";
 import aboutIcon2 from "/images/about2-icon2.png";
 import aboutShape from "/images/about2-shape.png";
 import aboutShape2 from "/images/testi-shape-3.png";
-const About = () => {
+
+const About = ({ transparentBg = false, showDecor = true }) => {
   return (
-    <section className="page-top-spacing pb-12 sm:pb-16 lg:pb-[120px] bg-surface bg-[url('/images/about-bg.jpg')] dark:bg-none bg-cover bg-center bg-no-repeat relative overflow-hidden">
-      <img
-        decoding="async"
-        loading="lazy"
-        src={aboutShape}
-        draggable="false"
-        className="absolute -bottom-52 -right-20 hidden sm:block"
-      />
+    <section
+      className={`page-top-spacing pb-12 sm:pb-16 lg:pb-[120px] relative overflow-x-clip ${
+        transparentBg
+          ? "overflow-y-visible bg-transparent"
+          : "overflow-y-hidden bg-surface bg-[url('/images/about-bg.jpg')] dark:bg-none bg-cover bg-center bg-no-repeat"
+      }`}
+    >
+      {showDecor && (
+        <img
+          decoding="async"
+          loading="lazy"
+          src={aboutShape}
+          draggable="false"
+          aria-hidden="true"
+          className="absolute -bottom-24 -right-20 hidden sm:block pointer-events-none z-0"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, black 45%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 45%, transparent 100%)",
+          }}
+        />
+      )}
       <img
         decoding="async"
         loading="lazy"
@@ -23,7 +39,7 @@ const About = () => {
         className="absolute top-32 right-20 animate-zoomInOut hidden 2xl:block"
       />
 
-      <div className="Container">
+      <div className="Container relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-5 xl:gap-20 items-center">
           <div className="relative z-10 mx-auto lg:mx-0 w-full max-w-[498px]">
             <img

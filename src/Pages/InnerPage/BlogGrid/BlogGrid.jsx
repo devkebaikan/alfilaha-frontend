@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaAngleRight, FaArrowRightLong } from "react-icons/fa6";
 import BlogCard from "./BlogCard";
-import subTitleShape from "/images/sub-title-shape.png";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
 
 const BlogGrid = () => {
   const [blogs, setBlogs] = useState([]);

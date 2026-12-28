@@ -1,22 +1,17 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  FiCheckCircle, FiClock, FiCalendar, FiList, FiLogOut,
-  FiUser, FiUsers, FiX, FiAlertCircle, FiActivity,
-  FiAward, FiRefreshCw, FiChevronDown, FiChevronUp,
-  FiImage, FiSun, FiTrendingUp, FiBookOpen, FiGrid,
-  FiMoon, FiSunrise, FiPlayCircle,
-} from "react-icons/fi";
+import { FiCheckCircle, FiClock, FiCalendar, FiList, FiLogOut, FiUser, FiUsers, FiX, FiAlertCircle, FiActivity, FiAward, FiRefreshCw, FiChevronDown, FiChevronUp, FiImage, FiSun, FiTrendingUp, FiBookOpen, FiGrid, FiPlayCircle } from "react-icons/fi";
 import { kc } from "../../../Shared/kategoriWarna";
 import ModalBukti from "../../../Shared/ModalBukti/ModalBukti";
 import { AKSI_LABEL, parseTanamanInfo, parseTernakInfo } from "../../../Shared/tugasInfo";
 import { useAuth } from "../../../Context/AuthContext.jsx";
+import { useNotifikasi } from "../../../Context/NotifikasiContext";
+import { hariIniLokal, keTanggalInput } from "../../../utils/tanggal";
 
 const API = import.meta.env.VITE_PUBLIC_API;
 
-// Debug: log API URL saat module load
-console.log("[DashboardSantri] API URL:", API);
+// Debug: log API URL saat module load (dimatikan sementara)
+// console.log("[DashboardSantri] API URL:", API);
 
 /* ─── HELPERS ────────────────────────────────────────────────────────────── */
 const fmtTgl       = (d) => new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
@@ -198,15 +193,25 @@ const MonitoringRekan = ({ tugas, token, onClose }) => {
 
 /* ══════════════════════════════════════════════════════
    KARTU TUGAS — dipakai di section "Tugas Saya"
+   Satu palet: hijau Alfilaha + netral (tidak warna-warni per kategori).
+   Merah hanya untuk "Tenggat Hari Ini" (penanda penting).
    ══════════════════════════════════════════════════════ */
+const TINT_HIJAU =
+  "bg-[#16804B]/10 text-[#16804B] dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]";
+const CHIP_NETRAL =
+  "bg-surface2 border border-line text-ink";
+const BTN_DASAR =
+  "inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16804B]";
+const BTN_UTAMA = `${BTN_DASAR} h-11 sm:h-10 px-5 bg-[#16804B] hover:bg-[#126b3f] text-white shadow-sm`;
+const BTN_GARIS = `${BTN_DASAR} h-11 sm:h-10 px-5 border-2 border-[#16804B] dark:border-[#4ADE80]/70 text-[#16804B] dark:text-[#4ADE80] hover:bg-[#16804B]/[0.06] dark:hover:bg-[#4ADE80]/10`;
+const BTN_SEKUNDER = `${BTN_DASAR} h-10 px-2 sm:px-4 !gap-1.5 text-[13px] sm:text-sm min-w-0 flex-1 sm:flex-none border border-line bg-surface2/70 text-ink hover:border-[#16804B]/40 hover:text-[#16804B] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80]`;
 const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }) => {
   const done    = tugas.status === "selesai";
   const skipped = tugas.status === "dilewati";
-  const colors  = kc(tugas.kategori);
 
   // Cek apakah tugas ini hari ini atau mendatang
-  const todayISO = new Date().toISOString().split("T")[0];
-  const tugasDate = tugas.tanggal_tugas ? tugas.tanggal_tugas.split("T")[0] : "";
+  const todayISO = hariIniLokal();
+  const tugasDate = keTanggalInput(tugas.tanggal_tugas);
   const isToday   = tugasDate === todayISO;
   const isFuture  = tugasDate > todayISO;
 
@@ -235,10 +240,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
   const adaPelajaran = daftarPelajaran.length > 0;
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity:0, y:12 }}
-      animate={{ opacity:1, y:0 }}
+    <div
       className={`rounded-2xl overflow-hidden transition-all ${
         done
           ? "border border-green-200 dark:border-green-500/30 bg-green-50/60 dark:bg-green-500/10 shadow-sm"
@@ -247,38 +249,29 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
           : "border border-line bg-card shadow-sm hover:shadow-md"
       }`}
     >
-      {/* Accent bar atas */}
-      {!done && !skipped && <div className={`h-1 w-full ${colors.dot}`} />}
-
       <div className="p-4 sm:p-5">
         <div className="flex items-start gap-3 sm:gap-4">
-          {/* Ikon kategori */}
+          {/* Ikon (disembunyikan di HP agar isi kartu memakai lebar penuh) */}
           <div
-            className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${
-              done ? "bg-green-100 dark:bg-green-500/20" : colors.bg
-            }`}
+            className={`hidden sm:flex w-12 h-12 rounded-2xl items-center justify-center flex-shrink-0 ${TINT_HIJAU}`}
           >
-            {done ? (
-              <FiCheckCircle size={22} className="text-green-600 dark:text-green-400" />
-            ) : (
-              <FiClock size={20} className={colors.text} />
-            )}
+            {done ? <FiCheckCircle size={22} /> : <FiClock size={20} />}
           </div>
 
           {/* Info utama */}
           <div className="flex-1 min-w-0">
             {/* Badge */}
             <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colors.bg} ${colors.text}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${TINT_HIJAU}`}>
                 {tugas.nama_kategori || tugas.kategori}
               </span>
               {tugas.nama_lokasi && (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${CHIP_NETRAL}`}>
                   📍 {tugas.nama_lokasi}
                 </span>
               )}
               {done ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 flex items-center gap-1">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 ${TINT_HIJAU}`}>
                   <FiCheckCircle size={9} /> Selesai
                 </span>
               ) : !skipped && isToday ? (
@@ -286,7 +279,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                   Tenggat Hari Ini
                 </span>
               ) : !skipped && isFuture ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-300">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${CHIP_NETRAL} !text-muted`}>
                   Tugas Mendatang
                 </span>
               ) : null}
@@ -295,7 +288,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
             {/* Judul */}
             <h3
               className={`font-extrabold text-base leading-snug ${
-                done ? "text-green-800 dark:text-green-300" : "text-ink"
+                done ? "text-[#126b3f] dark:text-[#4ADE80]" : "text-ink"
               }`}
             >
               {tugas.nama_aktivitas}
@@ -316,7 +309,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                     className="rounded-xl border border-line bg-surface2/60 overflow-hidden"
                   >
                     {grp.hari && (
-                      <div className="px-3 py-1.5 bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 text-[11px] font-extrabold uppercase tracking-wide">
+                      <div className={`px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide ${TINT_HIJAU}`}>
                         {grp.hari}
                       </div>
                     )}
@@ -334,7 +327,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                             )}
                           </div>
                           {p.jam && (
-                            <span className="text-[11px] font-bold text-violet-600 dark:text-violet-300 flex items-center gap-1 shrink-0">
+                            <span className="text-[11px] font-bold text-[#16804B] dark:text-[#4ADE80] flex items-center gap-1 shrink-0">
                               <FiClock size={10} /> {p.jam}
                             </span>
                           )}
@@ -362,7 +355,7 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                 <span
                   className={`text-xs font-bold flex items-center gap-1 px-2 py-0.5 rounded-full ${
                     !done && !skipped && jamMulai
-                      ? "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                      ? TINT_HIJAU
                       : "bg-surface2 text-muted"
                   }`}
                 >
@@ -383,9 +376,9 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                 {daftarTanaman.map((t, i) => (
                   <span
                     key={`tanaman-${i}`}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-500/30 rounded-full px-2.5 py-1"
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 ${CHIP_NETRAL}`}
                   >
-                    <FiCheckCircle size={11} />
+                    <FiCheckCircle size={11} className="text-[#16804B] dark:text-[#4ADE80]" />
                     {t.nama}
                     {t.aksi && (
                       <span className="text-muted">
@@ -397,9 +390,9 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                 {daftarTernak.map((t, i) => (
                   <span
                     key={`ternak-${i}`}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30 rounded-full px-2.5 py-1"
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 ${CHIP_NETRAL}`}
                   >
-                    <FiActivity size={11} />
+                    <FiActivity size={11} className="text-[#16804B] dark:text-[#4ADE80]" />
                     {t.nama}
                     {t.aksi && <span className="text-muted">· {t.aksi}</span>}
                   </span>
@@ -430,46 +423,52 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
           </div>
         </div>
 
-        {/* Aksi: status rekan (outline) + selesaikan (primary) */}
+        {/* Aksi.
+            HP: tombol utama (Kerjakan / Selesaikan) selebar kartu di atas,
+            tombol sekunder (Ikuti Kelas, Status Rekan) berdampingan di bawah.
+            ≥576px: satu baris rata kanan — sekunder dulu, lalu utama. */}
         <div
-          className={`flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 ${
-            done || skipped ? "" : "mt-4 pt-4 border-t border-line"
+          className={`flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 ${
+            done || skipped ? "mt-3" : "mt-4 pt-4 border-t border-line"
           }`}
         >
-          {onIkutiKelas && (
-            <button
-              type="button"
-              onClick={onIkutiKelas}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-green-200 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-500/20 hover:border-green-300 dark:hover:border-green-400/60 active:scale-[0.98] transition shadow-sm"
-            >
-              <FiBookOpen size={14} />
-              Ikuti Kelas
-            </button>
+          {(onIkutiKelas || onMonitoring) && (
+            <div className="order-2 sm:order-1 flex gap-2">
+              {onIkutiKelas && (
+                <button type="button" onClick={onIkutiKelas} className={BTN_SEKUNDER}>
+                  <FiBookOpen size={15} className="shrink-0" />
+                  <span className="truncate">Ikuti Kelas</span>
+                </button>
+              )}
+              {onMonitoring && (
+                <button
+                  type="button"
+                  onClick={() => onMonitoring(tugas)}
+                  className={BTN_SEKUNDER}
+                >
+                  <FiUsers size={15} className="shrink-0" />
+                  <span className="truncate">
+                    {/* Layar sangat sempit (<380px): cukup "Rekan" */}
+                    <span className="hidden min-[380px]:inline">Status </span>
+                    Rekan
+                  </span>
+                  {tugas.jumlah_rekan ? (
+                    <span className="min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-[#16804B] dark:bg-[#4ADE80] text-white dark:text-[#0b2a1a] text-[10px] font-extrabold shrink-0">
+                      {tugas.jumlah_rekan}
+                    </span>
+                  ) : null}
+                </button>
+              )}
+            </div>
           )}
 
-          {onMonitoring && (
-            <button
-              type="button"
-              onClick={() => onMonitoring(tugas)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 hover:border-blue-300 dark:hover:border-blue-400/60 active:scale-[0.98] transition shadow-sm"
-            >
-              <FiUsers size={14} />
-              Status Rekan
-              {tugas.jumlah_rekan ? (
-                <span className="px-1.5 py-px rounded-full bg-blue-600 dark:bg-blue-400 text-white dark:text-blue-950 text-[10px] font-extrabold">
-                  {tugas.jumlah_rekan}
-                </span>
-              ) : null}
-            </button>
-          )}
-
-          {!done && !skipped && (
-            <>
+          {!done && !skipped && (adaTarget && onKerjakan || isToday) && (
+            <div className="order-1 sm:order-2 flex flex-col sm:flex-row gap-2">
               {adaTarget && onKerjakan && (
                 <button
                   type="button"
                   onClick={() => onKerjakan(tugas)}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-bold transition shadow-sm text-sm active:scale-[0.98]"
+                  className={`${BTN_UTAMA} w-full sm:w-auto`}
                 >
                   <FiPlayCircle size={16} /> Kerjakan
                 </button>
@@ -480,20 +479,16 @@ const KartuTugas = ({ tugas, onSelesai, onMonitoring, onKerjakan, onIkutiKelas }
                 <button
                   type="button"
                   onClick={() => onSelesai(tugas)}
-                  className={
-                    adaTarget
-                      ? "inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl border-2 border-green-600 dark:border-green-500 text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-500/10 font-bold transition text-sm active:scale-[0.98]"
-                      : "inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-bold transition shadow-sm text-sm active:scale-[0.98]"
-                  }
+                  className={`${adaTarget && onKerjakan ? BTN_GARIS : BTN_UTAMA} w-full sm:w-auto`}
                 >
                   <FiCheckCircle size={16} /> Selesaikan Tugas
                 </button>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -550,90 +545,82 @@ const RiwayatGroup = ({ group }) => {
         </div>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.15 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-3 space-y-2">
-              {group.items.map((t) => (
+      {open && (
+        <div className="overflow-hidden">
+          <div className="px-4 pb-3 space-y-2">
+            {group.items.map((t) => (
+              <div
+                key={t.id}
+                className={`flex items-start gap-3 p-3 rounded-xl border ${
+                  t.status === "selesai"
+                    ? "bg-green-50 dark:bg-green-500/10 border-green-100 dark:border-green-500/25"
+                    : t.status === "dilewati"
+                    ? "bg-surface2 border-line opacity-60"
+                    : "bg-amber-50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/25"
+                }`}
+              >
+                {/* Status icon */}
                 <div
-                  key={t.id}
-                  className={`flex items-start gap-3 p-3 rounded-xl border ${
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
                     t.status === "selesai"
-                      ? "bg-green-50 dark:bg-green-500/10 border-green-100 dark:border-green-500/25"
+                      ? "bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-400"
                       : t.status === "dilewati"
-                      ? "bg-surface2 border-line opacity-60"
-                      : "bg-amber-50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/25"
+                      ? "bg-surface2 text-muted"
+                      : "bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400"
                   }`}
                 >
-                  {/* Status icon */}
-                  <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      t.status === "selesai"
-                        ? "bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-400"
-                        : t.status === "dilewati"
-                        ? "bg-surface2 text-muted"
-                        : "bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400"
-                    }`}
-                  >
-                    {t.status === "selesai" ? (
-                      <FiCheckCircle size={14} />
-                    ) : t.status === "dilewati" ? (
-                      <FiX size={14} />
-                    ) : (
-                      <FiClock size={14} />
-                    )}
-                  </div>
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-ink">
-                        {fmtTglPendek(t.tanggal_tugas)} · {fmtHari(t.tanggal_tugas)}
-                      </p>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
-                          t.status === "selesai"
-                            ? "bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300"
-                            : t.status === "dilewati"
-                            ? "bg-surface2 text-muted"
-                            : "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                        }`}
-                      >
-                        {t.status}
-                      </span>
-                    </div>
-                    {t.diselesaikan_at && (
-                      <p className="text-[11px] text-green-600 dark:text-green-400 font-semibold mt-0.5">
-                        ✓ Selesai pukul {fmtWaktu(t.diselesaikan_at)} WIB
-                      </p>
-                    )}
-                    {t.catatan && (
-                      <p className="text-[11px] text-muted italic mt-0.5 line-clamp-1">
-                        "{t.catatan}"
-                      </p>
-                    )}
-                    {t.foto_bukti && (
-                      <a
-                        href={`${API}/uploads/${t.foto_bukti}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 mt-1 text-[11px] text-blue-600 dark:text-blue-400 font-bold hover:underline"
-                      >
-                        <FiImage size={10} /> Foto Bukti
-                      </a>
-                    )}
-                  </div>
+                  {t.status === "selesai" ? (
+                    <FiCheckCircle size={14} />
+                  ) : t.status === "dilewati" ? (
+                    <FiX size={14} />
+                  ) : (
+                    <FiClock size={14} />
+                  )}
                 </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-ink">
+                      {fmtTglPendek(t.tanggal_tugas)} · {fmtHari(t.tanggal_tugas)}
+                    </p>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                        t.status === "selesai"
+                          ? "bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300"
+                          : t.status === "dilewati"
+                          ? "bg-surface2 text-muted"
+                          : "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                      }`}
+                    >
+                      {t.status}
+                    </span>
+                  </div>
+                  {t.diselesaikan_at && (
+                    <p className="text-[11px] text-green-600 dark:text-green-400 font-semibold mt-0.5">
+                      ✓ Selesai pukul {fmtWaktu(t.diselesaikan_at)} WIB
+                    </p>
+                  )}
+                  {t.catatan && (
+                    <p className="text-[11px] text-muted italic mt-0.5 line-clamp-1">
+                      "{t.catatan}"
+                    </p>
+                  )}
+                  {t.foto_bukti && (
+                    <a
+                      href={`${API}/uploads/${t.foto_bukti}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 mt-1 text-[11px] text-blue-600 dark:text-blue-400 font-bold hover:underline"
+                    >
+                      <FiImage size={10} /> Foto Bukti
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -648,6 +635,7 @@ const DashboardSantri = () => {
   // Pakai context, bukan localStorage mentah: jika storage gagal ditulis,
   // sesi tetap ada di state dan pengguna tidak "kepental" ke halaman login.
   const { santriToken: token, santri: userData, logoutSantri } = useAuth();
+  const notif = useNotifikasi();
 
   useEffect(() => {
     if (!token) navigate("/login-santri", { replace: true });
@@ -667,7 +655,6 @@ const DashboardSantri = () => {
   const [loadingRiwayat, setLoadingRiwayat]  = useState(true);
   const [modalTugas,     setModalTugas]      = useState(null);
   const [monitoringTugas, setMonitoringTugas] = useState(null);
-  const [toast,          setToast]           = useState(null);
   const [riwayatOpen,    setRiwayatOpen]     = useState(false);
   const [filterRiwayat,  setFilterRiwayat]   = useState("semua");
   const [kelasSaya,      setKelasSaya]       = useState(null);
@@ -675,8 +662,8 @@ const DashboardSantri = () => {
   const [loadingKelas,   setLoadingKelas]     = useState(true);
 
   const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
+    if (type === "error") notif.error(msg);
+    else notif.success(msg);
   };
 
   /* ── Fetch data ── */
@@ -795,7 +782,15 @@ const DashboardSantri = () => {
     if (kelasSaya?.id) navigate(`/kelas/${kelasSaya.id}`);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const yakin = await notif.confirm({
+      judul: "Keluar",
+      pesan: "Anda yakin ingin keluar dari akun?",
+      confirmText: "Keluar",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!yakin) return;
     logoutSantri();
     navigate("/");
   };
@@ -844,35 +839,16 @@ const DashboardSantri = () => {
   return (
     <div className="min-h-screen bg-surface2 overflow-x-hidden">
 
-      {/* ── Toast ── */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -24 }}
-            animate={{ opacity: 1, y: 0   }}
-            exit={{   opacity: 0, y: -24  }}
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-2 whitespace-nowrap max-w-[90vw] ${
-              toast.type === "error" ? "bg-red-600 text-white" : "bg-green-600 text-white"
-            }`}
-          >
-            {toast.type === "error" ? (
-              <FiAlertCircle size={16} />
-            ) : (
-              <FiCheckCircle size={16} />
-            )}
-            <span className="truncate">{toast.msg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
 
       {/* ── Modal Bukti ── */}
-      <AnimatePresence>
-        {modalTugas && (() => {
-          // Ternak + aksi terkait dari tiket tugas (mode "Selesaikan Tugas").
-          // Dipakai ModalBukti untuk memunculkan kolom nominal aksi butuh angka.
-          const daftarTernakModal = parseTernakInfo(modalTugas.ternak_info);
-          const ternakModal = daftarTernakModal.find((t) => t.id);
-          return (
+      {modalTugas && (() => {
+        // Ternak + aksi terkait dari tiket tugas (mode "Selesaikan Tugas").
+        // Dipakai ModalBukti untuk memunculkan kolom nominal aksi butuh angka.
+        const daftarTernakModal = parseTernakInfo(modalTugas.ternak_info);
+        const ternakModal = daftarTernakModal.find((t) => t.id);
+        return (
+          <div className="animasi-modal-masuk">
             <ModalBukti
               tugas={modalTugas}
               token={token}
@@ -881,20 +857,20 @@ const DashboardSantri = () => {
               onClose={() => setModalTugas(null)}
               onSuccess={handleSelesaiSuccess}
             />
-          );
-        })()}
-      </AnimatePresence>
+          </div>
+        );
+      })()}
 
       {/* ── Modal Monitoring Rekan ── */}
-      <AnimatePresence>
-        {monitoringTugas && (
+      {monitoringTugas && (
+        <div className="animasi-modal-masuk">
           <MonitoringRekan
             tugas={monitoringTugas}
             token={token}
             onClose={() => setMonitoringTugas(null)}
           />
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
       {/* ══════════════════════════════════════════════
           KONTEN UTAMA
@@ -938,17 +914,16 @@ const DashboardSantri = () => {
               {tugasHariIni.length > 0 && (
                 <div className="mt-4 flex items-center gap-3 max-w-xs">
                   <div className="flex-1 bg-white/25 rounded-full h-2 overflow-hidden">
-                    <motion.div
+                    <div
                       className="bg-white h-2 rounded-full"
-                      initial={{ width: 0 }}
-                      animate={{
+                      style={{
                         width: `${
                           tugasHariIni.length
                             ? Math.round((tugasSelesaiHariIni / tugasHariIni.length) * 100)
                             : 0
                         }%`,
+                        transition: "width 0.8s ease-out"
                       }}
-                      transition={{ duration: 0.8, ease: "easeOut" }}
                     />
                   </div>
                   <span className="text-white font-extrabold text-sm flex-shrink-0">
@@ -1085,7 +1060,7 @@ const DashboardSantri = () => {
               </span>
             </div>
             <div className="w-full bg-surface2 border border-line rounded-full h-2.5 overflow-hidden">
-              <motion.div
+              <div
                 className={`h-2.5 rounded-full ${
                   stats.persen >= 80
                     ? "bg-green-500"
@@ -1093,9 +1068,10 @@ const DashboardSantri = () => {
                     ? "bg-amber-400"
                     : "bg-red-400"
                 }`}
-                initial={{ width: 0 }}
-                animate={{ width: `${stats.persen}%` }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                style={{
+                  width: `${stats.persen}%`,
+                  transition: "width 0.8s ease-out"
+                }}
               />
             </div>
             <p className="text-xs text-muted mt-1.5 font-medium">
@@ -1270,16 +1246,9 @@ const DashboardSantri = () => {
             )}
           </button>
 
-          <AnimatePresence>
-            {riwayatOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="bg-card rounded-b-2xl border border-t-0 border-line shadow-sm">
+          {riwayatOpen && (
+            <div className="overflow-hidden">
+              <div className="bg-card rounded-b-2xl border border-t-0 border-line shadow-sm">
                   {/* Filter tabs */}
                   <div className="px-4 pt-4 pb-3 flex gap-2 flex-wrap border-b border-line">
                     {["semua", "pending", "selesai", "dilewati"].map((f) => (
@@ -1315,10 +1284,9 @@ const DashboardSantri = () => {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
-        </section>
+          </section>
 
         {/* ── AKSES CEPAT ── */}
         <section>

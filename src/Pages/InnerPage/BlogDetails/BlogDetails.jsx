@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import blog_detailsThumb from "/images/blog-details-thumb.jpg";
 import itemthumb from "/images/post-1.png";
 import itemthumb3 from "/images/post-3.png";
@@ -76,7 +76,7 @@ const BlogDetails = () => {
         <div className="Container">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
             <div className="lg:col-span-2 min-w-0">
-              <div className="border border-line rounded-md overflow-hidden">
+              <div className="alfilaha-card border border-line rounded-2xl overflow-hidden">
                 <div className="relative">
                   <img decoding="async"
                     loading="lazy"
@@ -86,9 +86,9 @@ const BlogDetails = () => {
                         ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${blog.image}`
                         : blog_detailsThumb
                     }
-                    className="w-full sm:h-[320px] md:h-[420px] sm:aspect-auto aspect-[16/10] object-cover rounded-t-md"
+                    className="w-full sm:h-[320px] md:h-[420px] sm:aspect-auto aspect-[16/10] object-cover"
                   />
-                  <h6 className="font-AlbertSans text-white px-4 sm:px-5 py-2 rounded absolute top-4 sm:top-5 left-4 sm:left-5 bg-PrimaryColor-0">
+                  <h6 className="font-AlbertSans text-white px-4 sm:px-5 py-2 rounded-lg absolute top-4 sm:top-5 left-4 sm:left-5 bg-PrimaryColor-0">
                     Informasi
                   </h6>
                 </div>
@@ -122,12 +122,12 @@ const BlogDetails = () => {
                   <div>
                     <h6 className="font-AlbertSans text-lg font-medium">
                       <Link to={"/"}>
-                        <button className="font-AlbertSans font-normal text-sm px-5 py-2 text-HeadingColor-0 rounded bg-surface2 transition-all duration-500 hover:bg-PrimaryColor-0 hover:text-white mr-2 ml-1">
+                        <button className="font-AlbertSans font-normal text-sm px-5 py-2 text-HeadingColor-0 rounded-lg bg-surface2 transition-all duration-500 hover:bg-PrimaryColor-0 hover:text-white mr-2 ml-1">
                           Environmental
                         </button>
                       </Link>
                       <Link to={"/"}>
-                        <button className="font-AlbertSans font-normal text-sm px-5 py-2 text-HeadingColor-0 rounded bg-surface2 transition-all duration-500 hover:bg-PrimaryColor-0 hover:text-white">
+                        <button className="font-AlbertSans font-normal text-sm px-5 py-2 text-HeadingColor-0 rounded-lg bg-surface2 transition-all duration-500 hover:bg-PrimaryColor-0 hover:text-white">
                           Cleaning
                         </button>
                       </Link>
@@ -168,7 +168,7 @@ const BlogDetails = () => {
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-7 mt-8 sm:mt-10 md:mt-[60px]">
-                <div className="rounded-md bg-surface2 p-5 sm:p-8 lg:p-9">
+                <div className="rounded-2xl bg-surface2 p-5 sm:p-8 lg:p-9">
                   {previousBlog ? (
                     <>
                       <button className="font-AlbertSans font-medium text-lg text-HeadingColor-0 flex items-center gap-2">
@@ -188,7 +188,7 @@ const BlogDetails = () => {
                                 ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${previousBlog.image}`
                                 : itemthumb
                             }
-                            className="w-[81px] h-[80px] object-cover rounded"
+                            className="w-[81px] h-[80px] object-cover rounded-lg"
                           />
                         </div>
                         <div className="flex-1 text-left">
@@ -207,7 +207,7 @@ const BlogDetails = () => {
                     </div>
                   )}
                 </div>
-                <div className="rounded-md bg-surface2 p-5 sm:p-8 lg:p-9 flex flex-col items-start">
+                <div className="rounded-2xl bg-surface2 p-5 sm:p-8 lg:p-9 flex flex-col items-start">
                   {nextBlog ? (
                     <>
                       <button className="font-AlbertSans font-medium text-lg text-HeadingColor-0 flex items-center gap-2">
@@ -227,7 +227,7 @@ const BlogDetails = () => {
                                 ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${nextBlog.image}`
                                 : itemthumb3
                             }
-                            className="w-[81px] h-[80px] object-cover rounded"
+                            className="w-[81px] h-[80px] object-cover rounded-lg"
                           />
                         </div>
                         <div className="flex-1">
@@ -248,31 +248,33 @@ const BlogDetails = () => {
                 </div>
               </div>
             </div>
-            <div className="col-span-2 lg:col-span-1">
-              <div className="relative inline-block w-full mb-7 p-4 sm:p-8 lg:p-6 xl:p-8 rounded-md bg-surface2">
+            {/* Tanpa col-span-2 di mobile: grid 1 kolom akan membuat kolom
+                implisit dan mengecilkan kartu artikel di sebelah kiri. */}
+            <div className="lg:col-span-1 min-w-0">
+              <div className="relative inline-block w-full mb-7 p-4 sm:p-6 lg:p-8 rounded-2xl bg-surface2">
                 <input
                   type="text"
                   name="search"
                   id="search"
                   placeholder="Search here..."
                   required
-                  className="w-full h-[56px] p-6 rounded font-AlbertSans"
+                  className="w-full h-[56px] pl-5 pr-14 rounded-xl font-AlbertSans"
                 />
                 <button
                   type="submit"
-                  className=" text-xl text-white rounded h-[56px] w-[56px] bg-PrimaryColor-0 transition-all duration-500 flex items-center justify-center hover:hue-rotate-[360deg] absolute right-7 inset-y-0 my-auto"
+                  className=" text-xl text-white rounded h-[56px] w-[56px] bg-PrimaryColor-0 transition-all duration-500 flex items-center justify-center hover:hue-rotate-[360deg] absolute right-4 sm:right-6 lg:right-8 inset-y-0 my-auto"
                 >
                   <IoSearch />
                 </button>
               </div>
-              <div className="bg-surface2 rounded-md px-4 sm:px-8 lg:px-6 xl:px-8 pt-7 pb-4 mb-7">
+              <div className="bg-surface2 rounded-2xl px-4 sm:px-6 lg:px-8 pt-7 pb-4 mb-7">
                 <h4 className="font-AlbertSans font-semibold text-2xl text-HeadingColor-0 pb-3 mb-8 relative before:absolute before:bottom-0 before:left-0 before:w-7 before:h-[2px] before:bg-PrimaryColor-0">
                   Categories
                 </h4>
                 <ul className="mt-8">
                   <li>
                     <Link to={"/service_details"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Ocean Cleaning
@@ -283,7 +285,7 @@ const BlogDetails = () => {
                   </li>
                   <li>
                     <Link to={"/service_details2"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Dust Recycling
@@ -294,7 +296,7 @@ const BlogDetails = () => {
                   </li>
                   <li>
                     <Link to={"/service_details3"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Plant Seedlings
@@ -305,7 +307,7 @@ const BlogDetails = () => {
                   </li>
                   <li>
                     <Link to={"/service_details4"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Renewable Energy
@@ -316,7 +318,7 @@ const BlogDetails = () => {
                   </li>
                   <li>
                     <Link to={"/service_details5"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Environmental
@@ -327,7 +329,7 @@ const BlogDetails = () => {
                   </li>
                   <li>
                     <Link to={"/service_details6"}>
-                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-7 py-4 flex items-center justify-between rounded bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
+                      <button className="w-full font-AlbertSans text-left text-HeadingColor-0 transition-all duration-500 group px-4 sm:px-5 py-4 flex items-center justify-between rounded-lg bg-card mb-3 overflow-hidden z-[1] relative before:absolute before:top-0 before:right-0 before:w-0 before:-z-[1] before:h-full before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 hover:before:w-full hover:before:left-0 hover:text-white">
                         <span className="flex items-center gap-3">
                           <FaRegFolderOpen className="text-PrimaryColor-0 transition-all duration-500 group-hover:text-white" />
                           Forest Cleaning
@@ -338,7 +340,7 @@ const BlogDetails = () => {
                   </li>
                 </ul>
               </div>
-              <div className="px-4 sm:px-8 lg:px-6 xl:px-8 bg-surface2 rounded-md pt-7 pb-4 mb-7">
+              <div className="px-4 sm:px-6 lg:px-8 bg-surface2 rounded-2xl pt-7 pb-4 mb-7">
                 <h4 className="font-AlbertSans font-semibold text-2xl text-HeadingColor-0 pb-3 mb-8 relative before:absolute before:bottom-0 before:left-0 before:w-7 before:h-[2px] before:bg-PrimaryColor-0">
                   Artikel Terbaru
                 </h4>
@@ -361,7 +363,7 @@ const BlogDetails = () => {
                                 ? `${import.meta.env.VITE_PUBLIC_API}/uploads/${rb.image}`
                                 : itemthumb
                             }
-                            className="w-[81px] h-[80px] object-cover rounded"
+                            className="w-[81px] h-[80px] object-cover rounded-lg"
                           />
                         </div>
                         <div className="flex-1 text-left">

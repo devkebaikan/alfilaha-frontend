@@ -68,7 +68,7 @@ const LayananGrid = () => {
               {layanan.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-line group flex flex-col"
+                  className="alfilaha-card bg-card rounded-2xl overflow-hidden border border-line group flex flex-col"
                 >
                   <div className="relative h-48 sm:h-56 overflow-hidden shrink-0 bg-gradient-to-br from-green-800 to-green-950 flex items-center justify-center">
                     {item.foto ? (

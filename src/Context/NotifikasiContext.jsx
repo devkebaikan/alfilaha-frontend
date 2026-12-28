@@ -12,23 +12,13 @@ import {
   FiAlertTriangle,
   FiCheckCircle,
   FiInfo,
-  FiX,
 } from "react-icons/fi";
 
-const DURASI = { success: 4000, info: 4000, warning: 6000, error: 6000 };
-const MAKS_TAMPIL = 3;
-const JENDELA_DUPLIKAT = 1500;
-
-// Riwayat pesan untuk "pusat notifikasi" admin (persist di localStorage)
-// v3: isinya HANYA peristiwa dari luar panel admin — data yang masuk dari
-// website publik dan tugas yang selesai dikerjakan Santri. Aksi admin sendiri
-// (kirim tugas, tambah/ubah/hapus data) tidak lagi dicatat supaya daftar
-// notifikasi tidak menumpuk.
-const KUNCI_ADMIN_PESAN = "alfilaha-admin-notif-v3";
+const DURASI = { success: 2500, info: 3500, warning: 3500, error: 4000 };
+const FADE_MS = 250;
 const MAKS_ADMIN_PESAN = 30;
-// Notifikasi yang sudah lewat 1 hari dibuang otomatis.
+const KUNCI_ADMIN_PESAN = "alfilaha-admin-notif-v3";
 const MAKS_USIA_PESAN = 24 * 60 * 60 * 1000;
-// Baseline jumlah data yang masuk dari website per sumber
 const KUNCI_MASUK = "alfilaha-notif-masuk-v1";
 
 const buangKedaluwarsa = (list) => {
@@ -41,10 +31,25 @@ const buangKedaluwarsa = (list) => {
 };
 
 const GAYA = {
-  success: { border: "border-green-500", ikonWadah: "bg-green-100 dark:bg-green-500/20", ikonWarna: "text-green-700 dark:text-green-300", label: "Berhasil" },
-  error: { border: "border-red-500", ikonWadah: "bg-red-100 dark:bg-red-500/20", ikonWarna: "text-red-700 dark:text-red-300", label: "Gagal" },
-  warning: { border: "border-amber-500", ikonWadah: "bg-amber-100 dark:bg-amber-500/20", ikonWarna: "text-amber-700 dark:text-amber-300", label: "Perhatian" },
-  info: { border: "border-sky-500", ikonWadah: "bg-sky-100 dark:bg-sky-500/20", ikonWarna: "text-sky-700 dark:text-sky-300", label: "Info" },
+  success: {
+    ikonWadah:
+      "border-PrimaryColor-0 bg-PrimaryColor-0/10 text-PrimaryColor-0",
+    label: "Berhasil!",
+  },
+  error: {
+    ikonWadah: "border-red-500 bg-red-50 text-red-500 dark:bg-red-500/10",
+    label: "Gagal!",
+  },
+  warning: {
+    ikonWadah:
+      "border-amber-500 bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
+    label: "Perhatian",
+  },
+  info: {
+    ikonWadah:
+      "border-sky-500 bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400",
+    label: "Info",
+  },
 };
 
 const IKON = {
@@ -56,73 +61,156 @@ const IKON = {
 
 const NotifikasiContext = createContext(null);
 
-const ToastItem = ({ toast, onTutup }) => {
-  const { id, tipe, pesan } = toast;
-  const Ikon = IKON[tipe];
-  const gaya = GAYA[tipe];
-  const timerRef = useRef(null);
-
-  const mulaiTimer = useCallback(() => {
-    timerRef.current = setTimeout(() => onTutup(id), DURASI[tipe]);
-  }, [id, tipe, onTutup]);
-
-  useEffect(() => {
-    mulaiTimer();
-    return () => clearTimeout(timerRef.current);
-  }, [mulaiTimer]);
-
-  // Jeda saat disentuh / di-hover / difokus, lanjut saat dilepas
-  const pause = () => clearTimeout(timerRef.current);
-  const resume = () => {
-    clearTimeout(timerRef.current);
-    mulaiTimer();
-  };
-
-  const keluar = tipe === "error" || tipe === "warning";
-  const Akse = keluar ? "alert" : "status";
-
-  return (
-    <div
-      role={Akse}
-      aria-live={keluar ? "assertive" : "polite"}
-      aria-atomic="true"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocus={pause}
-      onBlur={resume}
-      onTouchStart={pause}
-      onTouchEnd={resume}
-      onTouchCancel={resume}
-      className={`notif-toast pointer-events-auto flex items-start gap-3 bg-card rounded-2xl border-l-4 pl-4 pr-1.5 py-2.5 shadow-xl shadow-black/10 ring-1 ring-black/5 ${gaya.border}`}
-    >
-      <span
-        className={`mt-0.5 w-8 h-8 rounded-full grid place-items-center flex-shrink-0 ${gaya.ikonWadah} ${gaya.ikonWarna}`}
+const IkonNotif = ({ tipe }) => {
+  if (tipe === "success") {
+    return (
+      <svg
+        className="w-7 h-7 sm:w-8 sm:h-8"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
       >
-        <Ikon size={17} />
-      </span>
-      <p className="flex-1 min-w-0 text-sm font-semibold text-ink leading-snug py-1.5">
-        {pesan}
-      </p>
-      <button
-        type="button"
-        onClick={() => onTutup(id)}
-        aria-label="Tutup notifikasi"
-        className="w-11 h-11 shrink-0 -my-1 grid place-items-center text-muted hover:text-ink rounded-xl hover:bg-surface2 transition"
-      >
-        <FiX size={18} />
-      </button>
-    </div>
-  );
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          className="toast-cek-lingkaran"
+        />
+        <path
+          d="M7.5 12.5l3 3 6-7"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="toast-cek-tanda"
+        />
+      </svg>
+    );
+  }
+  const Ikon = IKON[tipe] || FiInfo;
+  return <Ikon className="w-7 h-7 sm:w-8 sm:h-8" />;
 };
 
 export const NotifikasiProvider = ({ children }) => {
-  const [daftar, setDaftar] = useState([]);
-  const riwayat = useRef(new Map()); // "tipe::pesan" → timestamps
-  const counter = useRef(0);
+  const [notif, setNotif] = useState(null); // {mode:'toast'|'confirm', tipe, judul, pesan, closing, confirmText, cancelText, tone}
+  const resolverRef = useRef(null);
+  const timerRef = useRef(null);
+  const hideRef = useRef(null);
+  const idRef = useRef(0);
+  // Toast yang datang saat dialog konfirmasi terbuka ditahan dulu,
+  // supaya konfirmasi admin tidak ikut terbatalkan.
+  const antreanRef = useRef([]);
 
-  // ── Pusat notifikasi admin ─────────────────────────────────────────
-  // Berisi peristiwa dari luar panel admin saja: data yang masuk dari
-  // website publik dan tugas yang selesai dikerjakan Santri.
+  const clearTimers = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (hideRef.current) {
+      clearTimeout(hideRef.current);
+      hideRef.current = null;
+    }
+  }, []);
+
+  const finishClose = useCallback((result) => {
+    clearTimers();
+    setNotif(null);
+    const resolve = resolverRef.current;
+    resolverRef.current = null;
+    if (resolve) resolve(result);
+  }, [clearTimers]);
+
+  const closeWithFade = useCallback((result) => {
+    clearTimers();
+    setNotif((prev) => {
+      if (!prev) {
+        const resolve = resolverRef.current;
+        resolverRef.current = null;
+        if (resolve) resolve(result);
+        return null;
+      }
+      return { ...prev, closing: true, _result: result };
+    });
+    hideRef.current = setTimeout(() => {
+      finishClose(result);
+    }, FADE_MS);
+  }, [clearTimers, finishClose]);
+
+  // If confirm is replaced by a new notif, resolve previous as false
+  const settlePending = useCallback((value) => {
+    const resolve = resolverRef.current;
+    resolverRef.current = null;
+    if (resolve) resolve(value);
+  }, []);
+
+  const tampilkan = useCallback((pesan, tipe = "success", opsi = {}) => {
+    if (!pesan && !opsi.judul) return;
+    if (resolverRef.current) {
+      antreanRef.current = [...antreanRef.current, [pesan, tipe, opsi]].slice(-5);
+      return;
+    }
+    clearTimers();
+    const id = ++idRef.current;
+    setNotif({
+      id,
+      mode: "toast",
+      tipe,
+      judul: opsi.judul || GAYA[tipe]?.label || "Notifikasi",
+      pesan: pesan || "",
+      closing: false,
+    });
+  }, [clearTimers]);
+
+  // Tampilkan toast yang tertahan setelah dialog konfirmasi tertutup
+  useEffect(() => {
+    if (notif || resolverRef.current || antreanRef.current.length === 0) return;
+    const [berikut, ...sisa] = antreanRef.current;
+    antreanRef.current = sisa;
+    tampilkan(...berikut);
+  }, [notif, tampilkan]);
+
+  const konfirmasi = useCallback((opsi = {}) => {
+    settlePending(false);
+    clearTimers();
+    const id = ++idRef.current;
+    const config = typeof opsi === "string" ? { pesan: opsi } : opsi;
+    setNotif({
+      id,
+      mode: "confirm",
+      tipe: config.tipe || "error",
+      judul: config.judul || "Konfirmasi",
+      pesan: config.pesan || "",
+      confirmText: config.confirmText || "Ya",
+      cancelText: config.cancelText || "Batal",
+      tone: config.tone || "danger", // danger | primary
+      closing: false,
+    });
+    return new Promise((resolve) => {
+      resolverRef.current = resolve;
+    });
+  }, [clearTimers, settlePending]);
+
+  // auto-dismiss untuk toast
+  useEffect(() => {
+    if (!notif || notif.mode !== "toast" || notif.closing) return;
+    const durasi = DURASI[notif.tipe] ?? 3000;
+    timerRef.current = setTimeout(() => {
+      closeWithFade(true);
+    }, durasi);
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [notif?.id, notif?.mode, notif?.tipe, notif?.closing, closeWithFade]);
+
+  // bersihkan timer saat unmount
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  // ── Pusat notifikasi admin (logika asli dipertahankan) ───────────
   const [adminPesan, setAdminPesan] = useState(() => {
     try {
       const mentah = JSON.parse(localStorage.getItem(KUNCI_ADMIN_PESAN));
@@ -131,8 +219,6 @@ export const NotifikasiProvider = ({ children }) => {
       return [];
     }
   });
-  // Cermin daftar saat ini supaya penggabungan notifikasi bisa dihitung
-  // tanpa menunggu render berikutnya.
   const listRef = useRef(adminPesan);
   const seq = useRef(0);
 
@@ -157,102 +243,53 @@ export const NotifikasiProvider = ({ children }) => {
       ),
     [simpanAdminPesan],
   );
-
   const bacaSemua = useCallback(
-    () =>
-      simpanAdminPesan((prevList) =>
-        prevList.map((p) => ({ ...p, dibaca: true })),
-      ),
+    () => simpanAdminPesan((prevList) => prevList.map((p) => ({ ...p, dibaca: true }))),
     [simpanAdminPesan],
   );
-
   const hapusPesan = useCallback(
-    (id) =>
-      simpanAdminPesan((prevList) => prevList.filter((p) => p.id !== id)),
+    (id) => simpanAdminPesan((prevList) => prevList.filter((p) => p.id !== id)),
     [simpanAdminPesan],
   );
-
-  const hapusSemuaPesan = useCallback(
-    () => simpanAdminPesan([]),
-    [simpanAdminPesan],
-  );
-
+  const hapusSemuaPesan = useCallback(() => simpanAdminPesan([]), [simpanAdminPesan]);
   const belumDibaca = adminPesan.filter((p) => !p.dibaca).length;
 
-  const hapus = useCallback((id) => {
-    setDaftar((d) => d.filter((x) => x.id !== id));
-  }, []);
-
-  // Toast ringan di pojok layar. Sengaja TIDAK masuk ke pusat notifikasi:
-  // toast adalah umpan balik aksi admin sendiri, sedangkan lonceng hanya
-  // untuk peristiwa dari luar panel admin.
-  const tampilkan = useCallback((pesan, tipe = "success") => {
-    if (!pesan) return;
-    const kunci = `${tipe}::${pesan}`;
-    const sekarang = Date.now();
-    const terakhir = riwayat.current.get(kunci);
-    if (terakhir && sekarang - terakhir < JENDELA_DUPLIKAT) return;
-
-    // Rapikan riwayat yang sudah basi agar Map tidak membengkak
-    if (riwayat.current.size > 80) {
-      const batas = sekarang - JENDELA_DUPLIKAT;
-      for (const [k, v] of riwayat.current) {
-        if (v < batas) riwayat.current.delete(k);
-      }
-    }
-    riwayat.current.set(kunci, sekarang);
-
-    counter.current += 1;
-    setDaftar((d) => [...d, { id: counter.current, pesan, tipe }]);
-  }, []);
-
-  // Rekam satu peristiwa dari luar panel admin ke pusat notifikasi.
-  // Kalau sumber yang sama belum dibaca, jumlah pada entri itu ditambah
-  // alih-alih membuat baris baru — inilah yang mencegah daftar menumpuk.
+  // rekam event masuk (dari luar panel admin)
   const catatPesanMasuk = useCallback(
     ({ kunci, tab, nama, satuan, jumlah }) => {
       const waktu = new Date().toISOString();
       const prevList = listRef.current;
       const idx = prevList.findIndex((p) => p.kunci === kunci && !p.dibaca);
       const total = idx >= 0 ? (prevList[idx].jumlah || 1) + jumlah : jumlah;
-      const entri = idx >= 0
-        ? { ...prevList[idx], waktu, jumlah: total }
-        : {
-            id: `${Date.now()}-${++seq.current}`,
-            waktu,
-            tipe: "info",
-            kunci,
-            pesan: nama,
-            tab,
-            dibaca: false,
-            jumlah,
-          };
-      const next = buangKedaluwarsa([
-        entri,
-        ...prevList.filter((_, i) => i !== idx),
-      ]).slice(0, MAKS_ADMIN_PESAN);
+      const entri =
+        idx >= 0
+          ? { ...prevList[idx], waktu, jumlah: total }
+          : {
+              id: `${Date.now()}-${++seq.current}`,
+              waktu,
+              tipe: "info",
+              kunci,
+              pesan: nama,
+              tab,
+              dibaca: false,
+              jumlah,
+            };
+      const next = buangKedaluwarsa([entri, ...prevList.filter((_, i) => i !== idx)]).slice(
+        0,
+        MAKS_ADMIN_PESAN,
+      );
       listRef.current = next;
       simpanAdminPesan(next);
-
-      const pesan =
-        jumlah === 1
-          ? nama
-          : `${jumlah} ${satuan || "data"} baru masuk.`;
+      const pesan = jumlah === 1 ? nama : `${jumlah} ${satuan || "data"} baru masuk.`;
       tampilkan(pesan, "info");
     },
     [simpanAdminPesan, tampilkan],
   );
 
-  // Deteksi data yang baru masuk dari website (isi form publik) atau dari
-  // Santri yang menyelesaikan tugas. Membandingkan jumlah total per sumber
-  // dengan baseline tersimpan; bila bertambah, catat ke pusat notifikasi +
-  // tampilkan toast. Baseline pertama kali dicatat tanpa notif agar tidak
-  // membanjiri dengan data lama.
   const pantauPesanMasuk = useCallback(
     (opsi) => {
       const { key, total } = opsi;
       if (!key || typeof total !== "number") return;
-
       let peta = {};
       try {
         peta = JSON.parse(localStorage.getItem(KUNCI_MASUK)) || {};
@@ -261,14 +298,12 @@ export const NotifikasiProvider = ({ children }) => {
       }
       const prev = peta[key];
       if (total === prev) return;
-
       peta[key] = total;
       try {
         localStorage.setItem(KUNCI_MASUK, JSON.stringify(peta));
       } catch {
-        // localStorage diblokir — abaikan
+        // abaikan
       }
-
       if (prev === undefined || total < prev) return;
       catatPesanMasuk({ ...opsi, kunci: key, jumlah: total - prev });
     },
@@ -277,11 +312,11 @@ export const NotifikasiProvider = ({ children }) => {
 
   const api = useMemo(
     () => ({
-      success: (p) => tampilkan(p, "success"),
-      error: (p) => tampilkan(p, "error"),
-      warning: (p) => tampilkan(p, "warning"),
-      info: (p) => tampilkan(p, "info"),
-      hapus,
+      success: (p, o) => tampilkan(p, "success", o),
+      error: (p, o) => tampilkan(p, "error", o),
+      warning: (p, o) => tampilkan(p, "warning", o),
+      info: (p, o) => tampilkan(p, "info", o),
+      confirm: konfirmasi,
       // pusat notifikasi admin
       adminPesan,
       belumDibaca,
@@ -293,7 +328,7 @@ export const NotifikasiProvider = ({ children }) => {
     }),
     [
       tampilkan,
-      hapus,
+      konfirmasi,
       adminPesan,
       belumDibaca,
       bacaPesan,
@@ -304,19 +339,82 @@ export const NotifikasiProvider = ({ children }) => {
     ],
   );
 
+  const tipe = notif?.tipe || "info";
+  const gaya = GAYA[tipe] || GAYA.info;
+
   return (
     <NotifikasiContext.Provider value={api}>
       {children}
-      {/* Kontainer toast — tidak memblokir halaman (pointer-events-none) */}
-      <div
-        role="region"
-        aria-label="Notifikasi aplikasi"
-        className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] inset-x-4 z-[1500] flex flex-col gap-2 pointer-events-none min-[640px]:left-auto min-[640px]:right-4 min-[640px]:w-[420px] min-[640px]:max-w-[calc(100vw-2rem)]"
-      >
-        {daftar.slice(0, MAKS_TAMPIL).map((t) => (
-          <ToastItem key={t.id} toast={t} onTutup={hapus} />
-        ))}
-      </div>
+      {notif && (
+        <div
+          className={`fixed inset-0 z-[1500] flex items-center justify-center p-4 ${
+            notif.closing ? "toast-overlay-keluar" : ""
+          }`}
+          role={tipe === "error" || notif.mode === "confirm" ? "dialog" : "status"}
+          aria-live={tipe === "error" ? "assertive" : "polite"}
+          aria-modal="true"
+        >
+          <div
+            className="absolute inset-0 bg-black/45"
+            onClick={() => {
+              if (notif.mode === "confirm") return;
+              if (tipe === "success") return;
+              closeWithFade(true);
+            }}
+          />
+          <div
+            className={`relative bg-card border border-BorderColor2-0 rounded-2xl px-6 py-7 sm:px-7 sm:py-8 flex flex-col items-center text-center shadow-lg w-[85%] max-w-[300px] md:w-[360px] md:max-w-[360px] lg:w-[420px] lg:max-w-[420px] mx-auto z-10 font-AlbertSans ${
+              notif.closing ? "toast-popup-keluar" : "animasi-modal-masuk"
+            }`}
+          >
+            <div
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 flex items-center justify-center mb-4 ${gaya.ikonWadah}`}
+            >
+              <IkonNotif tipe={tipe} />
+            </div>
+
+            <h3 className="text-lg sm:text-xl font-semibold text-HeadingColor-0 mb-1.5">
+              {notif.judul}
+            </h3>
+            {notif.pesan ? (
+              <p className="text-sm sm:text-[15px] leading-relaxed text-TextColor-0 break-words">
+                {notif.pesan}
+              </p>
+            ) : null}
+
+            {notif.mode === "confirm" ? (
+              <div className="mt-6 flex w-full gap-3">
+                <button
+                  type="button"
+                  onClick={() => closeWithFade(false)}
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-BorderColor2-0 text-sm font-medium text-HeadingColor-0 bg-transparent"
+                >
+                  {notif.cancelText || "Batal"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeWithFade(true)}
+                  className={`flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white ${
+                    notif.tone === "primary"
+                      ? "bg-PrimaryColor-0"
+                      : "bg-red-600"
+                  }`}
+                >
+                  {notif.confirmText || "Ya"}
+                </button>
+              </div>
+            ) : tipe === "error" ? (
+              <button
+                type="button"
+                onClick={() => closeWithFade(true)}
+                className="mt-5 min-h-[44px] px-5 py-2.5 rounded-xl border border-BorderColor2-0 text-sm font-medium text-HeadingColor-0 bg-transparent"
+              >
+                Tutup
+              </button>
+            ) : null}
+          </div>
+        </div>
+      )}
     </NotifikasiContext.Provider>
   );
 };

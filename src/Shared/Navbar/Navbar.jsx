@@ -1,15 +1,32 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { FaBars } from "react-icons/fa6";
 import { BiChevronDown } from "react-icons/bi";
-import Logo from "/logo-navbar.png";
+// Ikon kotak Alfilaha (sama dengan ikon aplikasi PWA).
+const Logo = "/icons/icon-192.png";
 import { useState, useEffect, useRef } from "react";
 import { IoMdClose } from "react-icons/io";
 import { IoSearch } from "react-icons/io5";
-import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { FiUser, FiLogOut, FiLayout, FiSun, FiMoon } from "react-icons/fi";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import { useTheme } from "../../Context/ThemeContext.jsx";
+
+// ── SVG Icon Component ──
+const Svg = ({ children, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+    strokeLinejoin="round">{children}</svg>
+);
+const Icons = {
+  tentang: <Svg><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></Svg>,
+  layanan: <Svg><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></Svg>,
+  ekosistem: <Svg><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></Svg>,
+  blog: <Svg><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></Svg>,
+  galeri: <Svg><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></Svg>,
+
+  daftar: <Svg><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></Svg>,
+  donasi: <Svg><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></Svg>,
+};
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -196,10 +213,13 @@ const Navbar = () => {
     };
   }, [isOpen]);
 
+
+  // `path` per item dipakai deteksi halaman aktif (garis bawah / teks teal).
+  // Item dropdown tidak punya halaman induk, jadi path di-set "null".
   const navLinks = [
     {
       title: "Tentang",
-      path: "#",
+      path: "null",
       submenus: [
         { title: "Tentang Alfilaha", path: "/about" },
         { title: "Kubus Alfilaha", path: "/kubus-alfilaha" },
@@ -207,7 +227,7 @@ const Navbar = () => {
     },
     {
       title: "Layanan",
-      path: "#",
+      path: "null",
       submenus: [
         { title: "Paket Wisata", path: "/paket-wisata" },
         { title: "Event & Kegiatan", path: "/event" },
@@ -217,7 +237,7 @@ const Navbar = () => {
     },
     {
       title: "Ekosistem",
-      path: "#",
+      path: "null",
       submenus: [
         { title: "Pertanian", path: "/koleksi-tanaman" },
         { title: "Peternakan", path: "/peternakan" },
@@ -226,180 +246,147 @@ const Navbar = () => {
     },
     { title: "Blog", path: "/blog_grid" },
     { title: "Galeri", path: "/galeri" },
-    { title: "Kontak", path: "/contact" },
   ];
 
   return (
     <>
-      <nav
-        className={`safe-top w-full transition-all duration-300 bg-black/80 backdrop-blur-lg fixed top-0 left-0 z-[50] shadow-lg`}
-      >
-        <header className="header-section bg-transparent border-b border-white/10 relative">
+      <nav className="safe-top w-full fixed top-0 left-0 z-[800] bg-[#141a18] dark:bg-[#0B1210] border-b border-white/10">
+        <header className="header-section relative">
+          {/* Lebar disamakan dengan container konten (.Container) agar logo
+              sejajar awal konten & tombol Donasi sejajar tepi kanan. */}
           <div
-            className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-4 2xl:px-10 relative"
+            className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10"
             ref={searchRef}
           >
-            <div className="flex items-center justify-between gap-8 2xl:gap-10 h-[72px] lg:h-[92px] 2xl:h-[106px]">
-              {/* Website Logo */}
-              <div className="flex items-center justify-start min-w-0">
-                <Link to="/" className="flex items-center gap-2 sm:gap-3">
+            {/* 3 zona: kiri (logo) - tengah (menu) - kanan (aksi). */}
+            <div className="flex h-[68px] items-center md:h-[76px] lg:h-[76px] xl:h-[80px]">
+              {/* Website Logo — zona kiri (tidak mengecil) */}
+              <div className="flex items-center shrink-0 min-w-0">
+                <Link
+                  to="/"
+                  className="group flex items-center gap-2 sm:gap-3 focus:outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-white/60"
+                >
                   <img
                     decoding="async"
                     loading="lazy"
                     draggable="false"
                     src={Logo}
-                    width="513"
-                    height="821"
-                    className="object-contain h-[45px] sm:h-[50px] lg:h-[60px] xl:h-[70px] w-auto"
+                    width="192"
+                    height="192"
+                    className="object-contain h-9 sm:h-10 lg:h-10 xl:h-11 w-auto"
                     alt="Alfilaha Logo"
                   />
-                  <span className="flex flex-col leading-[1.2]">
-                    <span className="text-white font-extrabold text-lg lg:text-[22px] xl:text-2xl tracking-tight">
+                  <span className="flex flex-col leading-none">
+                    <span className="text-white font-extrabold text-base lg:text-lg xl:text-xl tracking-tight">
                       alfilaha
                     </span>
-                    <span className="text-white/70 text-[12px] lg:text-[13px] xl:text-sm font-medium mt-1">
+                    <span className="text-white/60 text-[11px] lg:text-xs font-medium mt-0.5">
                       ecopesantren
                     </span>
                   </span>
                 </Link>
               </div>
 
-              {/* Mobile Right Actions & Toggle Button */}
-              <div className="flex items-center gap-3 xl:hidden">
-                <button
-                  aria-label="Search"
-                  onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  className={`flex items-center justify-center w-11 h-11 rounded-full bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] transition-all duration-150 active:scale-95 focus:outline-none ${isSearchOpen ? "text-[#0d806a]" : "text-white"}`}
-                >
-                  <IoSearch className="w-5 h-5" />
-                </button>
-                {/* Toggle tema (mobile) */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
-                  }
-                  aria-pressed={isDark}
-                  className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] transition-all duration-150 active:scale-95 focus:outline-none text-white"
-                >
-                  {isDark ? (
-                    <FiSun className="w-5 h-5" />
-                  ) : (
-                    <FiMoon className="w-5 h-5" />
-                  )}
-                </button>
-                <button
-                  className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] transition-all duration-150 active:scale-95 focus:outline-none"
-                  onClick={toggleNavbar}
-                  aria-label="Buka menu"
-                  aria-expanded={isOpen}
-                >
-                  <FaBars className="w-5 h-5 text-white" />
-                </button>
-              </div>
+              {/* Zona tengah — menu navigasi desktop. flex-1 agar benar-benar center. */}
+              <div className="hidden lg:flex flex-1 items-center justify-center">
+                <ul className="flex items-center gap-[24px] xl:gap-[28px]">
+                  {navLinks.map((link, idx) => {
+                    // Item dropdown memakai path khusus "null" (bukan "#" agar
+                    // NavLink tidak error). Deteksi aktif hanya untuk item biasa.
+                    const to = link.path === "null" ? "#" : link.path;
+                    return (
+                      <li key={idx} className="group relative px-0">
+                        <NavLink
+                          to={to}
+                          end
+                          className={({ isActive }) =>
+                            `relative flex items-center gap-1 px-1 py-3 text-[15px] font-AlbertSans font-semibold transition-colors duration-150 focus:outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-white/60 ${
+                              isActive && link.path !== "null"
+                                ? "text-[#0d806a] after:absolute after:bottom-1 after:left-0 after:right-0 after:h-[2px] after:bg-[#0d806a] rounded-b-none"
+                                : "text-white hover:text-[#0d806a]"
+                            }`
+                          }
+                        >
+                          {link.title}
+                          {link.submenus && (
+                            <BiChevronDown className="text-lg transition-transform duration-300 group-hover:-rotate-180 group-focus-within:-rotate-180" />
+                          )}
+                        </NavLink>
 
-              {/* Desktop NavLinks */}
-              <div className="hidden xl:flex items-center">
-                <ul className="flex items-center gap-6 2xl:gap-9">
-                  {navLinks.map((link, idx) => (
-                    <li key={idx} className="group relative">
-                      <NavLink
-                        to={link.path}
-                        className={({ isActive }) =>
-                          `flex items-center px-1 py-2.5 text-[15px] font-AlbertSans font-semibold transition-all duration-150 hover:text-[#0d806a] ${
-                            isActive && link.path !== "#"
-                              ? "text-[#0d806a]"
-                              : "text-white"
-                          }`
-                        }
-                      >
-                        {link.title}
+                        {/* Desktop Dropdown — panel seragam, mengikuti tema */}
                         {link.submenus && (
-                          <BiChevronDown className="ml-1 text-lg group-hover:-rotate-180 transition-transform duration-300" />
+                          <div className="absolute left-1/2 top-full -translate-x-1/2 pt-2 opacity-0 invisible pointer-events-none transition-opacity duration-200 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto z-50">
+                            <ul
+                              className="min-w-[200px] bg-card border border-line rounded-lg overflow-hidden shadow-xl hover:translate-y-0"
+                              role="menu"
+                            >
+                              {link.submenus.map((sub, sIdx) => (
+                                <li key={sIdx} role="none">
+                                  <Link
+                                    to={sub.path}
+                                    role="menuitem"
+                                    className="block px-5 py-2.5 text-sm text-ink dark:text-white hover:bg-[#0d806a]/15 hover:text-[#0d806a] transition-colors duration-150 focus:outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-[#0d806a]/60"
+                                  >
+                                    {sub.title}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
-                      </NavLink>
-
-                      {/* Desktop Dropdown */}
-                      {link.submenus && (
-                        <div className="absolute top-full left-0 pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-50 min-w-[180px] lg:min-w-[200px]">
-                          <ul className="bg-black/95 backdrop-blur-xl shadow-xl rounded-lg overflow-hidden border border-white/10">
-                            {link.submenus.map((sub, sIdx) => (
-                              <li
-                                key={sIdx}
-                                className="hover:bg-[#0d806a]/20 transition-colors duration-150 active:bg-[#0d806a]/30"
-                              >
-                                <Link
-                                  to={sub.path}
-                                  className="block px-4 py-2.5 lg:px-5 lg:py-3 text-sm text-white hover:text-[#0d806a] transition-all duration-150 active:scale-[0.995]"
-                                >
-                                  {sub.title}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
-              {/* Desktop Right Actions */}
-              <div className="hidden xl:flex items-center gap-3 2xl:gap-5">
-                <button
-                  aria-label="Search"
-                  onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  className={`text-white transition-all duration-200 hover:text-[#0d806a] hover:-translate-y-0.5 active:scale-95 ${isSearchOpen ? "text-[#0d806a]" : ""}`}
-                >
-                  <IoSearch className="text-xl xl:text-2xl" />
-                </button>
+              {/* Zona kanan — aksi (tidak mengecil) */}
+              <div className="hidden lg:flex items-center shrink-0 min-w-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    aria-label="Search"
+                    onClick={() => setIsSearchOpen(!isSearchOpen)}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-white/10 dark:hover:bg-white/[0.12] transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${isSearchOpen ? "text-[#0d806a]" : "text-white"}`}
+                  >
+                    <IoSearch className="w-5 h-5" />
+                  </button>
 
-                {/* ── Toggle tema: ☀ saat gelap (→「 mode terang), 🌙 saat terang (→「 mode gelap) ── */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={
-                    isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
-                  }
-                  aria-pressed={isDark}
-                  title={isDark ? "Mode terang" : "Mode gelap"}
-                  className="text-white transition-all duration-200 hover:text-[#0d806a] hover:-translate-y-0.5 active:scale-95 flex items-center justify-center"
-                >
-                  {isDark ? (
-                    <FiSun className="text-[20px] xl:text-[22px] transition-transform duration-300 hover:rotate-45" />
-                  ) : (
-                    <FiMoon className="text-[20px] xl:text-[22px] transition-transform duration-300 hover:-rotate-12" />
-                  )}
-                </button>
+                  {/* ── Toggle tema: ☀ saat gelap, 🌙 saat terang ── */}
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={
+                      isDark
+                        ? "Aktifkan mode terang"
+                        : "Aktifkan mode gelap"
+                    }
+                    aria-pressed={isDark}
+                    title={isDark ? "Mode terang" : "Mode gelap"}
+                    className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-white/10 dark:hover:bg-white/[0.12] transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 text-white"
+                  >
+                    {isDark ? (
+                      <FiSun className="w-5 h-5 transition-transform duration-300 hover:rotate-45" />
+                    ) : (
+                      <FiMoon className="w-5 h-5 transition-transform duration-300 hover:-rotate-12" />
+                    )}
+                  </button>
+                </div>
 
-                <Link
-                  to={"/pesan-tempat"}
-                  className="whitespace-nowrap px-[18px] 2xl:px-5 py-2.5 border-2 border-white/30 hover:border-[#0d806a] text-white hover:text-[#0d806a] active:scale-95 hover:shadow-md rounded-full text-[13px] font-bold transition-all duration-150"
-                >
-                  Pesan Tempat
-                </Link>
-
-                {/* ── Auth: Avatar atau tombol Pendaftaran ── */}
-                {isLoggedIn ? (
-                  <div className="relative" ref={profileRef}>
+                {/* ── Auth: Avatar atau tombol Pendaftaran & Donasi ── */}
+                <div className="flex items-center gap-2.5">
+                  {isLoggedIn ? (
+                    <div className="relative" ref={profileRef}>
                     <button
                       onClick={() => setProfileOpen((p) => !p)}
-                      className="flex items-center gap-2 px-[18px] 2xl:px-5 py-2 bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] text-white rounded-full font-bold transition-all duration-200 border border-white/20 hover:border-white/40 hover:-translate-y-0.5 active:scale-95"
+                      className="flex items-center gap-2 h-10 px-4 bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] text-white rounded-full font-bold transition-colors duration-200 border border-white/20 hover:border-white/40 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                     >
                       {/* Avatar inisial — huruf pertama username */}
-                      <span className="w-6 h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 rounded-full bg-[#0d806a] flex items-center justify-center text-white text-xs lg:text-xs xl:text-sm font-extrabold flex-shrink-0">
+                      <span className="w-7 h-7 rounded-full bg-[#0d806a] flex items-center justify-center text-white text-sm font-extrabold flex-shrink-0">
                         {initials(santriData)}
                       </span>
                       <span
                         title={namaTampilan(santriData)}
-                        className="text-[12px] lg:text-[12px] xl:text-sm max-w-[60px] lg:max-w-[70px] xl:max-w-[90px] truncate hidden 2xl:block"
-                      >
-                        {namaTampilan(santriData)}
-                      </span>
-                      <span
-                        title={namaTampilan(santriData)}
-                        className="text-[12px] lg:text-[12px] xl:text-sm truncate lg:hidden font-extrabold"
+                        className="text-[13px] max-w-[90px] truncate font-extrabold"
                       >
                         {namaTampilan(santriData)}
                       </span>
@@ -409,15 +396,8 @@ const Navbar = () => {
                     </button>
 
                     {/* Dropdown profil */}
-                    <AnimatePresence>
-                      {profileOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                          transition={{ duration: 0.15 }}
-                          className="absolute right-0 top-full mt-3 w-56 bg-card rounded-2xl shadow-2xl border border-line overflow-hidden z-[100]"
-                        >
+                    {profileOpen && (
+                      <div className="absolute right-0 top-full mt-3 w-56 alfilaha-card bg-card rounded-2xl overflow-hidden z-[100] animasi-modal-masuk">
                           {/* Info user */}
                           <div className="px-5 py-4 border-b border-line bg-gradient-to-r from-surface2 to-card">
                             <div className="flex items-center gap-3">
@@ -521,32 +501,68 @@ const Navbar = () => {
                               <span>Keluar</span>
                             </button>
                           </div>
-                        </motion.div>
+                        </div>
                       )}
-                    </AnimatePresence>
                   </div>
                 ) : (
                   <>
                     <Link
                       to={"/pendaftaran"}
-                      className="whitespace-nowrap px-[18px] 2xl:px-5 py-2.5 border-2 border-white/30 hover:border-[#0d806a] text-white hover:text-[#0d806a] rounded-full text-[13px] font-bold transition-all duration-150 active:scale-95 hover:shadow-md"
+                      aria-label="Daftar santri baru"
+                      className="inline-flex items-center justify-center whitespace-nowrap h-10 min-w-[92px] px-5 rounded-full border border-white/40 hover:border-[#0d806a] hover:bg-[#0d806a]/10 text-white hover:text-[#4ade80] text-[13px] font-bold transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                     >
-                      Pendaftaran
+                      Daftar
                     </Link>
                     <Link
                       to={"/donasi"}
-                      className="whitespace-nowrap px-[18px] 2xl:px-5 py-2.5 bg-[#0d806a] hover:bg-[#0a6658] text-white rounded-full text-[13px] 2xl:text-sm font-bold transition-all duration-150 shadow-lg active:scale-95 hover:shadow-md"
+                      className="inline-flex items-center justify-center whitespace-nowrap h-10 min-w-[92px] px-5 rounded-full bg-[#0d806a] hover:bg-[#0a6658] text-white text-[13px] font-bold transition-colors duration-150 shadow-lg active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                     >
                       Donasi
                     </Link>
                   </>
                 )}
+                </div>
+              </div>
+
+              {/* Zona kanan mobile — aksi (cari, tema, hamburger). ml-auto dorong ke kanan di <lg. */}
+              <div className="flex lg:hidden items-center gap-2 shrink-0 ml-auto">
+                <button
+                  aria-label="Search"
+                  onClick={() => setIsSearchOpen(!isSearchOpen)}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-white/10 dark:hover:bg-white/[0.12] transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${isSearchOpen ? "text-[#0d806a]" : "text-white"}`}
+                >
+                  <IoSearch className="w-5 h-5" />
+                </button>
+                {/* Toggle tema (mobile) */}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={
+                    isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+                  }
+                  aria-pressed={isDark}
+                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-white/10 dark:hover:bg-white/[0.12] transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 text-white"
+                >
+                  {isDark ? (
+                    <FiSun className="w-5 h-5" />
+                  ) : (
+                    <FiMoon className="w-5 h-5" />
+                  )}
+                </button>
+                <button
+                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-white/10 dark:hover:bg-white/[0.12] transition-colors duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                  onClick={toggleNavbar}
+                  aria-label="Buka menu"
+                  aria-expanded={isOpen}
+                >
+                  <FaBars className="w-5 h-5 text-white" />
+                </button>
               </div>
             </div>
 
             {/* Simple Search Popover (Desktop & Mobile) */}
             {isSearchOpen && (
-              <div className="absolute right-4 lg:right-0 top-full mt-2 lg:mt-0 bg-card rounded-lg shadow-xl p-2 w-[calc(100vw-32px)] sm:w-[360px] border border-line z-[100] animate-fade-in-up before:absolute before:-top-2 before:right-6 lg:before:right-28 before:w-4 before:h-4 before:bg-card before:rotate-45 before:border-l before:border-t before:border-line">
+              <div className="absolute right-4 lg:right-0 top-full mt-2 lg:mt-0 bg-card rounded-lg p-2 w-[calc(100vw-32px)] sm:w-[360px] border border-line z-[100] animate-fade-in-up">
                 <form
                   onSubmit={handleSearchSubmit}
                   className="flex relative z-10"
@@ -572,163 +588,193 @@ const Navbar = () => {
         </header>
       </nav>
 
-      {/* Mobile Menu Backdrop */}
+      {/* Mobile Menu Backdrop — overlay gelap di belakang drawer */}
       <div
-        className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] transition-opacity duration-300 xl:hidden ${isOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
+        className={`fixed inset-0 bg-black/50 z-[810] transition-[opacity,visibility] duration-300 xl:hidden ${isOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"}`}
         onClick={() => setIsOpen(false)}
         aria-hidden="true"
       />
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Menu Drawer — solid bg (bg-card), z di atas navbar & bottom nav */}
       <div
-        className={`safe-top safe-bottom fixed top-0 right-0 h-full w-[85%] max-w-[340px] bg-black/95 backdrop-blur-xl z-[70] transform transition-transform duration-300 ease-in-out xl:hidden shadow-2xl border-l border-white/10 ${isOpen ? "translate-x-0" : "translate-x-full"} flex flex-col`}
+        className={`safe-top safe-bottom flex flex-col fixed top-0 right-0 h-full w-[85%] max-w-sm z-[820] bg-card border-l border-line transform transition-[transform,visibility] duration-300 ease-in-out xl:hidden ${isOpen ? "translate-x-0 visible pointer-events-auto shadow-2xl" : "translate-x-full invisible pointer-events-none shadow-none"}`}
+        aria-hidden={!isOpen}
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 shrink-0">
+        {/* Header drawer + tombol X kanan, garis pemisah bawah.
+            Belum login: logo + tulisan alfilaha. Sudah login: profil santri
+            (avatar + nama) menggantikan logo. */}
+        <div className="flex items-center justify-between gap-3 px-4 py-4 border-b border-line shrink-0">
+          {!isLoggedIn && (
           <Link
             to="/"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2.5 min-w-0"
           >
             <img
               decoding="async"
               loading="lazy"
               draggable="false"
               src={Logo}
-              width="513"
-              height="821"
-              className="object-contain h-[40px] w-auto"
-              alt="Logo"
+              width="192"
+              height="192"
+              className="object-contain h-10 w-auto shrink-0"
+              alt="Logo Alfilaha"
             />
-            <span className="flex flex-col leading-none">
-              <span className="text-white font-extrabold text-lg tracking-tight">
+            <span className="flex flex-col leading-none min-w-0">
+              <span className="text-ink font-extrabold text-lg tracking-tight">
                 alfilaha
               </span>
-              <span className="text-white/70 text-xs font-medium mt-1">
+              <span className="text-muted text-xs font-medium mt-0.5">
                 ecopesantren
               </span>
             </span>
           </Link>
+          )}
+          {isLoggedIn && (
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span className="w-10 h-10 shrink-0 rounded-full bg-[#0d806a] flex items-center justify-center text-white font-extrabold text-base ring-2 ring-[#0d806a]/20">
+                {initials(santriData)}
+              </span>
+              <div className="min-w-0 leading-tight">
+                <p title={namaTampilan(santriData)} className="font-extrabold text-ink text-sm truncate">
+                  {namaTampilan(santriData)}
+                </p>
+                <p className="text-xs text-muted truncate">
+                  {santriData?.role || "Santri"}
+                </p>
+              </div>
+            </div>
+          )}
           <button
             onClick={() => setIsOpen(false)}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 dark:bg-white/[0.08] hover:bg-white/20 dark:hover:bg-white/[0.16] text-white transition-colors"
             aria-label="Tutup menu"
+            className="flex items-center justify-center w-10 h-10 shrink-0 rounded-full border border-line text-ink hover:bg-surface2 hover:border-line transition-colors active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d806a]/60"
           >
-            <IoMdClose className="w-6 h-6" />
+            <IoMdClose size={20} />
           </button>
         </div>
 
-        {/* Drawer Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 scrollbar-hide">
-          <ul className="flex flex-col space-y-2">
-            {navLinks.map((link, idx) => (
-              <li key={idx} className="border-b border-white/5 pb-2">
-                {link.submenus ? (
-                  <div className="flex flex-col">
-                    <button
-                      onClick={() => toggleDropdown(link.title)}
-                      className="flex items-center justify-between w-full py-3 px-2 -mx-2 rounded-lg text-white text-[15px] sm:text-[16px] font-AlbertSans font-medium transition-all duration-150 hover:text-[#0d806a] hover:bg-white/5 active:scale-[0.99]"
-                      aria-expanded={openDropdown === link.title}
-                    >
-                      {link.title}
-                      <BiChevronDown
-                        className={`text-xl transition-transform duration-300 ${openDropdown === link.title ? "rotate-180 text-[#0d806a]" : ""}`}
-                      />
-                    </button>
+        {/* Isi menu: discroll, pb-24 agar tak tertutup bottom navbar */}
+        <div className="flex-1 overflow-y-auto p-4 pb-24 overscroll-contain">
+          <nav className="flex flex-col gap-2" aria-label="Navigasi utama">
+            {navLinks.map((link) => {
+              const iconMap = {
+                Tentang: Icons.tentang,
+                Layanan: Icons.layanan,
+                Ekosistem: Icons.ekosistem,
+                Blog: Icons.blog,
+                Galeri: Icons.galeri,
+              };
+              const icn = iconMap[link.title] || Icons.blog;
+              const isSubOpen = openDropdown === link.title;
+              const isActive =
+                link.path !== "null" && location.pathname === link.path;
 
-                    {/* Mobile Submenu Accordion */}
-                    <div
-                      className={`overflow-hidden transition-all duration-300 ease-in-out ${openDropdown === link.title ? "max-h-[400px] opacity-100 mt-1 mb-2" : "max-h-0 opacity-0"}`}
+              return (
+                <div key={link.title} className="flex flex-col">
+                  {link.submenus ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleDropdown(link.title)}
+                        aria-expanded={isSubOpen}
+                        className={`flex items-center gap-3 min-h-[48px] px-3 py-3 rounded-xl text-left font-semibold text-[15px] transition-colors duration-150 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d806a]/60 ${
+                          isSubOpen
+                            ? "text-[#0d806a] bg-[#0d806a]/10"
+                            : "text-ink hover:bg-surface2"
+                        }`}
+                      >
+                        <span className="text-[#0d806a] shrink-0">{icn}</span>
+                        <span className="flex-1 truncate">{link.title}</span>
+                        <BiChevronDown
+                          size={18}
+                          className={`shrink-0 text-muted transition-transform duration-300 ${isSubOpen ? "rotate-180 text-[#0d806a]" : ""}`}
+                        />
+                      </button>
+                      <div
+                        className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                          isSubOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="flex flex-col gap-1 pl-10 mt-1 mb-2">
+                            {link.submenus.map((sub) => (
+                              <Link
+                                key={sub.path}
+                                to={sub.path}
+                                onClick={() => setIsOpen(false)}
+                                className={`relative flex items-center min-h-[36px] rounded-lg text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d806a]/60 ${
+                                  location.pathname === sub.path
+                                    ? "text-[#0d806a] font-semibold"
+                                    : "text-muted hover:text-[#0d806a] hover:bg-surface2"
+                                }`}
+                              >
+                                <span className="absolute left-0 top-0 bottom-0 w-[10px] flex items-center">
+                                <span className="w-px h-full bg-line" aria-hidden="true" />
+                              </span>
+                                <span className="pl-2 pr-3 py-1.5 w-full truncate">{sub.title}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <Link
+                      to={link.path}
+                      onClick={() => setIsOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center gap-3 min-h-[48px] px-3 py-3 rounded-xl text-[15px] font-semibold transition-colors duration-150 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d806a]/60 ${
+                        isActive
+                          ? "text-[#0d806a] bg-[#0d806a]/10"
+                          : "text-ink hover:bg-surface2"
+                      }`}
                     >
-                      <ul className="flex flex-col pl-4 border-l-2 border-[#0d806a] space-y-1">
-                        {link.submenus.map((sub, sIdx) => (
-                          <li key={sIdx}>
-                            <Link
-                              to={sub.path}
-                              className="block py-2.5 px-2 -mx-2 rounded-md text-white/70 hover:text-[#0d806a] hover:bg-white/5 active:scale-[0.995] text-[14px] font-AlbertSans transition-all duration-150"
-                            >
-                              {sub.title}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ) : (
-                  <Link
-                    to={link.path}
-                    className="block py-3 px-2 -mx-2 rounded-lg text-white text-[15px] sm:text-[16px] font-AlbertSans font-medium transition-all duration-150 hover:text-[#0d806a] hover:bg-white/5 active:scale-[0.99]"
-                  >
-                    {link.title}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col gap-3">
-            <Link
-              to={"/pesan-tempat"}
-              className="flex justify-center w-full py-3.5 border-2 border-white/30 text-white rounded-full font-bold transition-all duration-150 hover:border-[#0d806a] hover:text-[#0d806a] hover:-translate-y-0.5 active:scale-[0.995] hover:shadow-md"
-            >
-              Pesan Tempat
-            </Link>
-
-            {/* ── Auth mobile: Avatar+menu atau tombol Pendaftaran & Donasi ── */}
-            {isLoggedIn ? (
-              <div className="flex flex-col gap-2">
-                {/* Info santri */}
-                <div className="flex items-center gap-3 px-4 py-3 bg-white/10 rounded-2xl border border-white/10">
-                  <span className="w-10 h-10 rounded-full bg-[#0d806a] flex items-center justify-center text-white font-extrabold text-base flex-shrink-0">
-                    {initials(santriData?.username || santriData?.nama)}
-                  </span>
-                  <div className="min-w-0">
-                    <p
-                      title={namaTampilan(santriData)}
-                      className="font-extrabold text-white text-sm truncate"
-                    >
-                      {namaTampilan(santriData)}
-                    </p>
-                    <p className="text-xs text-white/60 truncate">
-                      {santriData?.role || "Santri"}
-                    </p>
-                    {santriData?.status_pendaftaran ===
-                      "Menunggu Verifikasi" && (
-                      <p className="text-[10px] font-bold text-amber-300 mt-1 bg-amber-500/20 px-2 py-0.5 rounded-full">
-                        Masih di verifikasi
-                      </p>
-                    )}
-                    {santriData?.status_pendaftaran === "Ditolak" && (
-                      <p className="text-[10px] font-bold text-red-300 mt-1 bg-red-500/20 px-2 py-0.5 rounded-full">
-                        Pendaftaran ditolak
-                      </p>
-                    )}
-                  </div>
+                      <span className="text-[#0d806a] shrink-0">{icn}</span>
+                      <span className="flex-1 truncate">{link.title}</span>
+                    </Link>
+                  )}
                 </div>
-                {/* Tombol menu */}
-                {/* Halaman Saya - hanya untuk santri yang sudah diterima */}
+              );
+            })}
+          </nav>
+
+          {/* Footer drawer: dua tombol penuh, vertikal, gap-3 */}
+          <div className="mt-5 flex flex-col gap-3">
+            {isLoggedIn ? (
+              <>
+                {santriData?.status_pendaftaran === "Menunggu Verifikasi" && (
+                  <p className="text-[11px] font-bold text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/20 px-3 py-1.5 rounded-full text-center">
+                    Menunggu Verifikasi
+                  </p>
+                )}
+                {santriData?.status_pendaftaran === "Ditolak" && (
+                  <p className="text-[11px] font-bold text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-500/20 px-3 py-1.5 rounded-full text-center">
+                    Pendaftaran Ditolak
+                  </p>
+                )}
                 {santriData?.status_pendaftaran === "Diterima" && (
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       navigate("/dashboard-santri");
                     }}
-                    className="flex items-center justify-center gap-2 w-full py-3 bg-white text-green-700 rounded-full font-bold transition-all duration-150 hover:bg-green-50 shadow hover:-translate-y-0.5 active:scale-[0.995]"
+                    className="w-full h-12 rounded-xl bg-[#0d806a] hover:bg-[#0a6658] text-white font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
                   >
-                    <FiLayout size={16} /> Halaman Saya
+                    <FiLayout size={18} />
+                    <span>Halaman Saya</span>
                   </button>
                 )}
-
-                {/* Status Pendaftaran - hanya untuk yang masih menunggu */}
                 {santriData?.status_pendaftaran === "Menunggu Verifikasi" && (
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       navigate("/status-pendaftaran");
                     }}
-                    className="flex items-center justify-center gap-2 w-full py-3 bg-white text-green-700 rounded-full font-bold transition-all duration-150 hover:bg-green-50 shadow hover:-translate-y-0.5 active:scale-[0.995]"
+                    className="w-full h-12 rounded-xl border border-[#0d806a]/40 hover:border-[#0d806a] text-[#0d806a] font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
                   >
-                    <FiUser size={16} /> Status Pendaftaran
+                    <FiUser size={18} />
+                    <span>Status Pendaftaran</span>
                   </button>
                 )}
                 <button
@@ -736,24 +782,29 @@ const Navbar = () => {
                     setIsOpen(false);
                     handleLogout();
                   }}
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-red-600 hover:bg-red-700 text-white rounded-full font-bold transition-all duration-150 shadow hover:-translate-y-0.5 active:scale-[0.995]"
+                  className="w-full h-12 rounded-xl border border-red-500/40 text-red-600 dark:text-red-400 font-bold flex items-center justify-center gap-2 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99]"
                 >
-                  <FiLogOut size={16} /> Keluar
+                  <FiLogOut size={18} />
+                  <span>Keluar</span>
                 </button>
-              </div>
+              </>
             ) : (
               <>
                 <Link
-                  to={"/pendaftaran"}
-                  className="flex justify-center w-full py-3.5 border-2 border-white/30 text-white rounded-full font-bold transition-all duration-150 hover:border-[#0d806a] hover:text-[#0d806a] hover:-translate-y-0.5 active:scale-[0.995] hover:shadow-md"
+                  to="/pendaftaran"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full h-12 rounded-xl border border-[#0d806a]/50 text-[#0d806a] font-bold flex items-center justify-center gap-2 transition-colors hover:bg-[#0d806a]/10 active:scale-[0.99]"
                 >
-                  Pendaftaran
+                  <span>{Icons.daftar}</span>
+                  <span>Daftar</span>
                 </Link>
                 <Link
-                  to={"/donasi"}
-                  className="flex justify-center w-full py-3.5 bg-[#0d806a] hover:bg-[#0a6658] text-white rounded-full font-bold transition-all duration-150 shadow-lg hover:-translate-y-0.5 active:scale-[0.995] hover:shadow-md"
+                  to="/donasi"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full h-12 rounded-xl bg-[#0d806a] hover:bg-[#0a6658] text-white font-bold flex items-center justify-center gap-2 transition-colors shadow-lg active:scale-[0.99]"
                 >
-                  Donasi
+                  <span>{Icons.donasi}</span>
+                  <span>Donasi</span>
                 </Link>
               </>
             )}

@@ -390,10 +390,12 @@ const router = createBrowserRouter([
   {
     path: "/admin",
     element: page(AlfilahaAdmin),
+    errorElement: <ErrorPage />,
   },
   {
     path: "/admin/:tab",
     element: page(AlfilahaAdmin),
+    errorElement: <ErrorPage />,
   },
 ]);
 

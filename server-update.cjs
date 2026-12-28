@@ -474,6 +474,17 @@ if (RUN_LEGACY_DATABASE_BOOTSTRAP) {
     }
   });
 
+  // appointments: pastikan kolom nama_mitra ada (form kontak)
+  db.query("SHOW COLUMNS FROM appointments LIKE 'nama_mitra'", (err, rows) => {
+    if (err) return;
+    if (!rows || rows.length === 0) {
+      db.query("ALTER TABLE appointments ADD COLUMN nama_mitra VARCHAR(255) NULL AFTER name", (err2) => {
+        if (err2) console.error('[Migrasi] tambah kolom appointments.nama_mitra gagal:', err2.message);
+        else console.log('[Migrasi] appointments: ditambah nama_mitra ✅');
+      });
+    }
+  });
+
   // pendaftar_santri: pastikan kolom kelas & kamar ada (untuk pemilih Santri Penerima)
   db.query("SHOW COLUMNS FROM pendaftar_santri LIKE 'kelas'", (err, rows) => {
     if (err) { console.error('[Migrasi] cek kolom kelas gagal:', err.message); return; }
@@ -1799,10 +1810,26 @@ app.get('/api/appointments', authenticateAdminToken, (req, res) => {
   });
 });
 app.post('/api/appointments', (req, res) => {
-  const { name, number, email, address, message } = req.body;
-  db.query("INSERT INTO appointments (name, number, email, address, message) VALUES (?, ?, ?, ?, ?)", [name, number, email, address, message], () => {
-    res.json({ message: "Berhasil" });
-  });
+  const { name, nama_mitra, number, email, address, message } = req.body;
+  db.query(
+    "INSERT INTO appointments (name, nama_mitra, number, email, address, message) VALUES (?, ?, ?, ?, ?, ?)",
+    [name, nama_mitra || null, number, email, address, message],
+    (err) => {
+      if (err && err.code === "ER_BAD_FIELD_ERROR") {
+        // Kompatibel dengan DB lama yang belum punya kolom nama_mitra.
+        return db.query(
+          "INSERT INTO appointments (name, number, email, address, message) VALUES (?, ?, ?, ?, ?)",
+          [name, number, email, address, message],
+          (err2) => {
+            if (err2) return res.status(500).json({ error: err2.message });
+            res.json({ message: "Berhasil" });
+          },
+        );
+      }
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ message: "Berhasil" });
+    },
+  );
 });
 app.put('/api/appointments/:id/status', authenticateAdminToken, (req, res) => {
   db.query("UPDATE appointments SET status = ? WHERE id = ?", [req.body.status, req.params.id], () => {

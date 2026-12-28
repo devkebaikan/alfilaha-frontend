@@ -4,17 +4,11 @@ import teamThumb3 from "/images/team-new-3.jpg";
 import teamThumb4 from "/images/team-thumb4.png";
 import teamThumb5 from "/images/team-thumb5.png";
 import teamThumb6 from "/images/team-thumb6.png";
-import subTitleShape from "/images/sub-title-shape.png";
+
 import skillMainShape from "/images/skill-main-shape.png";
-import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
+
 import TeamInnerCard from "./TeamInnerCard";
-import {
-  FaArrowRightLong,
-  FaFacebookF,
-  FaLinkedinIn,
-  FaPinterestP,
-  FaXTwitter,
-} from "react-icons/fa6";
+import { FaFacebookF, FaLinkedinIn, FaPinterestP, FaXTwitter } from "react-icons/fa6";
 
 const teamData = [
   {

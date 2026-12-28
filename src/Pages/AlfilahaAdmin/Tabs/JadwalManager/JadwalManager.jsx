@@ -2,43 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 import { adminFetch } from "../../../../adminAuth";
-import {
-  FiCalendar,
-  FiPlus,
-  FiEdit2,
-  FiTrash2,
-  FiSearch,
-  FiArrowLeft,
-  FiCheckCircle,
-  FiXCircle,
-  FiRefreshCw,
-  FiUser,
-  FiClock,
-  FiRepeat,
-  FiList,
-  FiBarChart2,
-  FiAlertTriangle,
-  FiTrendingUp,
-  FiBell,
-  FiImage,
-  FiLogIn,
-  FiBookOpen,
-  FiBox,
-  FiHome,
-  FiDroplet,
-  FiScissors,
-  FiSun,
-  FiActivity,
-  FiFeather,
-  FiHeart,
-  FiTag,
-  FiPaperclip,
-  FiCoffee,
-  FiWind,
-  FiThermometer,
-  FiSquare,
-  FiMoreHorizontal,
-} from "react-icons/fi";
+import { FiCalendar, FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiCheckCircle, FiRefreshCw, FiUser, FiClock, FiRepeat, FiList, FiBarChart2, FiAlertTriangle, FiTrendingUp, FiBell, FiImage, FiLogIn, FiBookOpen, FiBox, FiHome, FiDroplet, FiScissors, FiSun, FiActivity, FiFeather, FiHeart, FiTag, FiPaperclip, FiCoffee, FiWind, FiThermometer } from "react-icons/fi";
 
 const API = import.meta.env.VITE_PUBLIC_API;
 
@@ -112,13 +76,13 @@ const getKategoriIcon = (nama) => {
 const getKategoriStyle = (nama) => {
   const n = String(nama || "").toLowerCase();
   if (/peternakan/i.test(n))
-    return "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30";
+    return "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
   if (/pendidikan|kelas/i.test(n))
-    return "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/30";
+    return "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
   if (/pertanian|perkebunan/i.test(n))
     return "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
   if (/kebersihan|bersih/i.test(n))
-    return "bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30";
+    return "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
   return "bg-surface2 text-muted border-line";
 };
 
@@ -319,7 +283,6 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
   const [santriFilterKelas, setSantriFilterKelas] = useState("");
   const [santriError, setSantriError] = useState("");
   const [santriLoginRequired, setSantriLoginRequired] = useState(false);
-
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
@@ -1408,12 +1371,12 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
         {/* Mode Peternakan: pilih Ternak dari Koleksi + aksi */}
         {isPeternakan && (
           <div>
-            <div className="flex items-start gap-3 p-4 bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 rounded-xl mb-3">
+            <div className="flex items-start gap-3 p-4 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl mb-3">
               <FiTrendingUp
                 size={18}
-                className="text-teal-600 dark:text-teal-300 flex-shrink-0 mt-0.5"
+                className="text-emerald-600 dark:text-emerald-300 flex-shrink-0 mt-0.5"
               />
-              <p className="text-sm text-teal-800">
+              <p className="text-sm text-emerald-800">
                 Kategori peternakan: jadwal berbasis <b>Koleksi Ternak</b>.
                 Pilih ternak & centang aksi perawatan (pakan, minum, kebersihan
                 kandang, dll) — laporan santri akan otomatis tercatat di
@@ -1442,7 +1405,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                       );
                     }
                   }}
-                  className="text-xs px-2.5 py-1 rounded-lg border border-teal-300 dark:border-teal-500/40 text-teal-700 dark:text-teal-300 font-semibold hover:bg-teal-50 dark:hover:bg-teal-500/10 dark:bg-teal-500/10 transition"
+                  className="text-xs px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-500/10 dark:bg-emerald-500/10 transition"
                 >
                   {(form.ternak_terpilih || []).length > 0
                     ? "Kosongkan"
@@ -1453,7 +1416,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
 
             {loadingSemuaTernak ? (
               <div className="flex items-center gap-3 p-4 bg-surface2 border border-line rounded-xl text-muted text-sm">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-teal-600" />
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-emerald-600" />
                 Memuat koleksi ternak...
               </div>
             ) : semuaTernak.length === 0 ? (
@@ -1482,8 +1445,8 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                       key={ternakItem.id}
                       className={`rounded-xl border-2 p-3 transition ${
                         isSelected
-                          ? "border-teal-500 bg-teal-50 dark:bg-teal-500/15"
-                          : "border-line bg-card hover:border-teal-300/60 dark:border-teal-500/20"
+                          ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15"
+                          : "border-line bg-card hover:border-emerald-300/60 dark:border-emerald-500/20"
                       }`}
                     >
                       <button
@@ -1491,7 +1454,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                         onClick={() => toggleTernakPeternakan(ternakItem.id)}
                         className="flex items-center gap-3 w-full text-left"
                       >
-                        <div className="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-teal-600 to-green-800 flex items-center justify-center flex-shrink-0">
+                        <div className="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-emerald-600 to-green-800 flex items-center justify-center flex-shrink-0">
                           {ternakItem.foto ? (
                             <img
                               src={`${API}/uploads/${ternakItem.foto}`}
@@ -1512,7 +1475,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                             <div
                               className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${
                                 isSelected
-                                  ? "bg-teal-500 border-teal-500"
+                                  ? "bg-emerald-500 border-emerald-500"
                                   : "border-line"
                               }`}
                             >
@@ -1537,32 +1500,32 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                       {/* Aksi perawatan — muncul saat ternak dipilih */}
                       {isSelected &&
                         (aksiTernakLoading ? (
-                          <div className="mt-3 pt-3 border-t border-teal-200 dark:border-teal-500/30">
+                          <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-500/30">
                             <p className="text-[11px] text-muted">
                               Memuat aksi perawatan...
                             </p>
                           </div>
                         ) : aksiTernakError ? (
-                          <div className="mt-3 pt-3 border-t border-teal-200 dark:border-teal-500/30">
+                          <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-500/30">
                             <p className="text-[11px] font-semibold text-red-500">
                               Gagal memuat aksi perawatan: {aksiTernakError}
                             </p>
                             <button
                               type="button"
                               onClick={() => fetchSemuaAksiTernak()}
-                              className="mt-1.5 px-3 py-1 rounded-md bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 transition"
+                              className="mt-1.5 px-3 py-1 rounded-md bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
                             >
                               Muat Ulang
                             </button>
                           </div>
                         ) : daftarAksi.length === 0 ? (
-                          <div className="mt-3 pt-3 border-t border-teal-200 dark:border-teal-500/30">
+                          <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-500/30">
                             <p className="text-[11px] text-muted">
                               Tidak ada aksi perawatan untuk ternak ini.
                             </p>
                           </div>
                         ) : (
-                          <div className="mt-3 pt-3 border-t border-teal-200 dark:border-teal-500/30">
+                          <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-500/30">
                             <p className="text-[11px] font-bold text-muted uppercase tracking-wide mb-1.5">
                               Aksi Perawatan
                             </p>
@@ -1583,8 +1546,8 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                                     }
                                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
                                       checked
-                                        ? "bg-teal-600 border-teal-600 text-white"
-                                        : "bg-card border-line text-muted hover:border-teal-400/60"
+                                        ? "bg-emerald-600 border-emerald-600 text-white"
+                                        : "bg-card border-line text-muted hover:border-emerald-400/60"
                                     }`}
                                   >
                                     {getAksiIcon(aksi.label || aksi.nama_aksi)}
@@ -1621,9 +1584,9 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                 const entry = (form.kelas_terpilih || []).find((k) => Number(k.kelas_id) === Number(kls.id));
                 const entryAksi = Array.isArray(entry?.aksi) ? entry.aksi : [];
                 return (
-                  <div key={kls.id} className={`rounded-xl border-2 p-3 ${isSelected ? "border-violet-500 bg-violet-50 dark:bg-violet-500/15" : "border-line bg-card"}`}>
+                  <div key={kls.id} className={`rounded-xl border-2 p-3 ${isSelected ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15" : "border-line bg-card"}`}>
                     <button type="button" onClick={() => toggleKelas(kls.id)} className="flex items-center gap-3 w-full text-left">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-700 flex items-center justify-center flex-shrink-0">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-gradient-to-br from-emerald-600 to-emerald-700 flex items-center justify-center flex-shrink-0">
                         {kls.foto ? (
                           <img
                             src={`${API}/uploads/${kls.foto}`}
@@ -1639,20 +1602,20 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                           <FiBookOpen size={20} className="text-white" />
                         )}
                       </div>
-                      <div className="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0">{isSelected && <FiCheckCircle size={12} className="text-violet-600" />}</div>
+                      <div className="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0">{isSelected && <FiCheckCircle size={12} className="text-emerald-600" />}</div>
                       <div className="min-w-0">
                         <p className="font-bold text-sm truncate">{kls.nama}</p>
                         {(kls.wali_kelas || kls.tahun_ajaran) && <p className="text-xs text-muted truncate">{[kls.wali_kelas, kls.tahun_ajaran].filter(Boolean).join(" · ")}</p>}
                       </div>
                     </button>
                     {isSelected && (
-                      <div className="mt-3 pt-3 border-t border-violet-200 dark:border-violet-500/30">
+                      <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-500/30">
                         <p className="text-[11px] font-bold text-muted uppercase mb-1.5">Aktivitas Kelas</p>
                         <div className="flex flex-wrap gap-1.5">
                           {jenisPerawatanPendidikan.map((jp) => {
                             const checked = entryAksi.includes(jp.key) || entryAksi.includes(jp.label);
                             return (
-                              <button key={jp.key} type="button" onClick={() => toggleAksiKelas(kls.id, jp.key)} className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${checked ? "bg-violet-600 border-violet-600 text-white" : "bg-card border-line text-muted"}`}>
+                              <button key={jp.key} type="button" onClick={() => toggleAksiKelas(kls.id, jp.key)} className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${checked ? "bg-emerald-600 border-emerald-600 text-white" : "bg-card border-line text-muted"}`}>
                                 {getAktivitasKelasIcon(jp.key || jp.label)}
                                 {jp.label}
                               </button>
@@ -1660,11 +1623,11 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                           })}
                         </div>
                         <div className="mt-2">
-                          <button type="button" onClick={() => setShowTambahJenis((v)=>!v)} className="text-xs text-violet-600">+ Tambah Aktivitas Kelas</button>
+                          <button type="button" onClick={() => setShowTambahJenis((v)=>!v)} className="text-xs text-emerald-600">+ Tambah Aktivitas Kelas</button>
                           {showTambahJenis && (
                             <div className="flex gap-2 mt-2">
                               <input value={inputTambahJenis} onChange={(e)=>setInputTambahJenis(e.target.value)} placeholder="Nama aktivitas" className="flex-1 px-2 py-1 border border-line rounded text-xs" />
-                              <button type="button" onClick={tambahJenisPerawatan} className="px-2 py-1 bg-violet-600 text-white rounded text-xs">Simpan</button>
+                              <button type="button" onClick={tambahJenisPerawatan} className="px-2 py-1 bg-emerald-600 text-white rounded text-xs">Simpan</button>
                             </div>
                           )}
                         </div>
@@ -1678,9 +1641,9 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
             {/* Panel besar: daftar jadwal pelajaran kelas terpilih, dikelompokkan
                 per hari Senin–Sabtu. Admin tinggal klik untuk memakai. */}
             {(form.kelas_terpilih || []).length > 0 && (
-              <div className="mt-6 rounded-2xl border-2 border-violet-200 dark:border-violet-500/30 bg-violet-50/60 dark:bg-violet-500/5 p-5">
+              <div className="mt-6 rounded-2xl border-2 border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-500/5 p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <FiCalendar className="text-violet-600 dark:text-violet-300" size={20} />
+                  <FiCalendar className="text-emerald-600 dark:text-emerald-300" size={20} />
                   <h3 className="text-base font-extrabold text-ink">
                     Jadwal Pelajaran Kelas
                   </h3>
@@ -1690,9 +1653,9 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                 </div>
 
                 {pelajaranTerpilih.length > 0 && (
-                  <div className="mb-4 rounded-xl border border-violet-300 dark:border-violet-500/40 bg-card p-4">
+                  <div className="mb-4 rounded-xl border border-emerald-300 dark:border-emerald-500/40 bg-card p-4">
                     <p className="text-sm font-extrabold text-ink mb-2 flex items-center gap-1.5">
-                      <FiCheckCircle size={15} className="text-violet-600 dark:text-violet-300" />
+                      <FiCheckCircle size={15} className="text-emerald-600 dark:text-emerald-300" />
                       Terpilih: {pelajaranTerpilih.length} pelajaran → dikirim
                       sebagai satu tiket
                     </p>
@@ -1702,7 +1665,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                           key={`${j.pelajaran_id}-${j.hari}`}
                           className="grid grid-cols-[5.5rem_1fr] gap-3 items-start rounded-lg border border-line bg-surface2/50 px-3 py-2"
                         >
-                          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-extrabold whitespace-nowrap">
+                          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold whitespace-nowrap">
                             {j.hari}
                           </span>
                           <div className="min-w-0">
@@ -1730,7 +1693,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
 
                 {loadingJadwalKelas ? (
                   <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-violet-600" />
+                    <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-emerald-600" />
                   </div>
                 ) : (
                   <div className="space-y-6">
@@ -1763,8 +1726,8 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                                 onClick={() => toggleSemuaJadwalKelas(klsId)}
                                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition ${
                                   semuaTerpilih
-                                    ? "bg-violet-600 border-violet-600 text-white"
-                                    : "bg-violet-50 dark:bg-violet-500/15 border-violet-300 dark:border-violet-500/40 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/25"
+                                    ? "bg-emerald-600 border-emerald-600 text-white"
+                                    : "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
                                 }`}
                               >
                                 <FiCheckCircle size={15} />
@@ -1795,7 +1758,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                                   if (daftar.length === 0) return null;
                                   return (
                                     <div key={hari}>
-                                      <p className="text-xs font-extrabold text-violet-600 dark:text-violet-300 uppercase tracking-wide mb-2">
+                                      <p className="text-xs font-extrabold text-emerald-600 dark:text-emerald-300 uppercase tracking-wide mb-2">
                                         {hari}
                                       </p>
                                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1812,8 +1775,8 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                                               }
                                               className={`flex items-start gap-3 p-3 rounded-xl border-2 text-left transition ${
                                                 aktif
-                                                  ? "border-violet-500 bg-violet-600 text-white"
-                                                  : "border-line bg-surface2 hover:border-violet-400/70 dark:hover:border-violet-500/50"
+                                                  ? "border-emerald-500 bg-emerald-600 text-white"
+                                                  : "border-line bg-surface2 hover:border-emerald-400/70 dark:hover:border-emerald-500/50"
                                               }`}
                                             >
                                               <div
@@ -1826,7 +1789,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                                                 {aktif && (
                                                   <FiCheckCircle
                                                     size={13}
-                                                    className="text-violet-600"
+                                                    className="text-emerald-600"
                                                   />
                                                 )}
                                               </div>
@@ -1870,7 +1833,6 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
             )}
           </div>
         )}
-
 
         {/* Lokasi — wajib untuk semua kategori */}
         <div>
@@ -1936,8 +1898,6 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
             </div>
           </div>
         )}
-
-
 
         {/* Jam */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2173,7 +2133,7 @@ const FormJadwalBaru = ({ initial, onSave, onCancel }) => {
                 <button
                   type="button"
                   onClick={selectAllVisibleSantri}
-                  className="px-4 py-2 bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-50 dark:hover:bg-blue-500/12 dark:bg-blue-500/12 text-blue-700 dark:text-blue-300 font-bold rounded-xl transition text-sm whitespace-nowrap"
+                  className="px-4 py-2 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-50 dark:hover:bg-emerald-500/12 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold rounded-xl transition text-sm whitespace-nowrap"
                 >
                   Pilih Semua Hasil
                 </button>
@@ -2414,7 +2374,7 @@ const DetailJadwal = ({
           >
             {jadwal.status}
           </span>
-          <span className="px-3 py-1 rounded-full text-xs font-bold border bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30 flex items-center gap-1">
+          <span className="px-3 py-1 rounded-full text-xs font-bold border bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
             <FiRepeat size={10} />
             {POLA_LABEL[jadwal.pola_perulangan] || jadwal.pola_perulangan}
             {jadwal.pola_perulangan === "berulang" &&
@@ -2434,16 +2394,16 @@ const DetailJadwal = ({
         )}
 
         {pelajaranPerHari.length > 0 && (
-          <div className="mb-4 rounded-2xl border border-violet-200 dark:border-violet-500/30 bg-violet-50/50 dark:bg-violet-500/5 p-4">
+          <div className="mb-4 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/5 p-4">
             <p className="text-sm font-extrabold text-ink mb-3 flex items-center gap-1.5">
-              <FiCalendar size={15} className="text-violet-600 dark:text-violet-300" />
+              <FiCalendar size={15} className="text-emerald-600 dark:text-emerald-300" />
               Jadwal Pelajaran
             </p>
             <div className="space-y-4">
               {pelajaranPerHari.map((grup, gi) => (
                 <div key={`${grup.hari}-${gi}`}>
                   {grup.hari && (
-                    <p className="text-xs font-extrabold text-violet-700 dark:text-violet-300 uppercase tracking-wide mb-1.5">
+                    <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wide mb-1.5">
                       {grup.hari}
                     </p>
                   )}
@@ -2637,7 +2597,7 @@ const DetailJadwal = ({
                           href={`${API}/uploads/${t.foto_bukti}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-50 dark:hover:bg-blue-500/12 dark:bg-blue-500/12 text-blue-700 dark:text-blue-300 font-bold text-[11px] rounded-lg transition border border-blue-200 dark:border-blue-500/30"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-50 dark:hover:bg-emerald-500/12 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] rounded-lg transition border border-emerald-200 dark:border-emerald-500/30"
                         >
                           <FiImage size={11} /> Lihat Foto
                         </a>
@@ -2765,19 +2725,27 @@ const JadwalManager = () => {
   const [hapusModal, setHapusModal] = useState(null);
   const [statusBusy, setStatusBusy] = useState(null);
 
-  // Kunci scroll halaman selama modal konfirmasi terbuka
-  useEffect(() => {
-    document.body.style.overflow = hapusModal ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [hapusModal]);
   // Tracking polling
   const [lastUpdated, setLastUpdated] = useState("");
   const [newSelesaiCount, setNewSelesaiCount] = useState(0);
   const prevSelesaiRef = useRef(0);
 
   const notif = useNotifikasi();
+
+  useEffect(() => {
+    if (!hapusModal) return;
+    const data = hapusModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Jadwal",
+        pesan: `Jadwal "${data.nama_aktivitas}" beserta seluruh riwayat tiketnya akan dihapus permanen.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await handleHapus(data.id);
+      else setHapusModal(null);
+    })();
+  }, [hapusModal]);
 
   const fetchAll = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -3041,7 +3009,7 @@ const JadwalManager = () => {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setView("rekap")}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-50 dark:hover:bg-blue-500/12 dark:bg-blue-500/12 text-blue-700 dark:text-blue-300 font-bold rounded-xl text-sm transition border border-blue-200 dark:border-blue-500/30"
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-50 dark:hover:bg-emerald-500/12 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold rounded-xl text-sm transition border border-emerald-200 dark:border-emerald-500/30"
           >
             <FiBarChart2 size={14} /> Rekap Kinerja
           </button>
@@ -3058,7 +3026,7 @@ const JadwalManager = () => {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-3">
         {[
           {
             label: "Total Jadwal",
@@ -3083,7 +3051,9 @@ const JadwalManager = () => {
         ].map((s, i) => (
           <div
             key={i}
-            className="bg-card rounded-2xl p-4 border border-line shadow-sm"
+            className={`bg-card rounded-2xl p-4 border border-line shadow-sm ${
+              i < 3 ? "sm:col-span-2 xl:col-span-1" : i === 4 ? "col-span-2 sm:col-span-3 xl:col-span-1" : "sm:col-span-3 xl:col-span-1"
+            }`}
           >
             <p className="text-2xl font-extrabold text-ink">{s.val}</p>
             <p className="text-xs text-muted font-semibold mt-0.5">
@@ -3108,12 +3078,12 @@ const JadwalManager = () => {
             size={16}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-4 sm:flex gap-2">
           {["semua", "aktif", "nonaktif", "selesai"].map((s) => (
             <button
               key={s}
               onClick={() => setFilterStatus(s)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-bold capitalize transition border ${filterStatus === s ? "bg-green-600 text-white border-green-600" : "bg-card text-muted border-line hover:border-green-300/60 dark:hover:border-green-500/20 shadow-sm"}`}
+              className={`px-2 sm:px-4 py-2.5 rounded-xl text-[13px] sm:text-sm font-bold capitalize transition border ${filterStatus === s ? "bg-green-600 text-white border-green-600" : "bg-card text-muted border-line hover:border-green-300/60 dark:hover:border-green-500/20 shadow-sm"}`}
             >
               {s}
             </button>
@@ -3150,18 +3120,18 @@ const JadwalManager = () => {
             return (
               <div
                 key={j.id}
-                className="group bg-card border-2 border-line hover:border-green-200/60 dark:hover:border-green-500/20 hover:shadow-[0_14px_30px_rgba(0,0,0,0.06)] dark:hover:shadow-none rounded-2xl p-5 transition-all cursor-pointer"
+                className="group bg-card border-2 border-line hover:border-green-200/60 dark:hover:border-green-500/20 hover:shadow-[0_14px_30px_rgba(0,0,0,0.06)] dark:hover:shadow-none rounded-2xl p-4 sm:p-5 transition-all cursor-pointer"
                 onClick={() => {
                   setDetailData(j);
                   setView("detail");
                 }}
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                   {/* Kiri */}
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className={`w-12 h-12 rounded-xl font-extrabold text-xl flex items-center justify-center flex-shrink-0 transition-colors duration-300 ${
-                      /peternakan/i.test(String(j.nama_kategori||j.kategori||'')) ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' :
-                      /pendidikan|kelas/i.test(String(j.nama_kategori||j.kategori||'')) ? 'bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300' :
+                    <div className={`hidden sm:flex w-12 h-12 rounded-xl font-extrabold text-xl items-center justify-center flex-shrink-0 transition-colors duration-300 ${
+                      /peternakan/i.test(String(j.nama_kategori||j.kategori||'')) ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' :
+                      /pendidikan|kelas/i.test(String(j.nama_kategori||j.kategori||'')) ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' :
                       /pertanian|perkebunan/i.test(String(j.nama_kategori||j.kategori||'')) ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' :
                       'bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300'
                     }`}>
@@ -3185,7 +3155,7 @@ const JadwalManager = () => {
                             ` · ${j.interval_hari} hari`}
                         </span>
                       </div>
-                      <h3 className="font-extrabold text-ink text-base truncate">
+                      <h3 className="font-extrabold text-ink text-base leading-snug break-words sm:truncate">
                         {j.nama_aktivitas}
                       </h3>
                       <div className="flex flex-wrap items-center gap-3 mt-1.5">
@@ -3224,7 +3194,7 @@ const JadwalManager = () => {
 
                   {/* Kanan — aksi */}
                   <div
-                    className="flex items-center gap-2 flex-shrink-0"
+                    className="flex items-center justify-end gap-2 flex-shrink-0 pt-3 sm:pt-0 border-t border-line sm:border-0"
                     onClick={(e) => e.stopPropagation()}
                   >
                     {j.status === "selesai" ? (
@@ -3266,7 +3236,7 @@ const JadwalManager = () => {
                         setEditData(j);
                         setView("form");
                       }}
-                      className="p-2.5 rounded-xl border bg-surface2 text-muted border-line hover:bg-surface2 transition"
+                      className="p-2.5 rounded-xl border bg-surface2 text-muted border-line hover:text-emerald-600 hover:border-emerald-500/40 dark:hover:text-emerald-300 transition"
                     >
                       <FiEdit2 size={16} />
                     </button>
@@ -3285,37 +3255,6 @@ const JadwalManager = () => {
         </div>
       )}
 
-      {/* Modal Hapus */}
-      {hapusModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card rounded-3xl p-8 max-w-md w-full shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-500/20 text-red-500 flex items-center justify-center mx-auto mb-5">
-              <FiTrash2 size={26} />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Jadwal?
-            </h3>
-            <p className="text-muted text-center text-sm mb-6">
-              Jadwal <strong>"{hapusModal.nama_aktivitas}"</strong> beserta
-              seluruh riwayat tiketnya akan dihapus permanen.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => handleHapus(hapusModal.id)}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition"
-              >
-                Ya, Hapus
-              </button>
-              <button
-                onClick={() => setHapusModal(null)}
-                className="flex-1 border-2 border-line text-muted font-bold py-3 rounded-xl hover:bg-surface2 transition"
-              >
-                Batal
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

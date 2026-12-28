@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { FaArrowRightLong } from "react-icons/fa6";
+import { useNotifikasi } from "../../Context/NotifikasiContext";
 
 const Appointment = () => {
+  const notif = useNotifikasi();
   const [formData, setFormData] = useState({
     name: "",
     number: "",
@@ -29,7 +31,7 @@ const Appointment = () => {
       );
 
       if (response.ok) {
-        alert("Appointment berhasil dikirim!");
+        notif.success("Appointment berhasil dikirim!");
         setFormData({
           name: "",
           number: "",
@@ -38,11 +40,11 @@ const Appointment = () => {
           message: "",
         });
       } else {
-        alert("Gagal mengirim appointment.");
+        notif.error("Gagal mengirim appointment.");
       }
     } catch (error) {
       console.error("Error submitting appointment:", error);
-      alert("Terjadi kesalahan sistem.");
+      notif.error("Terjadi kesalahan sistem.");
     }
   };
 

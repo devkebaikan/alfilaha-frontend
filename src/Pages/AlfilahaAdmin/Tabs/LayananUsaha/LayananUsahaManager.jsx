@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { FiPlus, FiEdit2, FiTrash2, FiChevronDown, FiChevronUp, FiCalendar, FiUsers, FiClock } from "react-icons/fi";
 import { adminFetch } from "../../../../adminAuth";
 import LayananUsahaForm from "./LayananUsahaForm";
+import { useNotifikasi } from "../../../../Context/NotifikasiContext";
 
 const KATEGORI_LIST = [
   "Kunjungan Eduwisata",
@@ -20,12 +21,29 @@ const STATUS_COLORS = {
 };
 
 const LayananUsahaManager = () => {
+  const notif = useNotifikasi();
+
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedKategori, setSelectedKategori] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ show: false, id: null, nama: "" });
+
+  useEffect(() => {
+    if (!deleteModal.show) return;
+    const data = deleteModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Kunjungan",
+        pesan: `Apakah Anda yakin ingin menghapus kunjungan "${data.nama}"?`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await handleDelete();
+      else setDeleteModal({ show: false, id: null, nama: "" });
+    })();
+  }, [deleteModal.show]);
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCategories, setExpandedCategories] = useState(new Set([KATEGORI_LIST[0]]));
@@ -41,7 +59,7 @@ const LayananUsahaManager = () => {
       setData(result);
     } catch (error) {
       console.error("Error fetching data:", error);
-      alert("Gagal memuat data kunjungan");
+      notif.error("Gagal memuat data kunjungan");
     } finally {
       setLoading(false);
     }
@@ -85,11 +103,13 @@ const LayananUsahaManager = () => {
       );
       if (!response.ok) throw new Error("Gagal menghapus data");
       await fetchData();
-      setDeleteModal({ show: false, id: null, nama: "" });
-      alert("Kunjungan berhasil dihapus!");
+      notif.success("Kunjungan berhasil dihapus!");
     } catch (error) {
       console.error("Error deleting:", error);
-      alert("Gagal menghapus kunjungan");
+      notif.error("Gagal menghapus kunjungan");
+    } finally {
+      // Selalu reset agar tombol hapus tetap berfungsi walau penghapusan gagal
+      setDeleteModal({ show: false, id: null, nama: "" });
     }
   };
 
@@ -345,33 +365,6 @@ const LayananUsahaManager = () => {
         </div>
       )}
 
-      {/* Delete Modal */}
-      {deleteModal.show && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full">
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Konfirmasi Hapus</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Apakah Anda yakin ingin menghapus kunjungan <strong>{deleteModal.nama}</strong>?
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button
-                type="button"
-                onClick={() => setDeleteModal({ show: false, id: null, nama: "" })}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-              >
-                Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

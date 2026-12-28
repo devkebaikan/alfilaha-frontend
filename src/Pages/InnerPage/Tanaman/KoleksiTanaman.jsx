@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { FiInfo } from "react-icons/fi";
 import BreadCrumb from "../../../Shared/BreadCrumb/BreadCrumb";
-import subTitleShape from "/images/sub-title-shape.png";
 
 // Ubah deskripsi (bisa berisi HTML) menjadi teks singkat satu baris.
 const teksDeskripsi = (html) =>

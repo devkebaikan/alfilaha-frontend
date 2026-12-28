@@ -12,14 +12,14 @@ const TeamCard = ({
 }) => {
   return (
     <div className="group">
-      <div className="relative z-10 overflow-hidden before:absolute before:bottom-0 before:left-0 before:bg-surface2 dark:bg-PrimaryColor-0/10 before:w-full before:h-1/2 before:rounded-t-md before:-z-10">
+      <div className="relative z-10 overflow-hidden before:absolute before:bottom-0 before:left-0 before:bg-surface2 dark:bg-PrimaryColor-0/10 before:w-full before:h-1/2 before:rounded-t-2xl before:-z-10">
         <img decoding="async"
           loading="lazy"
           src={teamThumb}
           className="w-full h-[230px] sm:h-[270px] lg:h-[297px] object-cover lg:w-full xl:w-full m-auto"
         />
       </div>
-      <div className="bg-surface2 dark:bg-PrimaryColor-0/10 text-center pt-5 sm:pt-[26px] pb-7 sm:pb-10 rounded-b-md relative before:absolute before:bottom-0 before:left-1/2 before:w-0 before:h-[5px] before:bg-PrimaryColor-0 before:rounded-md before:transition-all before:duration-500 group-hover:before:w-full group-hover:before:left-0">
+      <div className="bg-surface2 dark:bg-PrimaryColor-0/10 text-center pt-5 sm:pt-[26px] pb-7 sm:pb-10 rounded-b-2xl border-b border-x border-line relative before:absolute before:bottom-0 before:left-1/2 before:w-0 before:h-[5px] before:bg-PrimaryColor-0 before:rounded-lg before:transition-all before:duration-500 group-hover:before:w-full group-hover:before:left-0">
         <h5 className="font-AlbertSans font-semibold text-[26px] text-HeadingColor-0 pb-2">
           {teamTitle}
         </h5>

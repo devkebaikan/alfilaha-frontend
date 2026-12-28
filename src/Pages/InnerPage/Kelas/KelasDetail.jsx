@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { useNotifikasi } from "../../../Context/NotifikasiContext";
 import {
   FiArrowLeft,
   FiClock,
@@ -103,6 +103,7 @@ const tanggalTerdekat = (namaHari) => {
 };
 
 const KelasDetail = () => {
+  const notif = useNotifikasi();
   const { id } = useParams();
   const token =
     typeof window !== "undefined" ? localStorage.getItem("santri_token") : null;
@@ -121,13 +122,13 @@ const KelasDetail = () => {
   const [sakitFotoPreview, setSakitFotoPreview] = useState(null);
   const [sakitDeskripsi, setSakitDeskripsi] = useState("");
   const [kameraAktif, setKameraAktif] = useState(false);
-  const [toast, setToast] = useState(null);
+  // notifikasi pakai useNotifikasi
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
   const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
+    if (type === "error") notif.error(msg);
+    else notif.success(msg);
   };
 
   const hariIni = hariIniNama();
@@ -995,25 +996,10 @@ const KelasDetail = () => {
         </div>
       )}
 
-      {/* ── Toast ── */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 30 }}
-            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[1000] px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold text-white ${
-              toast.type === "error" ? "bg-red-600" : "bg-green-600"
-            }`}
-          >
-            {toast.msg}
-          </motion.div>
-        )}
-      </AnimatePresence>
+
 
       {/* ── Modal Absen (konfirmasi) ── */}
-      <AnimatePresence>
-        {modal === "absen" && (
+      {modal === "absen" && (
           <ModalShell onClose={() => setModal(null)}>
             <div className="w-14 h-14 rounded-2xl bg-green-100 dark:bg-green-500/20 flex items-center justify-center mx-auto mb-4 text-green-600 dark:text-green-400">
               <FiCheckCircle size={28} />
@@ -1047,11 +1033,9 @@ const KelasDetail = () => {
             </div>
           </ModalShell>
         )}
-      </AnimatePresence>
 
       {/* ── Modal Sakit ── */}
-      <AnimatePresence>
-        {modal === "sakit" && (
+      {modal === "sakit" && (
           <ModalShell
             onClose={() => {
               matikanKamera();
@@ -1178,31 +1162,24 @@ const KelasDetail = () => {
               </button>
             </div>
           </ModalShell>
-        )}
-      </AnimatePresence>
+      )}
     </div>
   );
 };
 
 /** Kerangka modal seragam. */
 const ModalShell = ({ children, onClose }) => (
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    exit={{ opacity: 0 }}
+  <div
     className="fixed inset-0 z-[999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
     onClick={onClose}
   >
-    <motion.div
-      initial={{ scale: 0.95, y: 20 }}
-      animate={{ scale: 1, y: 0 }}
-      exit={{ scale: 0.95, y: 20 }}
+    <div
       onClick={(e) => e.stopPropagation()}
-      className="bg-card w-full max-w-md rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto"
+      className="bg-card w-full max-w-md rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto animasi-modal-masuk"
     >
       {children}
-    </motion.div>
-  </motion.div>
+    </div>
+  </div>
 );
 
 export default KelasDetail;

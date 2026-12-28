@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { 
-  FiArrowLeft, FiSave, FiPlus, FiX, FiCheck, FiAlertCircle
-} from "react-icons/fi";
+import { FiArrowLeft, FiSave, FiPlus, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { adminFetch } from "../../../../adminAuth";
+import { useNotifikasi } from "../../../../Context/NotifikasiContext";
+import { keTanggalInput } from "../../../../utils/tanggal";
 
 const API = import.meta.env.VITE_PUBLIC_API;
 
@@ -62,14 +62,37 @@ const JENIS_OPTIONS = [
 
 const STATUS_OPTIONS = ["Baru", "Dikonfirmasi", "Berlangsung", "Selesai", "Batal"];
 
-const PAKET_OPTIONS = [
-  "Kebun anggur",
-  "Peternakan",
-  "Tanam pohon",
-  "Paket lengkap"
+// value = nilai yang diterima backend (data_khusus.paket), label = tampilan.
+// Backend hanya menyimpan value di daftar ini; label lama tetap dikenali saat edit.
+export const PAKET_OPTIONS = [
+  { value: "kebun_anggur", label: "Kebun anggur" },
+  { value: "peternakan", label: "Peternakan" },
+  { value: "tanam_pohon", label: "Tanam pohon" },
+  { value: "paket_lengkap", label: "Paket lengkap" },
 ];
 
+const keNilaiPaket = (p) => {
+  const teks = String(p || "").trim();
+  const cocok = PAKET_OPTIONS.find(
+    (o) => o.value === teks || o.label.toLowerCase() === teks.toLowerCase(),
+  );
+  return cocok ? cocok.value : null;
+};
+
+// Kolom status_bayar di database: ENUM('belum_bayar','dp','lunas')
+const STATUS_BAYAR_OPTIONS = [
+  { value: "belum_bayar", label: "Belum Bayar" },
+  { value: "dp", label: "DP" },
+  { value: "lunas", label: "Lunas" },
+];
+
+const keNilaiStatusBayar = (v) => {
+  const teks = String(v || "").trim().toLowerCase().replace(/\s+/g, "_");
+  return STATUS_BAYAR_OPTIONS.some((o) => o.value === teks) ? teks : "belum_bayar";
+};
+
 const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
+  const notif = useNotifikasi();
   const conf = CONFIG[jenis] || CONFIG.eduwisata;
   const jenisBackend = JENIS_BACKEND[jenis] || "eduwisata";
   const isEdit = !!kunjunganId;
@@ -91,7 +114,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
     catat_biaya: false,
     total_biaya: "",
     dp: "",
-    status_bayar: "Belum Bayar",
+    status_bayar: "belum_bayar",
     catatan_internal: "",
     status: "Baru"
   });
@@ -126,6 +149,10 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         }
       }
 
+      paket = Array.isArray(paket)
+        ? [...new Set(paket.map(keNilaiPaket).filter(Boolean))]
+        : [];
+
       setFormData({
         nama_rombongan: data.nama_instansi || data.nama_rombongan || "",
         jenis_rombongan: data.jenis_rombongan || "",
@@ -133,7 +160,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         no_whatsapp: data.no_wa_pic || data.no_whatsapp || "",
         jumlah_peserta: data.jumlah_peserta ?? "",
         jumlah_pendamping: data.jumlah_pendamping ?? "",
-        tanggal_kunjungan: data.tanggal_kunjungan?.split("T")[0] || "",
+        tanggal_kunjungan: keTanggalInput(data.tanggal_kunjungan),
         jam_mulai: data.jam_mulai || "",
         jam_selesai: data.jam_selesai || "",
         lokasi: data.data_khusus?.lokasi_area || data.lokasi || "",
@@ -142,12 +169,13 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         catat_biaya: Boolean(data.catat_biaya),
         total_biaya: data.total_biaya || "",
         dp: data.dp || "",
-        status_bayar: data.status_bayar || "belum_bayar",
+        status_bayar: keNilaiStatusBayar(data.status_bayar),
         catatan_internal: data.catatan_internal || "",
-        status: STATUS_DISPLAY[data.status] || "Baru"
+        // status dari backend bisa "Dikonfirmasi" (Title Case) atau "dikonfirmasi"
+        status: STATUS_DISPLAY[String(data.status || "").toLowerCase()] || data.status || "Baru"
       });
     } catch (err) {
-      alert("Gagal memuat data kunjungan: " + err.message);
+      notif.error("Gagal memuat data kunjungan: " + err.message);
       onBack();
     } finally {
       setLoadingData(false);
@@ -202,13 +230,14 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
   const handleSubmit = async (saveAndAddAnother = false) => {
-    if (!validateForm()) {
-      // Scroll ke error pertama
-      const firstErrorField = Object.keys(errors)[0];
+    const hasilValidasi = validateForm();
+    if (Object.keys(hasilValidasi).length > 0) {
+      // Scroll ke error pertama (pakai hasil validasi terbaru, bukan state lama)
+      const firstErrorField = Object.keys(hasilValidasi)[0];
       const element = document.querySelector(`[name="${firstErrorField}"]`);
       element?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -229,9 +258,10 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         jam_selesai: formData.jam_selesai || null,
         status: STATUS_BACKEND[formData.status] || "baru",
         catat_biaya: Boolean(formData.catat_biaya),
-        total_biaya: formData.catat_biaya ? (parseFloat(formData.total_biaya) || 0) : 0,
-        dp: formData.catat_biaya ? (parseFloat(formData.dp) || 0) : 0,
-        status_bayar: formData.status_bayar || "belum_bayar",
+        // kolom total_biaya & dp bertipe INT
+        total_biaya: formData.catat_biaya ? Math.max(0, Math.round(Number(formData.total_biaya) || 0)) : 0,
+        dp: formData.catat_biaya ? Math.max(0, Math.round(Number(formData.dp) || 0)) : 0,
+        status_bayar: formData.catat_biaya ? keNilaiStatusBayar(formData.status_bayar) : "belum_bayar",
         catatan_internal: formData.catatan_internal.trim() || null,
         data_khusus: {
           paket: formData.paket_kegiatan,
@@ -251,7 +281,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Gagal menyimpan data");
+        throw new Error(err.message || err.error || "Gagal menyimpan data");
       }
 
       // Success!
@@ -273,7 +303,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
           catat_biaya: false,
           total_biaya: "",
           dp: "",
-          status_bayar: "Belum Bayar",
+          status_bayar: "belum_bayar",
           catatan_internal: "",
           status: "Baru"
         });
@@ -321,13 +351,13 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
       <div className="flex items-center gap-4">
         <button 
           onClick={handleCancel}
-          className="w-10 h-10 rounded-xl border border-line hover:bg-muted/30 flex items-center justify-center transition-colors shrink-0"
+          className="w-10 h-10 rounded-xl border border-line hover:bg-surface2 flex items-center justify-center transition-colors shrink-0"
           aria-label="Kembali"
         >
           <FiArrowLeft size={20} />
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="text-3xl font-black text-ink tracking-tight truncate">
+          <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-tight">
             {isEdit ? "Edit" : "Tambah"} Kunjungan {conf.label}
           </h1>
           <p className="text-muted text-sm mt-1">Isi data rombongan. Tanda * wajib diisi.</p>
@@ -345,11 +375,11 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+      <div className="grid grid-cols-1 min-[1300px]:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         {/* FORM CARDS */}
         <div className="space-y-6">
           {/* 1. DATA ROMBONGAN */}
-          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+          <div className="bg-card rounded-3xl border border-line shadow-sm p-5 sm:p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
                 1
@@ -368,7 +398,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="nama_rombongan"
                   value={formData.nama_rombongan}
                   onChange={(e) => handleChange("nama_rombongan", e.target.value)}
-                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.nama_rombongan ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  className={`w-full h-12 px-4 bg-surface2 border ${errors.nama_rombongan ? "border-red-500" : "border-line"} focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all`}
                   placeholder="Contoh: SMAN 1 Jakarta"
                 />
                 {errors.nama_rombongan && (
@@ -389,8 +419,8 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                       onClick={() => handleChange("jenis_rombongan", jenis)}
                       className={`h-11 px-4 rounded-xl text-sm font-bold transition-all ${
                         formData.jenis_rombongan === jenis
-                          ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-                          : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                          ? "bg-emerald-600 border border-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                          : "bg-surface2 border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                       }`}
                     >
                       {jenis}
@@ -412,7 +442,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="nama_pic"
                   value={formData.nama_pic}
                   onChange={(e) => handleChange("nama_pic", e.target.value)}
-                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.nama_pic ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  className={`w-full h-12 px-4 bg-surface2 border ${errors.nama_pic ? "border-red-500" : "border-line"} focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all`}
                   placeholder="Nama penanggung jawab"
                 />
                 {errors.nama_pic && (
@@ -430,7 +460,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="no_whatsapp"
                   value={formData.no_whatsapp}
                   onChange={(e) => handleChange("no_whatsapp", e.target.value)}
-                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.no_whatsapp ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  className={`w-full h-12 px-4 bg-surface2 border ${errors.no_whatsapp ? "border-red-500" : "border-line"} focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all`}
                   placeholder="08xxx"
                 />
                 {errors.no_whatsapp && (
@@ -450,7 +480,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                     value={formData.jumlah_peserta}
                     onChange={(e) => handleChange("jumlah_peserta", e.target.value)}
                     min="0"
-                    className={`w-full h-12 px-4 bg-muted/30 border ${errors.jumlah_peserta ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                    className={`w-full h-12 px-4 bg-surface2 border ${errors.jumlah_peserta ? "border-red-500" : "border-line"} focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all`}
                     placeholder="0"
                   />
                   {errors.jumlah_peserta && (
@@ -467,7 +497,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                     value={formData.jumlah_pendamping}
                     onChange={(e) => handleChange("jumlah_pendamping", e.target.value)}
                     min="0"
-                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                    className="w-full h-12 px-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                     placeholder="0"
                   />
                 </div>
@@ -476,7 +506,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
           </div>
 
           {/* 2. JADWAL DAN PAKET */}
-          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+          <div className="bg-card rounded-3xl border border-line shadow-sm p-5 sm:p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
                 2
@@ -495,7 +525,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="tanggal_kunjungan"
                   value={formData.tanggal_kunjungan}
                   onChange={(e) => handleChange("tanggal_kunjungan", e.target.value)}
-                  className={`w-full h-12 px-4 bg-muted/30 border ${errors.tanggal_kunjungan ? "border-red-500" : "border-transparent"} focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all`}
+                  className={`w-full h-12 px-4 bg-surface2 border ${errors.tanggal_kunjungan ? "border-red-500" : "border-line"} focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all`}
                 />
                 {errors.tanggal_kunjungan && (
                   <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 font-medium">{errors.tanggal_kunjungan}</p>
@@ -513,7 +543,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                     name="jam_mulai"
                     value={formData.jam_mulai}
                     onChange={(e) => handleChange("jam_mulai", e.target.value)}
-                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                    className="w-full h-12 px-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                   />
                 </div>
                 <div>
@@ -525,7 +555,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                     name="jam_selesai"
                     value={formData.jam_selesai}
                     onChange={(e) => handleChange("jam_selesai", e.target.value)}
-                    className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                    className="w-full h-12 px-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                   />
                 </div>
               </div>
@@ -540,7 +570,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="lokasi"
                   value={formData.lokasi}
                   onChange={(e) => handleChange("lokasi", e.target.value)}
-                  className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  className="w-full h-12 px-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                   placeholder="Lokasi kunjungan"
                 />
               </div>
@@ -555,7 +585,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   name="pemandu"
                   value={formData.pemandu}
                   onChange={(e) => handleChange("pemandu", e.target.value)}
-                  className="w-full h-12 px-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                  className="w-full h-12 px-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                   placeholder="Nama pemandu"
                 />
               </div>
@@ -566,19 +596,20 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                   Paket Kegiatan
                 </label>
                 <div className="flex flex-wrap gap-3">
-                  {PAKET_OPTIONS.map(paket => (
+                  {PAKET_OPTIONS.map(({ value, label }) => (
                     <button
-                      key={paket}
+                      key={value}
                       type="button"
-                      onClick={() => togglePaket(paket)}
+                      onClick={() => togglePaket(value)}
+                      aria-pressed={formData.paket_kegiatan.includes(value)}
                       className={`h-10 px-5 rounded-full text-sm font-bold transition-all ${
-                        formData.paket_kegiatan.includes(paket)
-                          ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-                          : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                        formData.paket_kegiatan.includes(value)
+                          ? "bg-emerald-600 border border-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                          : "bg-surface2 border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                       }`}
                     >
-                      {paket}
-                      {formData.paket_kegiatan.includes(paket) && <FiCheck className="inline ml-2" size={16} />}
+                      {label}
+                      {formData.paket_kegiatan.includes(value) && <FiCheck className="inline ml-2" size={16} />}
                     </button>
                   ))}
                 </div>
@@ -587,7 +618,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
           </div>
 
           {/* 3. BIAYA (OPSIONAL) */}
-          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+          <div className="bg-card rounded-3xl border border-line shadow-sm p-5 sm:p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
                 3
@@ -606,7 +637,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                       onChange={(e) => handleChange("catat_biaya", e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-14 h-8 bg-muted/50 rounded-full peer-checked:bg-emerald-600 transition-colors"></div>
+                    <div className="w-14 h-8 bg-gray-300 dark:bg-white/15 rounded-full peer-checked:bg-emerald-600 transition-colors"></div>
                     <div className="absolute left-1 top-1 w-6 h-6 bg-white rounded-full transition-transform peer-checked:translate-x-6 shadow-sm"></div>
                   </div>
                   <span className="text-sm font-bold text-ink group-hover:text-emerald-600 transition-colors">
@@ -630,7 +661,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                         value={formData.total_biaya}
                         onChange={(e) => handleChange("total_biaya", e.target.value)}
                         min="0"
-                        className="w-full h-12 pl-12 pr-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                        className="w-full h-12 pl-12 pr-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                         placeholder="0"
                       />
                     </div>
@@ -649,7 +680,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                         value={formData.dp}
                         onChange={(e) => handleChange("dp", e.target.value)}
                         min="0"
-                        className="w-full h-12 pl-12 pr-4 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink transition-all"
+                        className="w-full h-12 pl-12 pr-4 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink transition-all"
                         placeholder="0"
                       />
                     </div>
@@ -661,15 +692,16 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                       Status Bayar
                     </label>
                     <div className="grid grid-cols-3 gap-3">
-                      {["Belum Bayar", "DP", "Lunas"].map(status => (
+                      {STATUS_BAYAR_OPTIONS.map(({ value, label: status }) => (
                         <button
-                          key={status}
+                          key={value}
                           type="button"
-                          onClick={() => handleChange("status_bayar", status)}
+                          onClick={() => handleChange("status_bayar", value)}
+                          aria-pressed={formData.status_bayar === value}
                           className={`h-11 px-4 rounded-xl text-sm font-bold transition-all ${
-                            formData.status_bayar === status
-                              ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-                              : "bg-muted/30 text-muted hover:bg-muted/50 hover:text-ink"
+                            formData.status_bayar === value
+                              ? "bg-emerald-600 border border-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                              : "bg-surface2 border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                           }`}
                         >
                           {status}
@@ -683,7 +715,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
           </div>
 
           {/* 4. CATATAN INTERNAL */}
-          <div className="bg-card rounded-[2.5rem] border border-line shadow-sm p-8">
+          <div className="bg-card rounded-3xl border border-line shadow-sm p-5 sm:p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
                 4
@@ -700,7 +732,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
                 value={formData.catatan_internal}
                 onChange={(e) => handleChange("catatan_internal", e.target.value)}
                 rows={5}
-                className="w-full px-4 py-3 bg-muted/30 border border-transparent focus:bg-canvas focus:border-emerald-500 rounded-2xl text-ink resize-none transition-all"
+                className="w-full px-4 py-3 bg-surface2 border border-line focus:bg-card focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-2xl text-ink resize-none transition-all"
                 placeholder="Catatan untuk internal admin (opsional)"
               />
               <p className="text-xs text-muted mt-2 font-medium">Hanya terlihat oleh admin</p>
@@ -709,8 +741,8 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
         </div>
 
         {/* RINGKASAN SIDEBAR */}
-        <div className="lg:sticky lg:top-6 space-y-4">
-          <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-[2.5rem] p-6 text-white shadow-lg shadow-emerald-600/20">
+        <div className="min-[1300px]:sticky min-[1300px]:top-6 space-y-4">
+          <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-emerald-600/20">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] opacity-70 mb-4">Ringkasan</h3>
             
             {/* Status */}
@@ -825,7 +857,7 @@ const LayananUsahaForm = ({ jenis, kunjunganId, onBack, onSuccess }) => {
               <button
                 type="button"
                 onClick={() => setShowCancelDialog(false)}
-                className="flex-1 h-12 border-2 border-line rounded-xl font-bold hover:bg-muted/30 transition-all text-ink"
+                className="flex-1 h-12 border-2 border-line rounded-xl font-bold hover:bg-surface2 transition-all text-ink"
               >
                 Lanjut Edit
               </button>

@@ -2,14 +2,14 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/x-icon" href="/icons/favicon.ico?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=3" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png?v=3" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0c7f6e" />
+    <meta name="theme-color" content="#1f7c69" />
     <meta
       name="description"
       content="Aplikasi Ecopesantren Alfilaha: jadwal aktivitas, tugas santri, dan informasi pondok."
@@ -45,9 +45,9 @@
     />
 
     <!-- iOS / Safari -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152.png" />
-    <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=3" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-touch-icon-167.png?v=3" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/apple-touch-icon-152.png?v=3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Alfilaha" />
@@ -59,12 +59,17 @@
       Dev only: service worker lama dari build produksi bisa meng-cache chunk
       Vite yang sudah tidak ada lagi (404 → layar putih). Bersihkan lebih awal,
       sebelum modul aplikasi dimuat, lalu muat ulang sekali.
+      Catatan: dilewati saat ?pwa-dev=1 atau VITE_PWA_DEV=true agar SW dev bisa dites.
     -->
     <script type="module">
       (function () {
         if (!import.meta.env.DEV || !("serviceWorker" in navigator)) return;
+        // Saat menguji PWA di dev (?pwa-dev=1), biarkan SW dev dari vite-plugin-pwa aktif.
+        if (new URLSearchParams(location.search).get("pwa-dev") === "1") return;
         var flag = "sw_dev_dibuang";
         navigator.serviceWorker.getRegistrations().then(function (regs) {
+          // Saat SW dev sengaja diaktifkan (VITE_PWA_DEV=true), jangan dibersihkan.
+          if (import.meta.env.VITE_PWA_DEV === "true") return;
           var cleanup = Promise.resolve();
           if (window.caches) {
             cleanup = caches.keys().then(function (keys) {

@@ -37,20 +37,20 @@ const JENIS_AKTIVITAS = [
   {
     value: "fgd",
     label: "FGD",
-    chip: "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30",
-    dot: "bg-blue-500",
+    chip: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+    dot: "bg-emerald-400",
   },
   {
     value: "kunjungan",
     label: "Kunjungan",
-    chip: "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
-    dot: "bg-amber-500",
+    chip: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+    dot: "bg-emerald-600",
   },
   {
     value: "klasikal",
     label: "Klasikal",
-    chip: "bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-500/30",
-    dot: "bg-green-500",
+    chip: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+    dot: "bg-emerald-800 dark:bg-emerald-300",
   },
 ];
 const INFO_JENIS = Object.fromEntries(JENIS_AKTIVITAS.map((j) => [j.value, j]));
@@ -322,9 +322,13 @@ const KelasManager = () => {
   };
 
   const handleDelete = async (k) => {
-    const konfirmasi = window.confirm(
-      `Yakin ingin menghapus kelas "${k.nama}"?\nSemua riwayat aktivitas pada kelas ini juga akan ikut terhapus.`,
-    );
+    const konfirmasi = await notif.confirm({
+      judul: "Hapus Kelas",
+      pesan: `Yakin ingin menghapus kelas "${k.nama}"? Semua riwayat aktivitas pada kelas ini juga akan ikut terhapus.`,
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
     if (!konfirmasi) return;
     try {
       const res = await adminFetch(`${API}/api/admin/kelas/${k.id}`, {
@@ -469,9 +473,13 @@ const KelasManager = () => {
   };
 
   const hapusAktivitas = async (a) => {
-    const konfirmasi = window.confirm(
-      `Yakin ingin menghapus aktivitas "${a.judul}"?`,
-    );
+    const konfirmasi = await notif.confirm({
+      judul: "Hapus Aktivitas",
+      pesan: `Yakin ingin menghapus aktivitas "${a.judul}"?`,
+      confirmText: "Hapus",
+      cancelText: "Batal",
+      tone: "danger",
+    });
     if (!konfirmasi) return;
     try {
       const res = await adminFetch(
@@ -710,7 +718,7 @@ const KelasManager = () => {
                   >
                     <FiCamera size={18} /> Ambil Foto (Kamera)
                   </button>
-                  <label className="flex-1 cursor-pointer bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 py-3 px-4 rounded-xl border border-blue-200 dark:border-blue-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
+                  <label className="flex-1 cursor-pointer bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
                     <FiUploadCloud size={18} /> Pilih dari Galeri
                     <input
                       type="file"
@@ -894,7 +902,7 @@ const KelasManager = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <span
-                      className={`absolute top-3 right-3 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-sm bg-white/90 dark:bg-black/60 ${badge.cls}`}
+                      className={`absolute top-3 right-3 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-sm shadow-sm ${badge.cls} dark:!bg-[#0f1a14]/90`}
                     >
                       {badge.label}
                     </span>
@@ -961,26 +969,26 @@ const KelasManager = () => {
                         onClick={() =>
                           window.open(`/kelas/${k.id}`, "_blank", "noopener")
                         }
-                        className="col-span-2 text-sm font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="col-span-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         Lihat Halaman Publik
                       </button>
                       <button
                         onClick={() => handleEdit(k)}
-                        className="text-xs font-bold bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 hover:bg-orange-200 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => downloadQR(k)}
-                        className="text-xs font-bold bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300 hover:bg-green-200 py-2.5 rounded-lg flex items-center justify-center gap-1 transition shadow-sm"
+                        className="text-xs font-bold bg-card border border-line text-ink hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 py-2.5 rounded-lg flex items-center justify-center gap-1 transition shadow-sm"
                       >
                         <FiDownload size={13} /> Unduh QR
                       </button>
                       <button
                         onClick={() => handleDelete(k)}
                         title="Hapus data kelas"
-                        className="col-span-2 text-xs font-bold bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-500/30 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
+                        className="col-span-2 text-xs font-bold bg-card border border-line text-red-600 dark:text-red-400 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-500/10 dark:hover:border-red-500/30 gap-1 py-2.5 rounded-lg flex items-center justify-center transition shadow-sm"
                       >
                         <FiTrash2 size={13} /> Hapus
                       </button>
@@ -1120,7 +1128,7 @@ const KelasManager = () => {
                       Foto Aktivitas (Opsional)
                     </label>
                     <div className="flex flex-col sm:flex-row gap-3">
-                      <label className="flex-1 cursor-pointer bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 py-3 px-4 rounded-xl border border-blue-200 dark:border-blue-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
+                      <label className="flex-1 cursor-pointer bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 text-center font-bold transition flex items-center justify-center gap-2 text-sm">
                         <FiUploadCloud size={18} /> Pilih Foto
                         <input
                           type="file"
@@ -1249,7 +1257,7 @@ const KelasManager = () => {
                                 <div className="flex items-center gap-2 shrink-0">
                                   <button
                                     onClick={() => editAktivitas(a)}
-                                    className="text-xs font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 hover:bg-blue-200 py-1.5 px-3 rounded-lg transition"
+                                    className="text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 py-1.5 px-3 rounded-lg transition"
                                   >
                                     Edit
                                   </button>

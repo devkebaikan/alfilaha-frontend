@@ -52,7 +52,7 @@ const EventCard = ({
   }
 
   return (
-    <div className="group rounded-md overflow-hidden bg-card border border-line transition-all duration-500 hover:shadow-lg flex flex-col h-full">
+    <div className="alfilaha-card group rounded-2xl overflow-hidden bg-card border border-line flex flex-col h-full">
       <div className="relative overflow-hidden before:absolute before:bottom-0 before:left-0 before:bg-gradient-to-t before:from-[rgba(5,22,0,0.5)] before:to-transparent before:w-full before:h-full shrink-0">
         <img decoding="async"
           loading="lazy"
@@ -62,7 +62,7 @@ const EventCard = ({
         />
         {eventDate && (
           <div className="absolute top-5 left-5">
-            <div className="bg-PrimaryColor-0 text-white px-3 py-1.5 rounded-md font-AlbertSans shadow-md flex flex-col items-center justify-center min-w-[3.5rem]">
+            <div className="bg-PrimaryColor-0 text-white px-3 py-1.5 rounded-lg font-AlbertSans shadow-md flex flex-col items-center justify-center min-w-[3.5rem]">
               <span className="text-2xl font-extrabold leading-none mb-1">
                 {day}
               </span>

@@ -137,7 +137,7 @@ const ServiceInner = () => {
   return (
     <>
       <div className="page-top-spacing">
-        <section className="pb-[120px] relative z-10 bg-surface2">
+        <section className="pb-[120px] relative z-10 bg-surface">
         <div className="Container">
           <div className="text-center">
             <h1 className="font-AlbertSans font-bold text-[22px] leading-[1.3] sm:text-[38px] sm:leading-[48px] md:text-[40px] md:leading-[54px] lg:text-[32px] lg:leading-[42px] xl:text-[40px] xl:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] text-HeadingColor-0 px-1 sm:px-2">

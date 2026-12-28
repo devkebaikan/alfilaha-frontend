@@ -1,8 +1,8 @@
-import React, { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { adminFetch } from "../../../../adminAuth";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { FiArrowLeft, FiImage, FiSave } from "react-icons/fi";
+import { FiArrowLeft, FiSave } from "react-icons/fi";
 
 const BlogForm = ({ initialData, onSave, onCancel, showToast }) => {
   const [title, setTitle] = useState("");

@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FiArrowLeft } from "react-icons/fi";
+import { keTanggalInput } from "../../../../utils/tanggal";
 
 const KONDISI_DB_TO_DISPLAY = {
   baik: "Baik",
@@ -8,30 +9,30 @@ const KONDISI_DB_TO_DISPLAY = {
   hilang: "Hilang",
 };
 
+// Nilai awal form langsung dari data yang diedit, supaya form tidak sempat
+// tampil kosong lalu terisi (penyebab "kedip").
+const dataAwal = (item) => ({
+  nama_barang: item?.nama_barang || "",
+  tanggal_pengadaan: keTanggalInput(item?.tanggal_pengadaan),
+  lokasi_simpan: item?.lokasi_simpan || "",
+  // Kondisi dari DB lowercase → map ke label display
+  kondisi: KONDISI_DB_TO_DISPLAY[String(item?.kondisi || "").toLowerCase()] || "Baik",
+  keterangan: item?.keterangan || "",
+});
+
 const InventarisForm = ({ initialData, onSubmit, onCancel, showToast }) => {
-  const [formData, setFormData] = useState({
-    nama_barang: "",
-    tanggal_pengadaan: "",
-    lokasi_simpan: "",
-    kondisi: "Baik",
-    keterangan: "",
-  });
+  const [formData, setFormData] = useState(() => dataAwal(initialData));
+  const wadahRef = useRef(null);
 
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
+  // Saat form dibuka, gulung area konten admin ke atas agar form tidak
+  // muncul di posisi scroll daftar sebelumnya.
   useEffect(() => {
-    if (initialData) {
-      setFormData({
-        nama_barang: initialData.nama_barang || "",
-        tanggal_pengadaan: initialData.tanggal_pengadaan?.slice(0, 10) || "",
-        lokasi_simpan: initialData.lokasi_simpan || "",
-        // Kondisi dari DB lowercase → map ke label display
-        kondisi: KONDISI_DB_TO_DISPLAY[String(initialData.kondisi || "").toLowerCase()] || "Baik",
-        keterangan: initialData.keterangan || "",
-      });
-    }
-  }, [initialData]);
+    const scroller = wadahRef.current?.closest(".overflow-y-auto");
+    scroller?.scrollTo({ top: 0 });
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,7 +92,7 @@ const InventarisForm = ({ initialData, onSubmit, onCancel, showToast }) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div ref={wadahRef} className="max-w-4xl mx-auto">
       <div className="mb-6">
         <button
           onClick={onCancel}

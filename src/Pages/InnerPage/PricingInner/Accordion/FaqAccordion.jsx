@@ -10,10 +10,10 @@ const PricingAccordion = ({ children, faqIcon, title, id, active = false }) => {
   }, []);
 
   return (
-    <div className="mb-5 rounded-md overflow-hidden">
+    <div className="mb-5 rounded-2xl overflow-hidden">
       <h2>
         <button
-          className="faq-button bg-card rounded-md flex items-center justify-between pl-4 pr-2 md:pl-7 md:pr-6 lg:pl-6 lg:pr-4 xl:pl-7 xl:pr-6 py-5 w-full text-left font-medium font-AlbertSans hover:bg-PrimaryColor-0 transition-all duration-500 group border-line"
+          className="faq-button bg-card rounded-2xl flex items-center justify-between pl-4 pr-2 md:pl-7 md:pr-6 lg:pl-6 lg:pr-4 xl:pl-7 xl:pr-6 py-5 w-full text-left font-medium font-AlbertSans hover:bg-PrimaryColor-0 transition-all duration-500 group border-line"
           onClick={(e) => {
             e.preventDefault();
             setAccordionOpen(!accordionOpen);

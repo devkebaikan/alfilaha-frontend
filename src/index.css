@@ -11,6 +11,13 @@
    bg-surface · bg-surface2 · bg-card · text-ink · text-muted · border-line */
 
 :root {
+  /* BottomNav (mobile & tablet, < 992px). Tinggi baris tanpa safe-area. */
+  --bottom-nav-h: 64px;
+  /* Tombol Donasi di tengah menonjol di atas garis navbar (-top-[34px]). */
+  --bottom-nav-overhang: 24px;
+  /* Tinggi visual total = baris + border-t 1px + tonjolan. Elemen mengambang
+     (mis. InstallPrompt) diletakkan di atas nilai ini agar tidak menimpa. */
+  --bottom-nav-clearance: calc(var(--bottom-nav-h) + 1px + var(--bottom-nav-overhang));
   --bg-primary: #ffffff;
   --bg-secondary: #f5f5f5;
   --text-primary: #1a1a1a;
@@ -23,6 +30,73 @@
   --heading-color: #001819;
   --body-text-color: #868681;
   --border-soft: #dee4da;
+
+  /* ===== Design token MODE TERANG (light) — dipusatkan di sini =====
+     Digunakan untuk card / kolom / container / form / navbar publik supaya
+     batas antar kolom terlihat jelas di tema putih tanpa hardcode per komponen.
+     Nilai dark ada di blok [data-theme="dark"] di bawah (TIDAK diubah). */
+  --bg-page: #f6f8f7;           /* background halaman sedikit off-white */
+  --bg-card: #ffffff;          /* latar card */
+  --border-card: #d9e2de;      /* border jelas tapi lembut, nuansa hijau-abu */
+  --border-card-hover: #0f8a72;/* aksen teal brand saat hover */
+  --shadow-card: 0 1px 2px rgba(16,40,32,.06), 0 4px 16px rgba(16,40,32,.08);
+  --shadow-card-hover: 0 2px 4px rgba(16,40,32,.08), 0 12px 28px rgba(16,40,32,.12);
+  --text-title: #0d2b24;
+  --text-muted: #5b6b66;      /* deskripsi di atas putih, kontras aman */
+  /* Teks sekunder light dibuat lebih gelap dari nilai lama (#868681, kontras
+     ~3.05:1) agar deskripsi di atas card putih memenuhi WCAG AA ≥4.5:1
+     (#5b6b66 ≈ 5.4:1). Tema gelap tidak terpengaruh (blok dark mendefinisikan
+     --body-text-color sendiri). */
+  --body-text-color: var(--text-muted);
+  --border-outline: #0c7f6e;  /* border tombol outline, teal brand */
+  --shadow-badge: 0 1px 4px rgba(16,40,32,.14); /* badge harga di atas gambar */
+  --shadow-navbar: 0 1px 0 rgba(16,40,32,.06), 0 2px 10px rgba(16,40,32,.08);
+  /* Pemetaan utilitas Tailwind (lihat tailwind.config.js): light memakai token
+     di atas; dark tetap pakai nilai aslinya (blok [data-theme="dark"]). */
+  --border-color: var(--border-card);
+  --border-soft: var(--border-card);
+}
+
+/* Utilitas card publik: satu sumber gaya, dipakai di Home1 & halaman inner.
+   Hanya memengaruhi tema terang lewat var() yang bernilai light; di tema
+   gelap nilai var() tidak didefinisikan ulang → jatuh ke nilai aslinya. */
+.alfilaha-card {
+  /* Token light (--bg-card, --border-card, --shadow-card, --shadow-card-hover,
+     --border-card-hover) didefinisikan di :root. Di tema gelap var(--card-bg)
+     & var(--border-color) sudah terdefinisi oleh blok [data-theme="dark"],
+     sehingga fallback tiap var() tidak dipakai dan tampilan dark tidak berubah. */
+  background: var(--card-bg, var(--bg-card, #ffffff));
+  border: 1px solid var(--border-color, var(--border-card, #d9e2de));
+  box-shadow: var(--shadow-card, none);
+  overflow: hidden;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+.alfilaha-card:hover {
+  border-color: var(--border-card-hover, #0f8a72);
+  box-shadow: var(--shadow-card-hover, var(--shadow-card, none));
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .alfilaha-card,
+  .alfilaha-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+/* Tombol outline (mis. "Pesan Sekarang"): border teal 1.5px, teks teal,
+   hover isi teal + teks putih. */
+.btn-outline-teal {
+  border: 1.5px solid var(--border-outline, #0c7f6e);
+  color: var(--border-outline, #0c7f6e);
+  background: transparent;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.btn-outline-teal:hover {
+  background: var(--border-outline, #0c7f6e);
+  color: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -52,18 +126,24 @@
    Tambahan padding top agar konten tidak mepet dengan navbar 
    Nilai disesuaikan: navbar height + spacing pas untuk semua device */
 .page-top-spacing {
-  padding-top: 5rem; /* 80px - Mobile */
+  padding-top: 72px; /* Mobile: navbar 68px + 4px napas */
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .page-top-spacing {
-    padding-top: 6rem; /* 96px - Tablet */
+    padding-top: 84px; /* Tablet: navbar 76px + 8px */
   }
 }
 
 @media (min-width: 1024px) {
   .page-top-spacing {
-    padding-top: 7rem; /* 112px - Desktop */
+    padding-top: 84px; /* Desktop: navbar 76px + 8px */
+  }
+}
+
+@media (min-width: 1280px) {
+  .page-top-spacing {
+    padding-top: 88px; /* XL: navbar 80px + 8px */
   }
 }
 
@@ -123,6 +203,302 @@ html {
 html,
 body {
   overflow-x: hidden;
+}
+
+/* ── Bottom Navigation Mobile ──────────────────────────────────────
+   Hanya tampil di mobile (max-width: 768px), sembunyi di admin/dash.
+   Padding-bottom memanfaatkan safe area inset. */
+.bottom-nav-padding {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+/* Mobile bottom nav container: fixed bottom, z-index tinggi agar di atas
+   lainnya tapi di bawah navbar (50). */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 49;
+  display: none;
+}
+
+/* Tab layout: grid 5 kolom, center vertikal, tinggi 64px */
+.bottom-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  height: 64px;
+}
+
+/* Tiap tab: flex kolom, icon atas label bawah */
+.bottom-nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px 0;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.bottom-nav-tab:active {
+  transform: scale(0.96);
+}
+
+/* Icon default (tidak aktif): abu-abu, stroke 1.8 */
+.bottom-nav-icon-default {
+  width: 22px;
+  height: 22px;
+  color: var(--text-muted);
+  stroke-width: 1.8;
+}
+
+/* Icon aktif: teal brand, stroke 2.2, fill with opacity 0.15 */
+.bottom-nav-icon-active {
+  width: 22px;
+  height: 22px;
+  color: #0d806a;
+  stroke-width: 2.2;
+  fill: rgba(13, 128, 106, 0.15);
+}
+
+/* Label default */
+.bottom-nav-label-default {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 4px;
+  transition: color 150ms ease, font-weight 150ms ease;
+}
+
+/* Label aktif */
+.bottom-nav-label-active {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0d806a;
+  margin-top: 4px;
+}
+
+/* Titik indikator (aktif) */
+.bottom-nav-indicator {
+  width: 4px;
+  height: 4px;
+  background: #0d806a;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 2px;
+}
+
+/* Tab Donasi (tengah): tombol bulat floating */
+.bottom-nav-donasi-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0d806a, #0a6658);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 6px 16px rgba(13, 128, 106, 0.35);
+  border: 4px solid var(--bg-card);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.bottom-nav-donasi-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(13, 128, 106, 0.4);
+}
+
+.bottom-nav-donasi-btn:active {
+  transform: scale(0.96) translateY(-4px);
+}
+
+.bottom-nav-donasi-icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* Animasi pulse untuk ring tombol Donasi (hanya jika tidak prefers-reduced-motion) */
+.bottom-nav-donasi-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #0d806a;
+  animation: bottom-nav-donasi-pulse 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  opacity: 0.25;
+}
+
+@keyframes bottom-nav-donasi-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-donasi-pulse {
+    animation: none;
+  }
+  .bottom-nav-tab {
+    transition: none;
+  }
+}
+
+/* ── Responsive: Tampilkan bottom nav HANYA di mobile (≤768px) ──────
+   Tablet & desktop tetap tanpa bottom nav. */
+@media (max-width: 768px) {
+  .bottom-nav-bar {
+    display: block;
+  }
+
+  .bottom-nav-padding {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  /* Sembunyikan saat keyboard terbuka (tinggi viewport kecil) */
+  @media (max-height: 450px) {
+    .bottom-nav-bar {
+      display: none !important;
+    }
+    .bottom-nav-padding {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+}
+
+/* ── Scroll to top button: sembunyikan di mobile (max-width: 768px) ───
+   Komponen juga tidak dirender di mobile lewat matchMedia; aturan ini
+   menjadi cadangan agar tidak menimpa bottom navigation.
+   Desktop tetap di posisi utilitas bawaan (bottom-20). */
+@media (max-width: 768px) {
+  .scroll-to-top-btn {
+    display: none !important;
+  }
+}
+
+/* ── Navbar actions group untuk mobile ─────────────────────────────
+   Grup ikon cari, tema, hamburger di kanan. */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* Navbar inner dengan padding & min-height konsisten */
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  min-height: 64px;
+}
+
+/* Tombol ikon 40x40px untuk mobile */
+.navbar-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--text-primary);
+}
+
+.navbar-icon-btn:hover {
+  background: var(--bg-secondary);
+}
+
+.navbar-icon-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+
+/* ── Navbar drawer mobile (pengganti AnimatePresence) ───────────────
+   Drawer dibuka/ditutup via CSS class .drawer-open.
+   Animasi: slide dari bawah (mobile) / slide dari kanan (tablet/desktop). */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  pointer-events: none;
+}
+.drawer .drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease;
+  opacity: 0;
+}
+.drawer .drawer-content {
+  position: absolute;
+  background: var(--bg-primary);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+.drawer .drawer-content .drawer-inner {
+  height: 100%;
+  overflow-y: auto;
+  padding: 72px 24px 24px;
+}
+/* Mobile: slide dari bawah */
+.drawer .drawer-content {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 420px;
+  transform: translateY(100%);
+}
+.drawer .drawer-content .drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(121, 185, 0, 0.2);
+}
+.drawer .drawer-content .drawer-header .drawer-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+/* Tablet & Desktop: slide dari kanan */
+@media (min-width: 769px) {
+  .drawer .drawer-content {
+    top: 64px;
+    left: auto;
+    right: 0;
+    bottom: auto;
+    width: 320px;
+    max-width: 320px;
+    transform: translateX(100%);
+  }
+  .drawer .drawer-content .drawer-inner {
+    padding: 24px;
+  }
+  .drawer .drawer-content .drawer-header {
+    padding-bottom: 12px;
+  }
+}
+/* Drawer terbuka */
+.drawer.drawer-open .drawer-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer.drawer-open .drawer-content {
+  transform: none;
+  opacity: 1;
 }
 
 /* Safe area (PWA / perangkat berponi) */
@@ -287,6 +663,228 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up {
+    animation: none;
+  }
+}
+
+/* ── Reveal on-scroll (pengganti framer-motion, tanpa library) ──────
+   Dipakai bersama hook useReveal / useStaggerReveal (src/utils/useReveal.js).
+   .reveal mulai tersembunyi; saat masuk viewport hook menambah .reveal-in
+   dan transisi CSS memunculkannya. Stagger antar anak diatur lewat
+   .reveal-stagger-item (delay dit-set oleh hook). */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+/* Varian masuk dari samping (pengganti x:50 → 0 framer) */
+.reveal.reveal-x {
+  transform: translateX(40px);
+}
+.reveal.reveal-x.reveal-in {
+  transform: none;
+}
+/* Varian masuk dari bawah + scale (pengganti scale:0.95→1 framer) */
+.reveal.reveal-scale {
+  transform: scale(0.95) translateY(0);
+}
+.reveal.reveal-scale.reveal-in {
+  transform: none;
+}
+/* Anak stagger di dalam kontainer useStaggerReveal */
+.reveal-stagger-item.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.reveal-stagger-item.reveal.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-stagger-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Tombol "Al-Qur'an" di hero beranda (Home1.jsx) ────────────────
+   Glassmorphism + aksen hijau tosca brand. Hanya transform, opacity,
+   box-shadow yang dianimasikan terus-menerus. */
+.btn-quran {
+  --tosca: 11 126 109; /* #0B7E6D */
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+/* Ikon & teks di atas lapisan efek */
+.btn-quran > :not(.btn-quran__fx) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. Masuk: fade + naik, sedikit setelah tombol hijau. Wadah kedua
+   tombol sendiri di-reveal dengan delay 0.4s, jadi tombol ini mulai
+   0.4s + 0.15s. Fill "backwards" agar transform hover tidak terkunci. */
+.reveal-in > .btn-quran {
+  animation: btn-quran-masuk 0.6s ease-out 0.55s backwards;
+}
+@keyframes btn-quran-masuk {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Lapisan efek: dipotong mengikuti radius tombol */
+.btn-quran__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 2. Kilau diagonal kiri → kanan, satu sapuan tiap ±4 detik */
+.btn-quran__fx::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.2) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) rotate(12deg);
+  animation: btn-quran-kilau 4s ease-in-out 1.6s infinite;
+}
+@keyframes btn-quran-kilau {
+  0%       { transform: translateX(-160%) rotate(12deg); }
+  35%, 100% { transform: translateX(330%) rotate(12deg); }
+}
+
+/* 3. Border bercahaya: bingkai tosca + glow yang hanya diubah opacity-nya */
+.btn-quran::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgb(var(--tosca));
+  box-shadow: 0 0 14px rgb(var(--tosca) / 0.45);
+  opacity: 0;
+  pointer-events: none;
+  animation: btn-quran-denyut 3s ease-in-out 1.2s infinite;
+  transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+@keyframes btn-quran-denyut {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 0.55; }
+}
+
+/* 4. Hover (hanya perangkat yang benar-benar bisa hover) */
+.btn-quran__teks {
+  display: inline-block;
+  transition: letter-spacing 0.3s ease, margin 0.3s ease;
+}
+@media (hover: hover) {
+  .btn-quran:hover {
+    transform: translateY(-3px) scale(1.03);
+    background-color: rgb(255 255 255 / 0.16);
+    border-color: rgb(var(--tosca));
+    box-shadow: 0 12px 26px -8px rgb(var(--tosca) / 0.7);
+  }
+  .btn-quran:hover::after {
+    animation: none;
+    opacity: 1;
+    box-shadow: 0 0 18px rgb(var(--tosca) / 0.5);
+  }
+  .btn-quran:hover .btn-quran__ikon {
+    animation: btn-quran-buka 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* Huruf melebar; margin negatif menyerap tambahan lebar (--huruf =
+     jumlah karakter) sehingga ukuran tombol & posisi tombol hijau tetap. */
+  .btn-quran:hover .btn-quran__teks {
+    letter-spacing: 0.06em;
+    margin-inline: calc(var(--huruf, 9) * -0.03em);
+  }
+}
+@keyframes btn-quran-buka {
+  0%   { transform: perspective(160px) rotateY(0) scale(1); }
+  40%  { transform: perspective(160px) rotateY(-35deg) scale(1.12); }
+  70%  { transform: perspective(160px) rotateY(12deg) scale(1.05); }
+  100% { transform: perspective(160px) rotateY(0) scale(1); }
+}
+
+/* 5. Klik: tombol mengecil sebentar + ripple dari titik klik */
+.btn-quran:active {
+  transform: translateY(-1px) scale(0.97);
+  transition-duration: 0.12s;
+}
+.btn-quran__ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.35);
+  transform: scale(0);
+  opacity: 1;
+  pointer-events: none;
+  animation: btn-quran-ripple 0.6s ease-out forwards;
+}
+@keyframes btn-quran-ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* 6. Fokus keyboard */
+.btn-quran:focus-visible {
+  outline: 2px solid rgb(var(--tosca));
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-quran,
+  .btn-quran__fx::before,
+  .btn-quran::after,
+  .btn-quran .btn-quran__ikon {
+    animation: none !important;
+  }
+  .btn-quran__fx::before {
+    display: none;
+  }
+}
+
+/* Modal masuk sederhana (pengganti AnimatePresence + spring framer) */
+@keyframes float-lembut {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animasi-float-lembut {
+  animation: float-lembut 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animasi-float-lembut {
+    animation: none;
+  }
+}
+.animasi-modal-masuk {
+  animation: modal-masuk 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animasi-modal-masuk {
     animation: none;
   }
 }
@@ -781,4 +1379,108 @@ body {
 
 .blog-content pre {
   overflow-x: auto;
+}
+
+/* ── Popup sukses kontak (centang animasi + fade out) ── */
+.toast-cek-lingkaran {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: toast-lingkaran 0.35s ease-out forwards;
+}
+.toast-cek-tanda {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: toast-centang 0.28s ease-out 0.28s forwards;
+}
+@keyframes toast-lingkaran {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes toast-centang {
+  to { stroke-dashoffset: 0; }
+}
+.toast-popup-keluar {
+  animation: toast-popup-keluar 0.25s ease-in forwards;
+}
+.toast-overlay-keluar {
+  animation: toast-overlay-keluar 0.25s ease-in forwards;
+}
+@keyframes toast-popup-keluar {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.97); }
+}
+@keyframes toast-overlay-keluar {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-cek-lingkaran,
+  .toast-cek-tanda {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .toast-popup-keluar,
+  .toast-overlay-keluar {
+    animation: none;
+  }
+}
+
+/* ── Kartu "Instal Aplikasi" (InstallPrompt) ─────────────────────────
+   Progress bar: penuh → kosong selama kartu tampil. */
+@keyframes alfilaha-install-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Selama kartu tampil di desktop (pojok kanan bawah), geser tombol
+   scroll-to-top ke atas kartu supaya keduanya tetap bisa diklik.
+   +32px = jarak 12px + ruang animasi naik-turun tombol (movebtn 20px). */
+.scroll-to-top-btn {
+  transition: bottom 300ms ease-out;
+}
+@media (min-width: 992px) {
+  :root[data-install-prompt] .scroll-to-top-btn {
+    bottom: calc(24px + var(--install-prompt-h, 0px) + 32px);
+  }
+}
+
+/* ── Kartu admin di MODE TERANG ─────────────────────────────────────
+   Latar konten admin (#F4F7F6) hampir putih, jadi kartu bg-card dengan
+   border/bayangan tipis nyaris tak terlihat batasnya. Aturan ini memberi
+   semua kartu di area konten admin (.admin-konten, AlfilahaAdmin.jsx)
+   border hijau-abu yang lebih tegas + bayangan berlapis yang lembut.
+
+   - Hanya mode terang; mode gelap tidak tersentuh.
+   - Hanya "kartu": bg-card + border + sudut besar (rounded-2xl/3xl/[..px]),
+     atau rounded-lg/xl yang berupa wadah (overflow-hidden / shadow-sm).
+     Tombol, tautan, input, dropdown (.absolute / shadow-2xl) dan semua
+     isi modal (di dalam lapisan .fixed) dikecualikan.
+   - Semua bagian selektor selain .bg-card dibungkus :where() sehingga
+     bobotnya setara satu class: menimpa shadow-sm / border-line dasar
+     (karena ditulis setelah @tailwind utilities), tetapi kalah dari
+     varian hover:/focus-within: sehingga efek interaksi tetap berjalan. */
+:where(html:not(.dark):not([data-theme="dark"]) .admin-konten)
+  .bg-card:where(.border, .border-2):where(
+    .rounded-2xl,
+    .rounded-3xl,
+    [class*="rounded-["],
+    .rounded-xl.overflow-hidden,
+    .rounded-xl.shadow-sm,
+    .rounded-lg.overflow-hidden
+  ):where(:not(a, button, input, select, textarea, .absolute, .fixed, .shadow-2xl, .fixed *)) {
+  border-color: #d3ded8;
+  box-shadow:
+    0 1px 3px rgba(16, 40, 32, 0.08),
+    0 10px 28px -8px rgba(16, 40, 32, 0.16);
+}
+
+/* Tanda centang toast (TanamanDetail): garis digambar dari strokeDashoffset 30 → 0.
+   Pengganti animasi framer-motion yang sudah dihapus. */
+@keyframes alf-path-draw {
+  to { stroke-dashoffset: 0; }
+}
+.animate-pathDraw {
+  animation: alf-path-draw 0.4s 0.15s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-pathDraw { animation: none; stroke-dashoffset: 0; }
 }

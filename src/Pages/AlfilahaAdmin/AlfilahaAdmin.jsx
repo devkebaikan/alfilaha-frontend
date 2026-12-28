@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, memo, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import "react-quill/dist/quill.snow.css";
 import { useNavigate, useParams } from "react-router-dom";
-import { adminFetch } from "../../adminAuth";
+import { adminFetch, isAdminTokenValid } from "../../adminAuth";
 import {
   FiMenu,
   FiHome,
@@ -599,18 +599,55 @@ const AlfilahaAdmin = () => {
   // Preferensi tampilan milik admin sendiri: bisa pilih mode terang / gelap
   const { isDark, toggleTheme } = useTheme();
   const notif = useNotifikasi();
+
   const [notifOpen, setNotifOpen] = useState(false);
 
   // STATE LOGIN
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("alfilaha_admin_token"),
-  );
+  // Token kedaluwarsa (berlaku 24 jam) / tidak valid dianggap belum login,
+  // supaya dashboard tidak terbuka dengan sesi yang akan ditolak server (403).
+  const [sesiAwal] = useState(() => {
+    const adaToken = !!localStorage.getItem("alfilaha_admin_token");
+    const valid = isAdminTokenValid();
+    return { valid, kedaluwarsa: adaToken && !valid };
+  });
+  // Initializer di atas sengaja murni (StrictMode memanggilnya dua kali);
+  // token yang tidak valid dibuang di sini.
+  useEffect(() => {
+    if (!sesiAwal.valid) localStorage.removeItem("alfilaha_admin_token");
+  }, [sesiAwal]);
+  const [isLoggedIn, setIsLoggedIn] = useState(sesiAwal.valid);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
-  const [loginError, setLoginError] = useState("");
-  const [logoutModal, setLogoutModal] = useState(false);
+  const [loginError, setLoginError] = useState(
+    sesiAwal.kedaluwarsa ? "Sesi login sudah berakhir. Silakan login ulang." : "",
+  );
+
+  // Sesi berakhir saat dashboard sedang terbuka: dari respons 401/403
+  // (adminFetch) atau token lewat masa berlaku ketika tab kembali dibuka.
+  useEffect(() => {
+    if (!isLoggedIn) return undefined;
+    const sesiBerakhir = () => {
+      localStorage.removeItem("alfilaha_admin_token");
+      setIsLoggedIn(false);
+      setLoginError("Sesi login sudah berakhir. Silakan login ulang.");
+    };
+    const cekToken = () => {
+      if (document.visibilityState === "visible" && !isAdminTokenValid()) {
+        sesiBerakhir();
+      }
+    };
+    window.addEventListener("alfilaha-admin-unauthorized", sesiBerakhir);
+    document.addEventListener("visibilitychange", cekToken);
+    window.addEventListener("focus", cekToken);
+    return () => {
+      window.removeEventListener("alfilaha-admin-unauthorized", sesiBerakhir);
+      document.removeEventListener("visibilitychange", cekToken);
+      window.removeEventListener("focus", cekToken);
+    };
+  }, [isLoggedIn]);
+  // logout memakai notifikasi konfirmasi bersama
 
   // STATE DASHBOARD
   const { tab } = useParams();
@@ -771,6 +808,113 @@ const AlfilahaAdmin = () => {
     id: null,
     type: "",
   });
+
+  /* Modal konfirmasi lokal diganti notifikasi bersama; state & handler lama tetap dipakai. */
+  useEffect(() => {
+    if (!deleteBlogModal.show) return;
+    const data = deleteBlogModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Blog",
+        pesan: `Artikel blog "${data.title}" akan dihapus permanen. Apakah Anda yakin?`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusBlog(data.id);
+      setDeleteBlogModal({ show: false, id: null, title: "" });
+    })();
+  }, [deleteBlogModal.show]);
+
+  useEffect(() => {
+    if (!deleteEventModal.show) return;
+    const data = deleteEventModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Event",
+        pesan: `Data event "${data.title}" akan dihapus permanen.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusEvent(data.id);
+      setDeleteEventModal({ show: false, id: null, title: "" });
+    })();
+  }, [deleteEventModal.show]);
+
+  useEffect(() => {
+    if (!deleteLayananModal.show) return;
+    const data = deleteLayananModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Layanan",
+        pesan: `Data layanan "${data.title}" akan dihapus permanen.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusLayanan(data.id);
+      setDeleteLayananModal({ show: false, id: null, title: "" });
+    })();
+  }, [deleteLayananModal.show]);
+
+  useEffect(() => {
+    if (!deletePaketModal.show) return;
+    const data = deletePaketModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Paket",
+        pesan: `Paket "${data.nama_paket}" akan dihapus permanen.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusWisata(data.id);
+      setDeletePaketModal({ show: false, id: null, nama_paket: "" });
+    })();
+  }, [deletePaketModal.show]);
+
+  useEffect(() => {
+    if (!deleteModal.show) return;
+    const data = deleteModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Reservasi",
+        pesan: `Data atas nama "${data.nama}" akan dihapus permanen.`,
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusReservasi(data.id);
+      setDeleteModal({ show: false, id: null, nama: "" });
+    })();
+  }, [deleteModal.show]);
+
+  useEffect(() => {
+    if (!rejectModal.show) return;
+    const data = rejectModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Tolak Reservasi",
+        pesan: `Apakah Anda yakin ingin menolak permohonan reservasi atas nama "${data.nama}"? Status pesanan akan diubah menjadi Ditolak.`,
+        confirmText: "Ya, Tolak",
+        cancelText: "Kembali",
+        tone: "danger",
+      });
+      if (yakin) await updateStatusReservasi(data.id, "Ditolak");
+      setRejectModal({ show: false, id: null, nama: "" });
+    })();
+  }, [rejectModal.show]);
+
+  useEffect(() => {
+    if (!deleteAppointmentModal.show) return;
+    const data = deleteAppointmentModal;
+    (async () => {
+      const yakin = await notif.confirm({
+        judul: "Hapus Appointment",
+        pesan: "Data appointment ini akan dihapus permanen.",
+        confirmText: "Hapus",
+        cancelText: "Batal",
+      });
+      if (yakin) await confirmHapusAppointment(data.id);
+      setDeleteAppointmentModal({ show: false, id: null, type: "" });
+    })();
+  }, [deleteAppointmentModal.show]);
 
   const fetchAppointments = async () => {
     try {
@@ -1186,8 +1330,19 @@ const AlfilahaAdmin = () => {
     }
   };
 
-  const handleLogout = () => {
-    setLogoutModal(true);
+  const handleLogout = async () => {
+    const yakin = await notif.confirm({
+      judul: "Keluar",
+      pesan: "Anda yakin ingin keluar dari panel admin?",
+      confirmText: "Keluar",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!yakin) return;
+    localStorage.removeItem("alfilaha_admin_token");
+    setIsLoggedIn(false);
+    setUsername("");
+    setPassword("");
   };
 
   // Toast umpan balik aksi admin — tidak pernah masuk ke pusat notifikasi
@@ -1364,18 +1519,19 @@ const AlfilahaAdmin = () => {
       />
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden bg-[#F4F7F6] dark:bg-[#0B1210]">
+      <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-[#F4F7F6] dark:bg-[#0B1210]">
         {/* HEADER */}
-        <header className="h-20 sm:h-24 bg-white dark:bg-[#0E1A16] border-b border-gray-200/80 dark:border-line flex items-center justify-between px-4 sm:px-6 md:px-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] shrink-0 relative z-40">
-          <div className="flex items-center">
+        <header className="h-20 sm:h-24 bg-white dark:bg-[#0E1A16] border-b border-gray-200/80 dark:border-line flex items-center justify-between px-4 sm:px-6 md:px-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] shrink-0 relative z-40 gap-3">
+          <div className="flex items-center min-w-0 flex-1">
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="lg:hidden p-2 text-muted hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-teal-600 dark:text-teal-300 rounded-xl mr-3 transition-colors"
-            > 
+              aria-label="Buka menu admin"
+              className="lg:hidden p-2 -ml-2 shrink-0 text-muted hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-teal-600 dark:text-teal-300 rounded-xl mr-2 sm:mr-3 transition-colors"
+            >
               <FiMenu className="w-6 h-6" />
             </button>
-            <div>
-              <h2 className="text-lg sm:text-xl md:text-2xl font-black text-ink tracking-tight truncate max-w-[160px] sm:max-w-none">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-black text-ink tracking-tight truncate">
                 {activeTab === "beranda" && "Dashboard Overview"}
                 {activeTab === "wisata" && "Manajemen Eduwisata"}
                 {(activeTab === "layanan" || activeTab === "layanan-form") &&
@@ -1387,6 +1543,7 @@ const AlfilahaAdmin = () => {
                 {activeTab === "event" && "Manajemen Event"}
                 {activeTab === "pendaftaran" && "Pendaftaran Santri"}
                 {activeTab === "donasi" && "Manajemen Donasi"}
+                {activeTab === "inventaris" && "Manajemen Inventaris"}
                 {activeTab === "tanaman" && "Manajemen Object"}
                 {activeTab === "peternakan" && "Manajemen Peternakan"}
                 {activeTab === "kelas" && "Manajemen Kelas"}
@@ -1407,7 +1564,7 @@ const AlfilahaAdmin = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-4 md:space-x-6">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-5 shrink-0">
             {/* Toggle tema — admin bebas memilih mode terang / gelap */}
             <button
               type="button"
@@ -1417,7 +1574,7 @@ const AlfilahaAdmin = () => {
               }
               aria-pressed={isDark}
               title={isDark ? "Mode terang" : "Mode gelap"}
-              className="group flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 shrink-0"
+              className="group flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 shrink-0"
             >
               {isDark ? (
                 <FiSun className="w-5 h-5 transition-transform duration-300 group-hover:rotate-45" />
@@ -1433,7 +1590,7 @@ const AlfilahaAdmin = () => {
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Pusat notifikasi"
                 aria-expanded={notifOpen}
-                className={`relative flex items-center justify-center w-11 h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${notifOpen ? "text-teal-600 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15" : ""}`}
+                className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface2 text-ink border border-line hover:bg-teal-50 dark:hover:bg-teal-500/15 hover:text-green-600 dark:hover:text-green-300 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${notifOpen ? "text-teal-600 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15" : ""}`}
               >
                 <FiBell className="w-5 h-5" />
                 {notif.belumDibaca > 0 && (
@@ -1561,7 +1718,8 @@ const AlfilahaAdmin = () => {
                 </>
               )}
             </div>
-            <div className="flex items-center space-x-4 bg-card py-2 px-4 rounded-full border border-line shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            {/* HP & tablet kecil: hanya avatar. ≥ md: kotak profil lengkap. */}
+            <div className="flex items-center gap-4 rounded-full md:bg-card md:py-2 md:px-4 md:border md:border-line md:shadow-sm md:hover:shadow-md transition-shadow cursor-pointer">
               <div className="text-right hidden md:block">
                 <p className="text-sm font-bold text-ink">Admin</p>
                 <div className="flex items-center justify-end space-x-1.5">
@@ -1571,15 +1729,15 @@ const AlfilahaAdmin = () => {
                   </p>
                 </div>
               </div>
-              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-green-600 to-emerald-400 text-white flex items-center justify-center font-bold text-lg shadow-sm border-2 border-white ring-2 ring-line">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-green-600 to-emerald-400 text-white flex items-center justify-center font-bold text-lg shadow-sm border-2 border-white ring-2 ring-line">
                 A
               </div>
             </div>
           </div>
         </header>
 
-        {/* CONTENT AREA */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10">
+        {/* CONTENT AREA (.admin-konten: gaya kartu mode terang di index.css) */}
+        <div className="admin-konten flex-1 overflow-y-auto p-4 sm:p-6 md:p-10">
           <div className="max-w-7xl mx-auto">
             <Suspense fallback={<TabFallback />}>
             {activeTab === "tanaman" && <TanamanManager />}
@@ -1733,350 +1891,6 @@ const AlfilahaAdmin = () => {
           </div>
         </div>
       </main>
-
-      {/* REJECT MODAL */}
-      {rejectModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setRejectModal({ show: false, id: null, nama: "" })}
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-orange-50 dark:bg-orange-500/15 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-orange-100 dark:border-orange-500/30">
-              <FiX className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Tolak Reservasi?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Apakah Anda yakin ingin menolak permohonan reservasi atas nama{" "}
-              <span className="font-bold text-ink">
-                "{rejectModal.nama}"
-              </span>
-              ? Status pesanan akan diubah menjadi{" "}
-              <span className="font-bold text-orange-500 uppercase tracking-wider">
-                Ditolak
-              </span>{" "}
-              dan tidak dapat dikembalikan ke status Pending.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setRejectModal({ show: false, id: null, nama: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Kembali
-              </button>
-              <button
-                onClick={() => {
-                  updateStatusReservasi(rejectModal.id, "Ditolak");
-                  setRejectModal({ show: false, id: null, nama: "" });
-                }}
-                className="flex-1 px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Tolak
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE LAYANAN MODAL */}
-      {deleteLayananModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() =>
-              setDeleteLayananModal({ show: false, id: null, title: "" })
-            }
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Layanan?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Data layanan{" "}
-              <span className="font-bold text-ink">
-                "{deleteLayananModal.title}"
-              </span>{" "}
-              akan dihapus permanen.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setDeleteLayananModal({ show: false, id: null, title: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => confirmHapusLayanan(deleteLayananModal.id)}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE MODAL */}
-      {deleteModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setDeleteModal({ show: false, id: null, nama: "" })}
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Reservasi?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Data atas nama{" "}
-              <span className="font-bold text-ink">
-                "{deleteModal.nama}"
-              </span>{" "}
-              akan dihapus permanen.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setDeleteModal({ show: false, id: null, nama: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => confirmHapusReservasi(deleteModal.id)}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE APPOINTMENT MODAL */}
-      {deleteAppointmentModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() =>
-              setDeleteAppointmentModal({ show: false, id: null, type: "" })
-            }
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Appointment?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Data appointment ini akan dihapus permanen.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setDeleteAppointmentModal({ show: false, id: null, type: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() =>
-                  confirmHapusAppointment(deleteAppointmentModal.id)
-                }
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE PAKET WISATA MODAL */}
-      {deletePaketModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() =>
-              setDeletePaketModal({ show: false, id: null, nama_paket: "" })
-            }
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Paket?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Paket{" "}
-              <span className="font-bold text-ink">
-                "{deletePaketModal.nama_paket}"
-              </span>{" "}
-              akan dihapus permanen.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setDeletePaketModal({ show: false, id: null, nama_paket: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => confirmHapusWisata(deletePaketModal.id)}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE EVENT MODAL */}
-      {deleteEventModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() =>
-              setDeleteEventModal({ show: false, id: null, title: "" })
-            }
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Event?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Data event{" "}
-              <span className="font-bold text-ink">
-                "{deleteEventModal.title}"
-              </span>{" "}
-              akan dihapus permanen.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() =>
-                  setDeleteEventModal({ show: false, id: null, title: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => confirmHapusEvent(deleteEventModal.id)}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* LOGOUT MODAL */}
-      {logoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() => setLogoutModal(false)}
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiLogOut className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Keluar Dashboard?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Sesi Anda akan diakhiri dan Anda perlu masuk kembali menggunakan
-              Username dan Password.
-            </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={() => setLogoutModal(false)}
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => {
-                  setLogoutModal(false);
-                  localStorage.removeItem("alfilaha_admin_token");
-                  setIsLoggedIn(false);
-                  setUsername("");
-                  setPassword("");
-                }}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Keluar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE BLOG MODAL */}
-      {deleteBlogModal.show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
-            onClick={() =>
-              setDeleteBlogModal({ show: false, id: null, title: "" })
-            }
-          ></div>
-          <div className="bg-card rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl transform transition-all animate-fade-in-up">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-500/15 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-red-100 dark:border-red-500/30">
-              <FiTrash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-extrabold text-ink text-center mb-2">
-              Hapus Blog?
-            </h3>
-            <p className="text-muted text-center text-sm font-medium mb-8">
-              Artikel blog{" "}
-              <span className="font-bold text-ink">
-                "{deleteBlogModal.title}"
-              </span>{" "}
-              akan dihapus permanen. Apakah Anda yakin?
-            </p>
-            <div className="flex space-x-3 border-t border-line pt-5">
-              <button
-                onClick={() =>
-                  setDeleteBlogModal({ show: false, id: null, title: "" })
-                }
-                className="flex-1 px-4 py-3 bg-surface2 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-ink font-bold rounded-xl transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => confirmHapusBlog(deleteBlogModal.id)}
-                className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* TOAST NOTIFICATION — kini memakai sistem notifikasi global */}
     </div>

@@ -4,7 +4,7 @@ import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Warna utama proyek (PrimaryColor-0 di tailwind.config.js)
-const THEME_COLOR = '#0c7f6e'
+const THEME_COLOR = '#1f7c69' // hijau polos ikon, hasil design/pwa-icons/gen_icons.py
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -40,7 +40,6 @@ export default defineConfig({
             return "vendor-react";
           if (id.includes("recharts") || id.includes("d3-"))
             return "vendor-charts";
-          if (id.includes("framer-motion")) return "vendor-motion";
           if (id.includes("swiper")) return "vendor-swiper";
           if (id.includes("react-quill") || id.includes("quill"))
             return "vendor-editor";
@@ -63,26 +62,30 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: false, // registrasi dilakukan via useRegisterSW di UpdatePrompt
-      // Service worker HANYA di build produksi. Di dev ia meng-cache modul &
-      // respons /api secara agresif (StaleWhileRevalidate), sehingga perubahan
-      // kode/DB tidak terlihat sampai cache dibersihkan.
-      devOptions: { enabled: false, suppressWarnings: true },
+      injectRegister: false, // registrasi dilakukan via registerSW() di src/main.jsx
+      // Aktif di dev juga agar instalasi PWA bisa dites di localhost.
+      // (Catatan: mode dev + SW bisa meng-cache agresif; bersihkan cache saat uji.)
+      // Service worker di dev dimatikan secara default: di dev ia meng-cache modul
+      // & respons /api sehingga perubahan kode/DB tidak langsung terlihat.
+      // Untuk menguji PWA/install di dev: VITE_PWA_DEV=true npm run dev
+      devOptions: { enabled: process.env.VITE_PWA_DEV === 'true', suppressWarnings: true },
       includeAssets: [
-        'icon-192.png',
-        'icon-512.png',
-        'icon-maskable-192.png',
-        'icon-maskable-512.png',
-        'apple-touch-icon.png',
-        'apple-touch-icon-152.png',
-        'apple-touch-icon-167.png',
-        'favicon.ico',
-        'favicon-16.png',
-        'favicon-32.png',
-        'favicon-48.png',
+        'icons/icon-192.png',
+        'icons/icon-256.png',
+        'icons/icon-384.png',
+        'icons/icon-512.png',
+        'icons/icon-maskable-192.png',
+        'icons/icon-maskable-512.png',
+        'icons/apple-touch-icon.png',
+        'icons/apple-touch-icon-167.png',
+        'icons/apple-touch-icon-152.png',
+        'icons/favicon.ico',
+        'icons/favicon-16.png',
+        'icons/favicon-32.png',
         'offline.html',
       ],
       manifest: {
+        id: '/alfilaha-app',
         name: 'Alfilaha - Ecopesantren',
         short_name: 'Alfilaha', // maks 12 karakter
         description:
@@ -93,28 +96,41 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'any',
         theme_color: THEME_COLOR,
-        background_color: '#ffffff',
+        background_color: THEME_COLOR,
+        // Entri 'any' dan 'maskable' dipisah (jangan 'any maskable' dalam satu entri).
         icons: [
           {
-            src: '/icon-192.png',
+            src: '/icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-512.png',
+            src: '/icons/icon-256.png',
+            sizes: '256x256',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-384.png',
+            sizes: '384x384',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-maskable-192.png',
+            src: '/icons/icon-maskable-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: '/icon-maskable-512.png',
+            src: '/icons/icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -122,6 +138,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cacheId: 'alfilaha-cache-v3', // dinaikkan saat ganti ikon agar cache lama tidak dipakai
         // batas naikkan agar bundel besar tetap ter-precache
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}'],
@@ -162,6 +179,7 @@ export default defineConfig({
             urlPattern: ({ request, url }) =>
               request.method === 'GET' &&
               url.pathname.startsWith('/api/') &&
+              !request.headers.has('Authorization') &&
               !/auth|login|logout|admin|santri|tugas|pendaftar|notifikasi/i.test(url.pathname),
             handler: 'NetworkFirst',
             options: {

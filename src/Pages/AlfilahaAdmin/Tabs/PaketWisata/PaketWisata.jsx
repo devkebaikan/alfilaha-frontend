@@ -5,7 +5,7 @@ const PaketWisata = ({ wisata, onAdd, onEdit, setDeletePaketModal }) => {
   const [selectedWisata, setSelectedWisata] = React.useState(null);
   return (
     <div className="bg-card rounded-[2rem] shadow-sm border border-line overflow-hidden animate-fade-in-up">
-      <div className="p-5 sm:p-8 border-b border-line flex justify-between items-center bg-card">
+      <div className="p-5 sm:p-8 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card">
         <div>
           <h2 className="text-xl font-bold text-ink">
             Daftar Paket Wisata
@@ -16,13 +16,13 @@ const PaketWisata = ({ wisata, onAdd, onEdit, setDeletePaketModal }) => {
         </div>
         <button
           onClick={() => onAdd()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white h-11 px-5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap w-full sm:w-auto shrink-0"
         >
           + Tambah Paket
         </button>
       </div>
-      <div className="p-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="p-5 sm:p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 xl:gap-8">
           {wisata.length > 0 ? (
             wisata.map((item) => (
               <div

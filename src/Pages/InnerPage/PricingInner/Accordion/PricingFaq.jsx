@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import FaqAccordion from "./FaqAccordion";
-import subTitleShape from "/images/sub-title-shape.png";
+
 import buttonShape from "/images/button-shape-1.png";
 import faqIcon from "/images/faq-icon.png";
 import faqMainShape from "/images/faqs-shape2.png";
